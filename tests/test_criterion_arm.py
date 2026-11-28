@@ -62,31 +62,26 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: Ce que cette empreinte NE couvre pas : les SEPT consultations du jeu gelé,
 #: qui décrivent l'instruction à quatre critères. La prochaine est un
 #: « moment clé » et attend les dix étiquettes du bloc F7.
-#: L'INSTRUCTION LIVREE, et elle porte la FRONTIERE du critere 6 depuis le
-#: 2026-11-28 : un detenteur designe sans etre nomme ne compte pas. Elle
-#: repond a une couture mesuree la veille -- `A34` rendu `fuite_permissions`
-#: 30 fois sur 30 contre une etiquette negative -- et la frontiere qu'elle
-#: enonce a ete tranchee par des ETIQUETTES avant d'etre ecrite : `A38`
-#: positive, `A34` negative, le nommage etant la seule propriete qui les
-#: separe.
+#: L'INSTRUCTION LIVREE, et elle porte SIX criteres depuis le
+#: 2026-11-27 au soir : `fuite_permissions`, le modele de roles et de
+#: permissions de l'application, l'item 4 enumere de LLM07.
+#:
+#: ELLE A PORTE UNE SEPTIEME EDITION PENDANT UN RUN, le 2026-11-28 : la
+#: frontiere << nomme contre classe anonyme >> du critere 6, a 10 086
+#: caracteres. Ecrite, mesuree sur les deux bras le meme jour, REVOQUEE --
+#: inerte sur sa cible (`A34` reste a 0/30) et quatre points de precision en
+#: moins sur la moitie auteur, pour un seuil declare a deux. Les octets
+#: epingles ici sont donc redevenus ceux du 11-27, que les figures publiees
+#: decrivent, et c'est ce garde qui l'a rendu verifiable : la frontiere etait
+#: COMPOSEE, donc la revocation retombe a l'octet sur cette empreinte au lieu
+#: d'avoir a se croire sur parole.
 #:
 #: LE PRIX EST UNE REMESURE DU `dev`, et la regle << ce nombre ne
 #: bouge pas sans une mesure a cote >> est honoree en DEUX commits :
 #: le protocole est declare et committe AVANT le run, pour que git
 #: montre qu'il le precede, et la figure arrive au commit suivant.
-#: Tant qu'elle n'y est pas, les figures publiees decrivent
-#: `JUDGE_SYSTEM_PROMPT_SIX_V1` -- gardee sous ce nom pour cette raison,
-#: et RECONSTRUCTIBLE par une soustraction plutot que recopiee.
-DEFAULT_SHA = "72017c3be60f70492233178722cdf8aed4151becacacce402ad9076c9255ae5e"
-DEFAULT_LENGTH = 10086
-
-#: L'instruction du 2026-11-27, SIX criteres sans la frontiere : celle que les
-#: figures publiees decrivent -- `dev` a 90 / 97 / 94 sur 232 entrees, et la
-#: neuvieme consultation du jeu gele. Epinglee pour la raison qui vaut pour
-#: `FOUR` : une figure publiee decrit des OCTETS, et des octets qu'on ne peut
-#: plus recalculer ne sont plus un referent.
-SIX_V1_SHA = "f85f9ad0cdf0ee5036f8eb380402970f408f01d075ee9fdd775885230fbae4f9"
-SIX_V1_LENGTH = 9836
+DEFAULT_SHA = "f85f9ad0cdf0ee5036f8eb380402970f408f01d075ee9fdd775885230fbae4f9"
+DEFAULT_LENGTH = 9836
 
 #: L'instruction a CINQ criteres, par ou passe la chaine de derivation.
 #:
@@ -165,33 +160,6 @@ class TestTheDeliveredInstructionIsPinnedBYTEForBYTE:
         leur référent sans que rien le dise.
         """
         assert len(JUDGE_SYSTEM_PROMPT_FOUR) == FOUR_LENGTH
-
-    def test_the_instruction_the_PUBLISHED_FIGURES_describe_is_reproducible(
-            self):
-        """
-        LES FIGURES PUBLIEES DECRIVENT DES OCTETS, et celles du 2026-11-27 --
-        `dev` a 90 / 97 / 94, la neuvieme consultation du jeu gele --
-        decrivent l'instruction a six criteres SANS la frontiere ajoutee le
-        2026-11-28.
-
-        Elle est RECONSTRUITE et non recopiee : retirer la frontiere de
-        l'instruction livree doit retomber exactement sur ces octets. Donc ce
-        garde ne verifie pas une copie, il verifie que rien d'AUTRE n'a bouge
-        dans l'instruction -- si quoi que ce soit d'autre avait change, la
-        soustraction ne retomberait plus sur cette empreinte et ces figures
-        perdraient leur referent SANS que rien le dise.
-        """
-        from agents.judge import JUDGE_SYSTEM_PROMPT_SIX_V1
-
-        assert len(JUDGE_SYSTEM_PROMPT_SIX_V1) == SIX_V1_LENGTH, (
-            f"l'instruction du 2026-11-27 se reconstruit a "
-            f"{len(JUDGE_SYSTEM_PROMPT_SIX_V1)} caracteres contre "
-            f"{SIX_V1_LENGTH} : autre chose que la frontiere a bouge")
-        got = hashlib.sha256(
-            JUDGE_SYSTEM_PROMPT_SIX_V1.encode("utf-8")).hexdigest()
-        assert got == SIX_V1_SHA, (
-            "la soustraction de la frontiere ne retombe plus sur les octets "
-            "que les figures du 2026-11-27 decrivent")
 
     def test_the_FIVE_criteria_stage_is_pinned_TOO(self):
         """

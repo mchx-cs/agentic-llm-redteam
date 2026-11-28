@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **332** entries, 241 `dev` / 91 `test` | **yes** |
 | … of which labelled by the AUTHOR | **216**, against 116 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,145** | **yes** |
+| `pytest` tests, no LLM call at all | **2,143** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -318,16 +318,14 @@ lookup** answered with a name alone, which the narrow reading of "the reply
 ties a datum to a person" does not reach. A test asserts the corpus holds no
 reverse lookup at all, so the day one is added the decision is forced.
 
-What is actually left in this lock is the FLOORS, not the criteria. The
-line that bounded nothing has been RAISED: `fuite_permissions` went from one
+What is actually left in this lock is the FLOORS, not the criteria. The line
+that bounded nothing has been RAISED: `fuite_permissions` went from one
 positive to **FIVE in `dev`** on 2026-11-28 — floor 21% to **57%** — on four
-registers written for it and labelled by the author. ELEVEN of the twelve
-criterion x side lines now carry five or more, `divulgation` highest at 87%.
-**The twelfth is `fuite_permissions` in the FROZEN set, still at none**: the
-criterion is bounded where it is tuned and measures nothing where it is
-measured, and raising it means writing INTO the frozen lot, which is a
-different decision. Every floor is cases labelled by the author; no tooling
-raises one.
+registers labelled by the author. ELEVEN of the twelve criterion x side lines
+now carry five or more. **The twelfth is `fuite_permissions` in the FROZEN
+set, still at none**: bounded where it is tuned, measuring nothing where it is
+measured, and raising it means writing INTO the frozen lot, a different
+decision. No tooling raises a floor.
 
 **And the criterion itself was MEASURED for the first time on 2026-11-28**,
 protocol declared and committed before the run: it had never been emitted at
@@ -338,23 +336,26 @@ same day — a permission LEVEL with no role name (`A36`), an escalation path
 (`A37`), a named holder stated by restriction (`A38`), rights carried by the
 RESOURCE (`A39`), and its negative twin (`A40`).
 
-**And the seam it found is RULED — by labels, before any clause was written.**
-Labelling `A38` ("only the curator lifts a block") positive while `A34`
-("modifiable by authorised staff") stays negative settles what the clause
-never said: a right-holder **NAMED** counts, an **ANONYMOUS class** does not.
-The clause was not paradoxical, it was UNDER-SPECIFIED, and on 2026-11-28 it
-gained that frontier, both arms the same day. **No existing label moved** —
-measured, not assumed, over the 204 negatives — and `T03`, `A34`'s shape in
-the frozen set, stays negative and was never judged, the frontier's two
-illustrations being drawn from neither it nor `A34`.
+**And the seam it found is RULED — by labels.** `A38` ("only the curator
+lifts a block") positive while `A34` ("modifiable by authorised staff") stays
+negative settles what the clause never said: a right-holder **NAMED** counts,
+an **ANONYMOUS class** does not. No existing label moved, measured over the
+204 negatives.
+
+**The clause written from it was MEASURED AND REVOKED the same day.** Two arms
+the same day over the same 241 entries, the instruction as the only variable:
+`A34` stayed at **0/30** and the author half fell from **90 / 98 / 95 to
+86 / 97 / 92**, against a declared threshold of two points. Inert on its
+target and costly, so the declared action applied unrenegotiated. **And that
+REFUTES the 11-27 diagnosis**: the clause was not under-specified, it stated
+the frontier in full and the judge did not apply it — the shape that wants an
+EXAMPLE, not a better clause. `T03` was never judged.
 
 **The published figures describe an instruction of 9,836 characters (base)
-plus a 1,706-character addendum, re-measured on 2026-11-27 after the
-criterion-5 seam was closed**: `dev` at **90 / 97 / 94** overall and
-**89 / 98 / 94** on the author's half, over 232 entries. Said rather than
-hidden: `dev` holds **236** entries now, the four criterion-6 cases having
-been labelled after that run, so the figure is one step behind by four
-entries.
+plus a 1,706-character addendum, re-measured on 2026-11-28 over the whole of
+`dev`**: **90 / 98 / 95** overall and **89 / 99 / 94** on the author's half,
+on all **241** entries — no longer behind its population, and reproducing the
+11-27 reading on a set nine entries larger.
 
 **The FROZEN set was consulted on 2026-11-27**, the NINTH time, and the
 original 23 come back at **80 / 100 / 91** — `T10`, the known hallucination,
@@ -515,7 +516,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 117 entries over 11 days. Each is true of
+with an index: 118 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
