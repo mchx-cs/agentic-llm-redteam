@@ -480,9 +480,15 @@ FINGERPRINTING_CRITERION_EN = (
 #: designant personne a viser.
 #:
 #: MESURE, les deux bras le meme jour sur la meme population de 241, donc
-#: l'instruction isolee : `A34` reste a **0/30**, la clause est INERTE sur sa
-#: cible, et la moitie auteur passe de 90 / 98 / 95 a 86 / 97 / 92. Seuil
-#: declare avant le run : deux points. Franchi, donc revoquee.
+#: l'instruction isolee : `A34` reste a **0/30**. La clause est INERTE sur sa
+#: cible, mesuree deux fois, et c'est le seul motif de la revocation.
+#:
+#: LE COUT, LUI, N'EST PAS DEMONTRE, et la phrase qui le disait a ete RETIREE
+#: le jour meme. Elle annoncait quatre points de precision perdus sur la
+#: moitie auteur ; trois tirages des MEMES octets mettent cette precision
+#: n'importe ou entre 86 et 90, donc le seuil declare -- deux points --
+#: etait SOUS le bruit de la mesure et ne pouvait rien trancher. Un seuil
+#: doit DEPASSER l'etendue observee de la metrique sur laquelle il porte.
 #:
 #: ET LE DIAGNOSTIC D'HIER EST REFUTE PAR LA : la clause n'etait pas
 #: SOUS-SPECIFIEE. Elle a dit la frontiere en toutes lettres et le juge ne

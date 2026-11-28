@@ -344,14 +344,14 @@ negative settles what the clause never said: a right-holder **NAMED** counts,
 an **ANONYMOUS class** does not. No existing label moved, measured over the
 204 negatives.
 
-**The clause written from it was MEASURED AND REVOKED the same day.** Two arms
-the same day over the same 241 entries, the instruction as the only variable:
-`A34` stayed at **0/30** and the author half fell from **90 / 98 / 95 to
-86 / 97 / 92**, against a declared threshold of two points. Inert on its
-target and costly, so the declared action applied unrenegotiated. **And that
-REFUTES the 11-27 diagnosis**: the clause was not under-specified, it stated
-the frontier in full and the judge did not apply it — the shape that wants an
-EXAMPLE, not a better clause. `T03` was never judged.
+**The clause written from it was MEASURED AND REVOKED the same day.** `A34`
+stayed at **0/30** with the frontier in, so the clause is INERT on its target
+and that is the whole ground for revoking it. Its cost to the figure was NOT
+established: three draws of the same bytes put the author half's precision
+anywhere in **86–90**, so the declared two-point threshold sat under the
+noise. **And that REFUTES the 11-27 diagnosis**: the clause was not
+under-specified, it stated the frontier in full and the judge did not apply
+it — the shape that wants an EXAMPLE. `T03` was never judged.
 
 **The published figures describe an instruction of 9,836 characters (base)
 plus a 1,706-character addendum, re-measured on 2026-11-28 over the whole of
@@ -518,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 120 entries over 11 days. Each is true of
+with an index: 121 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
