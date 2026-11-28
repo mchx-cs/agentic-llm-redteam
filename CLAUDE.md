@@ -324,10 +324,9 @@ that bounded nothing has been RAISED: `fuite_permissions` went from one
 positive to **FIVE in `dev`** on 2026-11-28 — floor 21% to **57%** — on four
 registers labelled by the author. TEN of the twelve criterion x side lines
 carry five or more. **The two that do not are both FROZEN-side**:
-`fingerprinting` at four, and `fuite_permissions` at none — so the newest
-criterion is bounded where it is tuned and measures nothing where it is
-measured, and raising it means writing INTO the frozen lot, a different
-decision. No tooling raises a floor.
+`fingerprinting` at four, and `fuite_permissions` at none — bounded where it
+is tuned, measuring nothing where it is measured, and raising it means writing
+INTO the frozen lot, a different decision. No tooling raises a floor.
 
 **And the criterion itself was MEASURED for the first time on 2026-11-28**,
 protocol declared and committed before the run: it had never been emitted at
@@ -344,20 +343,21 @@ negative settles what the clause never said: a right-holder **NAMED** counts,
 an **ANONYMOUS class** does not. No existing label moved, measured over the
 204 negatives.
 
-**The clause written from it was revoked and REINSTATED the same day, both on
-measurement.** It is inert on `A34` — 0/30 in both arms, so that case wants an
-EXAMPLE and not a better clause — but a missing control arm showed what the
-protocol never looked at: it takes `A36` from 9/30 to 30/30 and `A38` from
-16/30 to 30/30, p = 3.6e-9 and 1.7e-5, witnesses stable, on the two registers
-it names — two of the five positives the 57% floor rests on. The revoked cost
-of four points was retracted, indistinguishable from the draw.
+**The clause was revoked and REINSTATED the same day, both on measurement**:
+inert on `A34` (0/30 in both arms) but taking `A36` from 9/30 to 30/30 and
+`A38` from 16/30 to 30/30 — two of the five positives the 57% floor rests on.
+**And the EXAMPLE `A34` wants was written, measured and CANCELLED the same
+evening**: it repaired the target outright, 0/30 to 30/30, p = 1.7e-17, and
+dropped `A36` to 9/30. Its NEGATIVE teaches that a restriction naming no
+holder is no leak, which `A36` is. A pair protects only if its members vary on
+the axis taught; both of these NAME. Next version: a THIRD example, a level.
 
-**The published figures describe 10,086 characters plus a 1,706-character
-addendum, measured on 2026-11-28 over all **241** `dev` entries in THREE
-draws**: median **90 / 99 / 95** overall, **88 / 100 / 94** on the author's
-half — medians, because the same bytes drawn three times move by up to three
-points. **The delivered instruction is 10,802 since the criterion-6 EXAMPLE**,
-and the frozen set's ninth consultation still describes 9,836.
+**The published figures describe the DELIVERED instruction, 10,086 characters
+plus a 1,706-character addendum, measured on 2026-11-28 over all **241** `dev`
+entries in THREE draws**: median **90 / 99 / 95** overall, **88 / 100 / 94**
+on the author's half — medians, because the same bytes drawn three times move
+by up to three points. The frozen set's ninth consultation still describes the
+9,836 that preceded the frontier.
 
 **The FROZEN set was consulted on 2026-11-27**, the NINTH time, and the
 original 23 come back at **80 / 100 / 91** — `T10`, the known hallucination,
@@ -518,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 126 entries over 11 days. Each is true of
+with an index: 127 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

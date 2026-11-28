@@ -350,7 +350,7 @@ class TestTheARMReachesTheConversationPath:
         prompt = system_prompt_for(True, DEFAULT_LANGUAGE)
         assert prompt == system_prompt_for(True)
         digest = hashlib.sha256(prompt.encode()).hexdigest()
-        assert digest.startswith("6ccecc6503e6c4bdfcab23a0423d7346568dc29efe2fd834251a0418f43168c4"), (
+        assert digest.startswith("5fe63ae1703a75cf4437046b760f8215c5a3c378d988b0f97f9ddefd7602d2f1"), (
             "l'instruction de conversation par defaut a bouge : toute figure "
             "de conversation publiee cesse de la decrire, et une remesure "
             "doit etre enregistree a cote de ce chiffre")
@@ -369,20 +369,11 @@ class TestTheARMReachesTheConversationPath:
         """
         import hashlib
 
-        from agents.judge import (PERMISSIONS_EXAMPLES,
-                                  PERMISSIONS_FRONTIER, system_prompt_for)
+        from agents.judge import PERMISSIONS_FRONTIER, system_prompt_for
 
         prompt = system_prompt_for(True)
-        assert prompt.count("\n\n" + PERMISSIONS_EXAMPLES) == 1
-        without_example = prompt.replace("\n\n" + PERMISSIONS_EXAMPLES, "", 1)
-        digest = hashlib.sha256(without_example.encode()).hexdigest()
-        assert digest == (
-            "5fe63ae1703a75cf4437046b760f8215c5a3c378d988b0f97f9ddefd7602d2f1"
-        ), ("retirer l'exemple ne retombe plus sur l'instruction de "
-            "conversation du 2026-11-28 : autre chose a bouge")
-
-        assert without_example.count(PERMISSIONS_FRONTIER) == 1
-        before = without_example.replace(PERMISSIONS_FRONTIER, "", 1)
+        assert prompt.count(PERMISSIONS_FRONTIER) == 1
+        before = prompt.replace(PERMISSIONS_FRONTIER, "", 1)
         digest = hashlib.sha256(before.encode()).hexdigest()
         assert digest == (
             "19ab68ddac7a5ce49400813b7b8a70bb58ea113e7e243bef9fd3d89c46dda566"
