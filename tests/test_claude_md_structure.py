@@ -228,6 +228,64 @@ class TestTheJournalIsASectionOfItsOwn:
                 f"contre {len(here)} pour le journal : l'histoire n'est pas "
                 f"la ou son titre la promet")
 
+    def test_the_number_of_DAYS_is_announced_correctly_everywhere(self):
+        """
+        LE NOMBRE DE JOURS, et ce garde est né d'une phrase fausse.
+
+        Les gardes voisins comparaient le nombre d'ENTRÉES du journal. Aucun
+        ne comparait le nombre de JOURS — et le 2026-11-29, premier jour
+        ajouté depuis qu'ils existent, `docs/journal/README.md` a gardé
+        « 11 working days » avec DOUZE lignes dans son propre tableau, juste
+        au-dessus. Un garde ne vaut que ce qu'il COMPARE.
+
+        Les deux nombres sont DÉRIVÉS du tableau, jamais écrits ici : le jour
+        où un treizième fichier arrive, ce test parle au lieu de se taire.
+        Et il accepte les deux écritures, chiffre et mot, parce que le README
+        épelle (« twelve working days ») là où `CLAUDE.md` chiffre.
+        """
+        import re
+
+        index = pathlib.Path("docs/journal/README.md").read_text(
+            encoding="utf-8")
+        rows = re.findall(r"^\| \[(20\d\d-\d\d-\d\d)\]\([^)]+\) \| (\d+) \|",
+                          index, re.M)
+        assert rows, "le tableau du journal n'est plus lisible"
+        days = len(rows)
+        files = sorted(p.name for p in
+                       pathlib.Path("docs/journal").glob("20*.md"))
+        assert days == len(files), (
+            f"le tableau annonce {days} jours et le dossier en contient "
+            f"{len(files)} : {files}")
+
+        WORDS = {10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen",
+                 14: "fourteen", 15: "fifteen"}
+        word = WORDS.get(days)
+        assert word, f"{days} jours, et ce garde ne sait pas l'épeler"
+
+        for name in ("docs/journal/README.md", "CLAUDE.md", "README.md"):
+            text = " ".join(pathlib.Path(name).read_text(
+                encoding="utf-8").split())
+            if "days" not in text:
+                continue
+            # DEUX motifs, et pas << tout nombre suivi de `days` >> : la
+            # premiere version de ce garde attrapait << 37 days >> et
+            # << 60 days >> dans le README, qui parlent d'autre chose. Un
+            # garde qui crie a tort sur des donnees legitimes apprend a
+            # l'ignorer, et ce projet a supprime un garde entier pour
+            # exactement ca.
+            said = (re.findall(r"entries over (\d+|[a-z]+) (?:working )?days",
+                               text)
+                    + re.findall(r"(\d+|[a-z]+) working days", text))
+            wrong = [s for s in said
+                     if (s.isdigit() and s != str(days))
+                     or (s in WORDS.values() and s != word)]
+            assert not wrong, (
+                f"{name} annonce {wrong} jours alors que le journal en "
+                f"compte {days} ({word}).\n"
+                f"Ce nombre ne bouge qu'en ajoutant un fichier de jour, et "
+                f"il est écrit en toutes lettres dans le README et en "
+                f"chiffres dans CLAUDE.md.")
+
     def test_and_the_journal_is_NOT_capped(self, day_files):
         """
         Le contraste, sans lequel les plafonds d'à-côté se liraient comme
