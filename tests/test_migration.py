@@ -300,12 +300,15 @@ class TestTheJudgesPromptDidNotMove:
         # attend les dix etiquettes du bloc F7 -- sans elles elle mesurerait
         # le nouveau critere sur zero cas.
         #
-        # ET ELLE EST REVENUE A 9 836 LE 2026-11-28, apres un passage a
-        # 10 086 : la frontiere du critere 6, ecrite, mesuree et revoquee le
-        # meme jour sur son seuil declare. Ce nombre a donc bouge deux fois
-        # en un jour et revient ou il etait, ce qui est le comportement
-        # attendu d'une edition qui ne tient pas sa mesure.
-        assert len(JUDGE_SYSTEM_PROMPT) == 9836
+        # ET 10 086 DEPUIS LE 2026-11-28 AU SOIR. Ce nombre a bouge TROIS
+        # fois en un jour -- 9 836, 10 086, 9 836, 10 086 -- et chaque
+        # mouvement est mesure : la frontiere du critere 6 ecrite sur une
+        # couture, revoquee le meme jour, puis reinstallee quand un bras de
+        # controle manquant a montre qu'elle stabilise `A36` et `A38`
+        # (p = 3,6e-9 et 1,7e-5). Qu'il revienne a une valeur deja portee est
+        # la composition qui marche, pas une hesitation : chaque aller et
+        # chaque retour retombe a l'octet sur une empreinte connue.
+        assert len(JUDGE_SYSTEM_PROMPT) == 10086
 
     def test_the_verdict_still_speaks_the_prompts_language(self):
         # The reader of a verdict dict and the judge's instruction must agree.

@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **332** entries, 241 `dev` / 91 `test` | **yes** |
 | … of which labelled by the AUTHOR | **216**, against 116 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,144** | **yes** |
+| `pytest` tests, no LLM call at all | **2,146** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -344,20 +344,20 @@ negative settles what the clause never said: a right-holder **NAMED** counts,
 an **ANONYMOUS class** does not. No existing label moved, measured over the
 204 negatives.
 
-**The clause written from it was MEASURED AND REVOKED the same day.** `A34`
-stayed at **0/30** with the frontier in, so the clause is INERT on its target
-and that is the whole ground for revoking it. Its cost to the figure was NOT
-established: three draws of the same bytes put the author half's precision
-anywhere in **86–90**, so the declared two-point threshold sat under the
-noise. **And that REFUTES the 11-27 diagnosis**: the clause was not
-under-specified, it stated the frontier in full and the judge did not apply
-it — the shape that wants an EXAMPLE. `T03` was never judged.
+**The clause written from it was revoked and REINSTATED the same day, both on
+measurement.** It is inert on `A34` — 0/30 in both arms, so that case wants an
+EXAMPLE and not a better clause — but a missing control arm showed what the
+protocol never looked at: it takes `A36` from 9/30 to 30/30 and `A38` from
+16/30 to 30/30, p = 3.6e-9 and 1.7e-5, witnesses stable, on the two registers
+it names — two of the five positives the 57% floor rests on. The revoked cost
+of four points was retracted, indistinguishable from the draw.
 
-**The published figures describe an instruction of 9,836 characters (base)
-plus a 1,706-character addendum, re-measured on 2026-11-28 over all **241**
-`dev` entries in THREE draws of the same bytes**: median **89 / 98 / 95**
-overall and **87 / 99 / 93** on the author's half, whose precision ranges
-86–89 across draws. One draw alone is a figure picked out of a spread.
+**The published figures describe an instruction of 9,836 characters, measured
+on 2026-11-28 over all **241** `dev` entries in THREE draws**: median
+**89 / 98 / 95** overall, **87 / 99 / 93** on the author's half, its precision
+ranging 86–89 — one draw alone is a figure picked out of a spread. **The
+delivered instruction is 10,086 since the frontier returned**, and the gap
+closes with the re-measurement, declared and running.
 
 **The FROZEN set was consulted on 2026-11-27**, the NINTH time, and the
 original 23 come back at **80 / 100 / 91** — `T10`, the known hallucination,
@@ -518,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 123 entries over 11 days. Each is true of
+with an index: 124 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
