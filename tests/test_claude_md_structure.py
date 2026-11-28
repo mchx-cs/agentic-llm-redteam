@@ -649,7 +649,12 @@ class TestTheDECISIONSMoveLostNothing:
                       # a l'endroit precis ou il se croit verifie.
                       'mean `CLAUDE.md` as it',
                       "The commit links do not resolve",
-                      "finding a decision is a SEARCH"):
+                      # Repointe apres l'insertion de l'index : le
+                      # garde tenait << finding a decision is a
+                      # SEARCH, not a table of contents >>, et il y en
+                      # a une desormais. La revendication qui reste est
+                      # qu'elle ne peut pas etre cliquable.
+                      "it cannot be clickable"):
             assert " ".join(claim.split()) in frame, (
                 f"<< {claim} >> absent du cadre de docs/decisions.md : "
                 f"sans cette declaration un lecteur prend un chiffre de 2026 "
@@ -722,3 +727,179 @@ class TestNoRULEWasOrphanedByTheMoves:
             f"{absent}. Elles peuvent etre ailleurs dans le fichier et le "
             f"garde voisin passerait quand meme ; une regle rangee ailleurs "
             f"qu'avec les regles se lit comme une anecdote.")
+class TestTheINDEXNamesEveryBlock:
+    """
+    UN INDEX NON GARDE EST PIRE QU'UNE ABSENCE D'INDEX : il promet une
+    navigation complete. Celui de `docs/decisions.md` a ete ajoute le
+    2026-11-28 parce que 4 123 lignes pour deux titres n'etaient pas
+    navigables, et les octets deplaces ne peuvent pas recevoir de titre --
+    le digest les couvre.
+
+    LA REGLE D'EXTRACTION EST MECANIQUE ET MESUREE : un bloc est un
+    PARAGRAPHE qui ouvre sur du gras, son titre est ce premier run de gras.
+    Mesure sur les donnees reelles : 359 paragraphes qualifient, et 19
+    lignes en gras seulement sont du milieu de paragraphe.
+
+    ET J'AVAIS AFFIRME LE CONTRAIRE SANS MESURER. J'avais soutenu, pour
+    repousser l'index, que << les 326 titres extractibles comptent une
+    centaine de mises en gras de milieu de paragraphe >>. Le vrai chiffre
+    est 19, et le 326 venait d'une extraction par LIGNE qui confondait les
+    ouvertures de paragraphe avec les lignes de continuation. L'argument
+    reposait sur un chiffre que je n'avais pas pris.
+    """
+
+    #: Le bloc depliant qui porte l'index, et sa PORTEE : le texte deplace
+    #: contient 72 lignes commencant par « N. » (des listes numerotees
+    #: dedans), donc chercher dans tout le fichier en donne 431 au lieu de
+    #: 359. Mesure en le faisant.
+    OPEN, CLOSE = "<details>", "</details>"
+
+    def _index(self):
+        text = DECISIONS_FILE.read_text(encoding="utf-8")
+        assert text.count(self.OPEN) == 1 and text.count(self.CLOSE) == 1, (
+            "il n'y a plus exactement un bloc <details> dans "
+            "docs/decisions.md : ce garde ne sait plus ou est l'index")
+        inside = text.split(self.OPEN, 1)[1].split(self.CLOSE, 1)[0]
+        out = []
+        for line in inside.splitlines():
+            head, _, rest = line.partition(". ")
+            if head.isdigit() and rest:
+                out.append((int(head), rest.strip()))
+        return out
+
+    def _titles(self):
+        """Les titres de bloc des octets DEPLACES, par la regle mecanique."""
+        text = DECISIONS_FILE.read_text(encoding="utf-8")
+        moved = text.split(DECISIONS_MARK, 1)[1].split("-->", 1)[1]
+        out = []
+        for para in re.split(r"\n\s*\n", moved):
+            if not para.lstrip().startswith("**"):
+                continue
+            words = " ".join(para.split())
+            found = re.match(r"\*\*(.+?)\*\*", words)
+            # Un gras non ferme ne doit JAMAIS faire disparaitre un bloc en
+            # silence : on retombe sur sa premiere phrase.
+            out.append(found.group(1).strip() if found
+                       else words.lstrip("*").split(".")[0].strip())
+        return out
+
+    def test_the_index_names_every_block_IN_ORDER(self):
+        index, titles = self._index(), self._titles()
+
+        assert len(index) == len(titles), (
+            f"l'index porte {len(index)} entree(s) pour {len(titles)} bloc(s) "
+            f"dans le texte : un index incomplet promet une navigation qu'il "
+            f"ne donne pas, ce qui est pire que pas d'index du tout")
+
+        for (number, named), real in zip(index, titles):
+            assert named == real, (
+                f"entree {number} de l'index :\n"
+                f"  index : {named}\n"
+                f"  texte : {real}\n"
+                f"Chaque ligne de l'index EST la chaine de recherche du bloc "
+                f"-- l'index ne peut pas etre cliquable, GitHub n'ancrant que "
+                f"des titres. Une ligne approximative ne trouve donc rien.")
+
+    def test_the_numbering_is_CONTIGUOUS_from_one(self):
+        """
+        Les numeros sont annonces comme des identifiants STABLES, ce que le
+        gel des octets deplaces autorise. Un trou ou un doublon les
+        rendrait incitables sans que rien ne le dise.
+        """
+        numbers = [n for n, _ in self._index()]
+        assert numbers == list(range(1, len(numbers) + 1)), (
+            "la numerotation de l'index n'est pas 1..N sans trou : elle est "
+            "annoncee comme des identifiants stables, donc un trou ou un "
+            "doublon casse une citation")
+
+    def test_and_the_COUNT_announced_matches(self):
+        """
+        LA JONCTION, dixieme fois dans ce projet : l'index peut etre juste
+        pendant que le titre et le bouton qui l'annoncent donnent un autre
+        chiffre -- et c'est le chiffre que le lecteur lit en premier.
+
+        ET MA PREMIERE VERSION NE MORDAIT PAS, ce qui est la partie qui
+        vaut d'etre lue. Elle exigeait `count(f"{real} blocks") >= 2`, et le
+        cadre annonce le chiffre TROIS fois (le titre, le bouton, la note de
+        comptage) : en fausser un en laissait deux, donc le seuil passait
+        sur la mutation meme qu'il existait pour interdire. Deux mutations
+        lues MUETTES l'ont dit.
+
+        **Un garde qui compte des occurrences ne tient pas la propriete
+        << tous les endroits disent la meme chose >>** -- il casse a
+        l'addition d'un quatrieme et passe au premier faux. La propriete est
+        une EGALITE sur chacun, donc on les releve tous et on les compare.
+        """
+        text = DECISIONS_FILE.read_text(encoding="utf-8")
+        real = len(self._index())
+        frame = text.split(DECISIONS_MARK, 1)[0]
+
+        announced = re.findall(r"(\d+) blocks", frame)
+        assert announced, (
+            "le cadre n'annonce plus aucun nombre de blocs : le lecteur n'a "
+            "plus de quoi verifier que l'index est complet")
+        wrong = [n for n in announced if int(n) != real]
+        assert not wrong, (
+            f"le cadre annonce {wrong} bloc(s) la ou l'index en porte "
+            f"{real}. Le chiffre est dit a plusieurs endroits -- le titre, "
+            f"le bouton du depliant, la note de comptage -- et un seul "
+            f"corrige laisse les autres mentir.")
+
+    def test_the_counting_NOTE_is_arithmetic_that_holds(self):
+        """
+        LE << 378 bold lines >> QUE LE GARDE VOISIN LAISSE PASSER EXPRES.
+
+        Il cherche << N decisions >>, pas le nombre nu, pour ne pas crier
+        faux sur la phrase qui existe justement pour expliquer l'ecart entre
+        les deux comptages. Mais personne ne tenait cette phrase, et une
+        mutation lue MUETTE l'a dit -- fausser << 378 bold lines >> ne
+        faisait rien echouer.
+
+        Les trois chiffres sont MESURABLES et lies : les blocs, les lignes
+        en gras, et l'ecart qui est l'emphase de milieu de paragraphe. Donc
+        on les mesure et on verifie la phrase, somme comprise.
+        """
+        text = DECISIONS_FILE.read_text(encoding="utf-8")
+        moved = text.split(DECISIONS_MARK, 1)[1].split("-->", 1)[1]
+
+        bold = [ln for ln in moved.splitlines() if ln.startswith("**")]
+        blocks = len(self._index())
+        middle = len(bold) - blocks
+
+        frame = text.split(DECISIONS_MARK, 1)[0]
+        for claim in (f"{len(bold)} bold *lines*",
+                      f"extra {middle} being emphasis"):
+            assert claim in frame, (
+                f"<< {claim} >> absent de la note de comptage : elle existe "
+                f"pour expliquer pourquoi deux chiffres decrivent la meme "
+                f"population, et une note fausse est pire qu'absente. "
+                f"Mesure : {blocks} blocs, {len(bold)} lignes en gras, "
+                f"{middle} d'ecart.")
+
+    def test_and_the_OTHER_documents_announce_the_same_count(self):
+        """
+        ET ILS ANNONCAIENT 378, decouvert en construisant l'index.
+
+        378 compte les LIGNES en gras ; 19 sont de l'emphase au milieu d'un
+        paragraphe, donc pas des decisions. Les trois documents reprenaient
+        ma premiere mesure, qui etait par ligne -- un chiffre faux propage
+        depuis une seule source, ce qu'aucun garde ne tenait.
+
+        Le mot compte : ce garde cherche << N decisions >>, pas << N >>,
+        parce que `docs/decisions.md` dit legitimement << 378 bold lines >>
+        en expliquant l'ecart. Un garde qui interdirait le nombre 378
+        partout crierait faux sur la phrase qui existe pour le clarifier.
+        """
+        real = len(self._index())
+        for name in ("CLAUDE.md", "README.md", "docs/decisions.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            said = re.findall(r"(\d+) decisions", text)
+            assert said, (
+                f"{name} n'annonce plus de nombre de decisions : le lecteur "
+                f"ne peut plus verifier que l'index est complet")
+            wrong = [n for n in said if int(n) != real]
+            assert not wrong, (
+                f"{name} annonce {wrong} decision(s) la ou l'index en porte "
+                f"{real}. Les trois documents le disent, donc un seul "
+                f"corrige laisse les autres mentir -- c'est exactement "
+                f"comment 378 a survecu dans les trois.")

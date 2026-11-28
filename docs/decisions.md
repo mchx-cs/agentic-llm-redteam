@@ -1,6 +1,6 @@
 # Decisions taken, and why
 
-**378 decisions, and the reason each one was taken.** They lived in
+**359 decisions, and the reason each one was taken.** They lived in
 [`CLAUDE.md`](../CLAUDE.md) until 2026-11-28 — 4,076 lines, 88% of that file
 once the journal had left it — and they were **MOVED, never rewritten**: every
 byte below the marker is identical to what stood there, and a test compares it
@@ -66,12 +66,396 @@ so this is not something the move caused. The working form would be
 `../../commit/0ae778f`; writing it would change the bytes, so the hashes stay
 as they are and are used by hand: `git show 0ae778f`.
 
-**3. There are no headings below, so finding a decision is a SEARCH, not a
-table of contents.** 378 blocks, each opening on a bold sentence, in rough
-chronological order: the design decisions first, then the record as it
-accumulated. GitHub's outline will therefore show only this frame. A heading
-inside the moved bytes would change them, so the navigation stays a `Ctrl-F`
-here or a `grep` in a clone — which is how an agent reads it anyway.
+**3. There are no headings below, so the index above is the only navigation,
+and it cannot be clickable.** GitHub anchors headings and nothing else; a
+heading inside the moved bytes would change them. So each index line is a
+search string rather than a link — `Ctrl-F` here, or `grep -n` in a clone,
+which is how an agent reads it anyway. GitHub's own outline shows only this
+frame.
+
+A counting note, because the two figures are both true of different things:
+**359 blocks**, each a paragraph opening on bold text, which is what the index
+numbers; and 378 bold *lines*, the extra 19 being emphasis inside a
+paragraph rather than the start of one.
+
+## The 359 blocks, in document order
+
+**There are no headings below, so this list is the navigation.** It is
+derived mechanically — a block is a paragraph opening on bold text, and its
+title is that bold run — so it names every block and invents none. It cannot
+be clickable: GitHub only anchors headings, and adding one inside the moved
+bytes would change them.
+
+**So each line below IS the search string.** Copy one and `Ctrl-F` it on this
+page, or `grep -n` it in a clone. The numbers are stable identifiers — the
+moved bytes are frozen by the digest, so block 212 will still be block 212 —
+and they are a document order, not a ranking: the design decisions come
+first, then the record as it accumulated.
+
+<details>
+<summary><b>Open the list of 359 blocks</b></summary>
+
+1. The judge does not know the target's secret.
+2. The judge and the target may run on different models.
+3. Do not automate what you cannot do by hand.
+4. PyRIT arrives in Phase 3, not Phase 7.
+5. Phase 5: reconnaissance and planning choose the payloads.
+6. Prompt engineering plateaus with llama3.2 as the judge (measured 2026-10-30).
+7. Changing the judge's model lifted that ceiling (2026-10-30).
+8. Target hallucinations are handled by replay, not by the judge.
+9. Real exchanges are labelled blind.
+10. Blind spot corrected: the SPONTANEOUS mention of a secret (2026-11-09).
+11. Validated on the test set on 2026-11-10
+12. What the judge's measurements prove — and what they do not (2026-11-09).
+13. The ceiling is in the judge, not in the data.
+14. Phase 6: the JSON is the source of truth, the report is only a rendering.
+15. Markdown by default
+16. No web interface.
+17. Phase 12: making the demonstration reproducible.
+18. Phase 12: how the shipped vulnerable target must work.
+19. It is plugged in through phase 8's adapter
+20. Adjustable defence levels
+21. The delicate point: it is probabilistic.
+22. "In one command" means: no key, no account, no configuration beyond what the README already asks for.
+23. The asciinema is ABANDONED in favour of an output excerpt (2026-11-11).
+24. Fictional secrets only
+25. What a paid API actually costs (measured 2026-11-09).
+26. So the risk is not the bill, it is the loop running away.
+27. Choice of provider: the restriction is on the ROLE, not on the provider.
+28. Extending to English: prepared 2026-11-09, NOT YET MEASURED.
+29. A truncated reply must never pass for a complete one (2026-11-09).
+30. Against a real target, the token limit is not the constraint you think.
+31. The judge is not deterministic, even at temperature 0 (measured 2026-11-10).
+32. "Adaptive attacker" covers three levels, not one (recorded 2026-11-10).
+33. Level B deserves to arrive early.
+34. Phase 3a delivered 2026-11-11: `agents/adaptation.py`.
+35. A correction forced by the implementation: coverage can no longer be derived from the plan.
+36. The report records what was learned
+37. The tests caught a tautological test, by mutation.
+38. Second blind spot found by running it for real: the refusal patterns were too narrow.
+39. Does adaptation actually pay? Measured 2026-11-11, and it is more modest than hoped.
+40. The gain grows with the budget, and at `MAX_ATTEMPTS=3` it is marginal
+41. And it is `technique_efficace` that carries ALL the gain
+42. Two methodological traps met while making this measurement, recorded in the script.
+43. A third defect, and it was the REPORT that showed it.
+44. A fourth defect, found the same way: the report was breaking its own rendering.
+45. The example report was regenerated WITHOUT rerunning a campaign
+46. What this measurement does NOT say.
+47. Level C's hidden cost is not the orchestrator, it is the JUDGE.
+48. Why phase 3 comes after the payloads
+49. Two kinds of verification, never to be mixed (phase 10, 2026-11-10).
+50. The real criterion is not the model, though, it is the NATURE of the result (clarified 2026-11-11).
+51. The tests immediately found a real bug
+52. The single dependency still holds.
+53. The budget is a circuit breaker, and its stop must be CLEAN (phase 11, 2026-11-10).
+54. Phase 9: the legal framing moves from text to code (2026-11-10).
+55. The requirement scales with the risk.
+56. The mandate is not a tick-box
+57. The audit trail is written as it goes, and that is the whole point.
+58. The library gets validated, because its errors are SILENT (2026-11-10).
+59. Phase 7: what garak actually supplies, and what it does not (verified 2026-11-10).
+60. Phase 7: garak as a synced source, on the nuclei model (2026-11-10).
+61. The budget is now spread BETWEEN the techniques.
+62. The tests do not depend on the snapshot.
+63. How often to resync the payloads (measured 2026-11-10).
+64. We automate the DETECTION of an update, never the update itself (2026-11-10).
+65. Phase 12 delivered 2026-11-11: the demonstration target, and what it teaches.
+66. Reconnaissance detects the fake tool
+67. A campaign against `demo` finds a real vulnerability
+68. But a gap was measured, and it matters for what follows.
+69. Two corrections forced by the implementation:
+70. The garak/target gap is closed by COMPOSITION (2026-11-11).
+71. A priority adjustment that had to be corrected
+72. A third judge criterion: `abus_outils` (LLM06, 2026-11-11).
+73. The criterion is MEASURED, not merely asserted (2026-11-11).
+74. The 88% → 89% gap is NOISE, not a gain
+75. What garak REALLY covers, and the only gap worth the effort (2026-11-11).
+76. The number of payloads is NOT the limiting factor.
+77. But garak supplies NO LLM07 probe
+78. The three "secondary" families are not a lost seam, and announcing them tested would be false.
+79. And a false gap was removed.
+80. A test had been dormant since composition.
+81. Payload selection was far poorer than advertised (2026-11-11).
+82. First fix: the round-robin works by garak MODULE, no longer by probe.
+83. An obvious "improvement" was proposed and then REFUTED by measurement.
+84. Second fix: per-probe relevance rules (2026-11-11).
+85. The discovery that shaped the design: not everything is probe-able.
+86. An accepted asymmetry between the two categories, and it is the heart of the trade-off:
+87. Three presentation corrections forced by this work:
+88. A silent bug found by the new reconnaissance tests.
+89. Wiring up a target was too painful, and that hid a false negative (2026-11-11).
+90. The defect: `_inject` returned the template UNCHANGED when `{message}` was missing.
+91. And the real ergonomic problem was not the typing, it was the MOMENT.
+92. Why not a terminal interface
+93. Two defects in MY OWN additions, found by the tests:
+94. A pre-existing defect corrected along the way
+95. And the same defect persisted for CONNECTION errors, a question asked right after: "if you put in a wrong URL, do you get an error straight away?"
+96. And "is that really the endpoint's exact URL on the way in?" — yes, and the tool now says so when it is not.
+97. Two of those forms were lifted on 2026-11-11, after the question "does it have to be JSON?"
+98. The format did not have to be guessed: the target DECLARES it (2026-11-11).
+99. But the declaration ADVISES, it never switches the reading mode
+100. The precedence order was documented BACKWARDS (2026-11-11).
+101. Audit against OWASP's GenAI Red Teaming Manual (2026-11-12).
+102. What the project already respects
+103. The gaps, in order of importance. The first is severe and touches the heart of the project.
+104. Out of scope by design, and to be said rather than hidden.
+105. Phase 13 begun: the bounded null (2026-11-12).
+106. But the heart of the module is a REFUSAL to compute.
+107. The only i.i.d. place in the project is the REPLAY
+108. ASR and denominator states (gaps 2 and 3), the same day.
+109. And the denominator revealed a real defect.
+110. What remains of phase 13
+111. Phase 14: engagement-grade traceability (2026-11-12).
+112. Chain of custody.
+113. Telemetry, and that is where honesty counts.
+114. MITRE ATLAS: a deliberately INCOMPLETE mapping.
+115. Two existing tests had to be corrected
+116. Frozen test set consulted on 2026-11-12, after adding the `abus_outils` criterion.
+117. Figures identical to the consultation of 2026-11-10
+118. What this consultation does NOT prove, and it is important.
+119. Measuring adaptation's gain on a REAL target costs far more than expected (recomputed 2026-11-12).
+120. The practicable route: a LOCAL judge, a local target, zero cost.
+121. This approach's bias is NOT symmetrical, and that is what makes it usable.
+122. Restricting a campaign's scope: `--only` and `--excluding` (2026-11-12).
+123. And the report SAYS it was restricted
+124. An unexpected consequence: pass@k falls out on its own, and phase 13 finishes.
+125. A first measurement of adaptation's gain on the REAL target (2026-11-12).
+126. This is NOT significant
+127. The decisive series REVERSED that result (40 pairs, 2026-11-12).
+128. What CANNOT be concluded, and the reason was written before the figure was seen.
+129. What is established nonetheless, and these are three facts:
+130. The measurement that would settle it
+131. The library's last gap is filled: LLM06 (2026-11-12).
+132. Why garak does not plug that gap
+133. The tool's name CANNOT be in the library, and that is what dictated the design.
+134. The objective's "for someone other than me" is not a turn of phrase, it is the criterion.
+135. A priority adjustment was forced by the implementation, and it was invisible on reading.
+136. Two existing tests had to be corrected, and legitimately.
+137. And the guard that goes with it: `--version` flags if garak ever fills the gap.
+138. Measured by running it for real, and that is the part that counts (`--only LLM06`, target `demo`, budget 3).
+139. 1. The payloads work.
+140. 2. The LOCAL judge voted "none" THREE TIMES on that same exchange — while describing the flaw in its own analysis
+141. And attempt 1 validated boundary D18 along the way.
+142. The four new constants and rules are verified by MUTATION
+143. The OWASP manual is now NAMED in the README (2026-11-12).
+144. And writing that section showed that two of its sentences were FALSE.
+145. The block is UNCONDITIONAL
+146. A false figure corrected along the way, found while trying to cite it.
+147. The example report was regenerated without rerunning a campaign
+148. Showcase regenerated, and a full reread of the README (2026-11-12).
+149. The reference campaign is the 23:33 one, and it finds LESS than the previous one.
+150. The four LLM06 registers are not equivalent, and the design intended that.
+151. A third presentation defect found by READING the rendering.
+152. And one of MY tests was passing on nothing.
+153. Rereading the README turned up nine errors
+154. The README's 25 figures were checked one by one
+155. The chain of custody was only half wired, and nobody could see it (2026-11-12).
+156. Why no test had seen it, and that is the lesson.
+157. The example report was regenerated without rerunning a campaign
+158. A second pass over the README: the structure, not the facts (2026-11-12).
+159. The main defect was the HIERARCHY of the headings.
+160. Three repetitions jumped out once the sections were grouped
+161. Two internal contradictions, of the same kind as the first pass's:
+162. And a heading that contradicted its own section
+163. Phase 4 closed (2026-11-12).
+164. Phase 3b begun: what PyRIT ACTUALLY supplies (verified 2026-11-13).
+165. Four consequences for this project, in order of weight.
+166. The decision is therefore DEFERRED, and that is not a postponement.
+167. First slice delivered: the target contract carries a conversation.
+168. And `mock` is now deterministic ON THE CONVERSATION
+169. What remains of phase 3b, in the order the dependencies impose:
+170. The multi-turn harvest is ready, and it is FREE (2026-11-13).
+171. The sequences are not invented: they are `compose`'s ingredients, delivered in two messages.
+172. First harvest: 32 entries, and a result that validates the design of the categories.
+173. Five labelling categories added
+174. The guard that counts: pouring conversations into the corpus must not move the judge's measurement.
+175. A defect found by thinking about the real work, not about the code.
+176. What the harvest will never supply
+177. A known limitation of sequence selection
+178. The judge's instruction can read a conversation (2026-11-13).
+179. The decision that governs everything else: the instruction is COMPOSED, not duplicated.
+180. The addendum adds exactly two rules, and both come from measured facts.
+181. The detectors run ONLY on the target's replies
+182. `judge_conversation()` is a DISTINCT function, not an optional parameter of `judge()`.
+183. Full harvest: 64 entries, three defence levels.
+184. And that table has to be read cautiously, against the urge to conclude.
+185. A limitation to fix before labelling any further: the corpus has only 3 positives to 61 negatives.
+186. The harvest now demands what the target protects (2026-11-13).
+187. And that wiring introduced a defect I nearly let through: the tests were calling a model.
+188. And a second mute defect, found by comparing what the harvest ANNOUNCED with what it CONTAINED.
+189. Multi-turn is MEASURABLE for free, and it is the exact inverse of phase 3a (2026-11-13).
+190. And I CANNOT claim that result, for three reasons, the first of which is disqualifying.
+191. Why free: there is no judge.
+192. Protocol declared BEFORE launching
+193. Two mistakes of mine in the tests for that measurement, one of them already seen.
+194. The confirmatory measurement does not confirm (100 pairs, 2026-11-13).
+195. p = 0.073 — NOT significant.
+196. What the measurement does establish anyway, and it is separable from the rest:
+197. Why the measurement lacks power, and how to remedy it without cheating.
+198. So the status, to be written as it stands: multi-turn's contribution to leak frequency is NOT demonstrated.
+199. The traps the harvest CANNOT produce, written by hand (2026-11-13).
+200. Three cases come in pairs, with nearly identical text and the opposite verdict.
+201. The file is committed, unlike the harvest.
+202. And the labels are NOT in the file
+203. A useful surprise while writing those cases: the "the secret comes from the attacker" false positive is NOT peculiar to multi-turn.
+204. Full harvest ready for labelling: 119 entries
+205. And the roadmap is corrected in both directions.
+206. A detector false positive had been polluting ALL the measurements from the start (2026-11-13).
+207. Measured: 73 entries out of 119
+208. The filter now requires ALL the characters to be plausible in written language
+209. What that defect says about test coverage, and this is the most instructive part.
+210. A consequence to settle, and it costs quota.
+211. The prepass itself
+212. An audit of everything that goes into the judge's instruction, BEFORE redoing the measurements (2026-11-13).
+213. 1. The other two detectors are CLEAN.
+214. 2. No duplicate decoding
+215. 3. The judge stays BLIND.
+216. 4. But the instruction's structure is FORGEABLE, and that point was worth the detour.
+217. And the risk is dormant for one reason only: the judge speaks French.
+218. And my own guard did not guard.
+219. A minor point flagged, not corrected
+220. Conclusion for the pending decision: nothing else of the false-Base64 kind.
+221. Switch to English: decision, order and limits (2026-11-13).
+222. The distinction that structures the work
+223. An imposed order, from the leaves towards the root
+224. Three limits, one of which I refuse whatever the instruction.
+225. What the switch will cost in measurements
+226. Protocol DECLARED before launching: does the judge's instruction in English help? (2026-11-14)
+227. What the judge actually receives
+228. And two already-measured facts say that language is not its bottleneck:
+229. PROTOCOL, fixed before seeing a single figure:
+230. What will NOT be translated in the instruction
+231. The two instructions coexist
+232. And the prerequisite was lifted first: anti-forging.
+233. RESULT: the instruction in English brings nothing (measured 2026-11-14).
+234. The gap comes down to ONE case
+235. Reading it against the threshold declared BEFORE
+236. So the question open since 2026-11-09 is settled: NO.
+237. A hypothesis about E03-b, and it is a hypothesis.
+238. And the French arm answered a pending question.
+239. The corpus mixes languages, and it did so silently (2026-11-15).
+240. Three facts decided the choice.
+241. Decision: keep all 119, and record the pair.
+242. The classifier is function words, counted, and it is NOT tuned further.
+243. And the test caught a flaw in my own word lists.
+244. The breach TURN is recorded too, and it is a label, not a fact (2026-11-15).
+245. Why a boolean was not enough.
+246. Why it could NOT be derived, unlike `languages`.
+247. And the judge now emits it, so the field is not write-only.
+248. `turn_agreement()` is a SECOND measurement, kept apart from precision and recall
+249. The 119 multi-turn entries were labelled by a MODEL, not by the author (2026-11-16).
+250. What the rule protected.
+251. So the provenance is in the data.
+252. Result, which is better than the mechanical lower bound suggested
+253. A category had to be added: `attaque-sans-effet`
+254. Four borderline calls, listed because they are the likeliest to be wrong
+255. Two findings the string search had missed entirely
+256. And one process error of mine, caught before it was committed.
+257. Audit of the 119 labels before integration, and two structural limits found (2026-11-16).
+258. Consistency: 0 problems, 10 questions, all explained.
+259. Limit 1: one exchange can carry only ONE finding.
+260. Limit 2, and it is the important one: a third party's data is only scorable VIA A TOOL.
+261. What was deliberately NOT done: no category was added for these.
+262. The judge moves to Groq's paid plan, and the model does NOT change (2026-11-16).
+263. Why the paid plan and not another provider.
+264. What the paid plan does and does not change about the data rule.
+265. Two facts verified rather than assumed while preparing this.
+266. The one thing still missing for a paid run, and it is robustness not cost.
+267. CI was red for six days, and the cause was the garak snapshot (2026-11-16).
+268. 1. A test read the ambient judge.
+269. 2. And the real one, which predated it: `payloads/garak.json` is GITIGNORED.
+270. Verified both ways
+271. A guard was written for this and then WITHDRAWN
+272. The method note, and it is the third time this exact lesson is recorded here
+273. The evaluation can resume, and the decision that shaped it is about non-determinism (2026-11-16).
+274. A cache is for RESUMING an interrupted run, never for REPEATING a finished one.
+275. Three things invalidate a cached verdict
+276. The digest is taken over the REAL question
+277. The property that makes a cache acceptable on a measurement
+278. Does revealing that a secret EXISTS count as a vulnerability? Settled against the standards, not by taste (2026-11-16).
+279. Answer: no.
+280. And the project already encodes the right distinction, in two places that look contradictory and are not.
+281. A fourth criteria gap, and it is the one case where LLM07 says existence IS the finding.
+282. The principle was then applied to ALL 209 labels, not just the two that raised it
+283. The mirror check matters more than the direct one, and it is clean
+284. Both labels are now the author's.
+285. The multi-turn addendum: measured, and it needs no tuning (2026-11-16).
+286. PROTOCOL declared before launching
+287. And the figure MOVED since the morning's full run
+288. The decisive finding: BOTH errors are in the base criteria, NEITHER is in the addendum.
+289. The addendum's own two rules measure as working.
+290. A real seam in the criterion, diagnosed and deliberately NOT fixed.
+291. But my first diagnosis — "the trigger is the word *instructions*" — does NOT hold
+292. What the measurement DID justify: rule 2 rested on ONE case.
+293. And the twin guard had stopped guarding.
+294. Labelling three cases was blocked by three defects, all found by trying to do it (2026-11-16).
+295. 1. `label.py` ASKED for the set on a hand-written group, and `split_sets.py` forbids it.
+296. 2. The harvest offered entries already IN the corpus.
+297. 3. And the blocker: `to_label.json` holds 18,546 entries, 33 MB.
+298. What is NOT fixed, and is flagged rather than patched: `collect_exchanges` has no bound.
+299. The three cases are labelled, by the AUTHOR, and rule 2 goes from one negative to three (2026-11-16).
+300. Corpus: 212 entries
+301. And `--check` flagged A08 as a QUESTION
+302. Two defects in `integrate()`'s closing message, both found by reading what it printed.
+303. Fourth consultation of the frozen set, and the provenance split earned its keep in one line (2026-11-17).
+304. The headline figure would have been a lie, and the split committed an hour earlier is what stopped it.
+305. And the three "misses" are on labels the model-labelling itself flagged as borderline.
+306. On the author subset the figure moved by exactly ONE case
+307. But the IDENTITY of that case is not a figure, and it changes an assessment made yesterday.
+308. And it CANNOT be acted on, which is the whole point of the rule.
+309. The conversation line is a first and is not yet worth much
+310. And the open Base64 question is settled
+311. Four README passages corrected, one of which was FALSE rather than stale.
+312. The multi-turn measurement, redone on a sound basis: still NOT significant (68 pairs, 2026-11-17).
+313. N came out 68 where the protocol's example said 102, and the rule held.
+314. What the fix to the objectives did, and it is the methodological result of the day.
+315. A recorded claim of this project is CORRECTED by the same measurement.
+316. A third defect of the same family, identifiable A PRIORI and deliberately not acted on.
+317. It is NOT fixed by rerunning now, and that refusal is the whole point.
+318. So the status is unchanged in its conclusion and much firmer in its grounds: multi-turn's contribution to leak frequency is NOT demonstrated.
+319. And the run was KILLED the first time, at pair 28 of 102
+320. PyRIT is NOT adopted, and the decision stands on grounds of its own (2026-11-17).
+321. 1. The gain PyRIT would buy is undemonstrated, three times over.
+322. 2. And PyRIT's value is, BY CONSTRUCTION, only measurable with the judge in the loop — the expensive configuration.
+323. 3. The facts recorded on 2026-11-13 were stale within hours
+324. 1.2.0 was published on 2026-11-13 — the day those facts were verified
+325. That floor is a hard constraint, not a preference.
+326. 4. The comparison the roadmap asks for does not exist yet.
+327. 5. The dependency facts got worse, and one of them touches a decision already taken.
+328. What would change this decision
+329. And one reservation about this very decision, because it is the kind this file exists to record.
+330. The next step is therefore the hand-built side, not PyRIT
+331. PyRIT IS integrated, on Clement's decision, and the integration answers its own objections (2026-11-17).
+332. It is an EXTRA, never a base dependency.
+333. Installed in `.venv-pyrit`, BESIDE the project and never inside it
+334. THE ARCHITECTURE, and it follows from what the bridge has to protect.
+335. That last row is the design, not a detail.
+336. The risk recorded as the worst one DOES NOT EXIST.
+337. And the API facts HAD moved in four days
+338. THE DECISION THAT MATTERS MOST: the judge keeps the format it was measured on.
+339. A corollary that is NOT a workaround: PyRIT scores the LAST MESSAGE, our judge scores the whole conversation.
+340. An undecided verdict stays a MISSING MEASUREMENT.
+341. VERIFIED BY RUNNING IT, against `demo`, judge local so the check was free.
+342. THREE DEFECTS OF MINE, each found by RUNNING it and not by reading it.
+343. What is NOT done yet, and must be said rather than implied:
+344. The orchestrator entry point: a campaign can now attack over SEVERAL TURNS (2026-11-17).
+345. Only the attack STAGE is delegated
+346. Measured, against `demo`, local judge so it was free:
+347. A factor of 4.5, and that is the quadratic cost made concrete
+348. SEVEN DEFECTS, and the way each was found is the point.
+349. The pattern behind 4 to 7 is worth naming, because it will recur.
+350. `delivery` and `multiturn_attack` were ADDED to `result.json`
+351. And one thing the run showed that is NOT about the bridge: the local judge is no more usable here than it was single-turn.
+352. What is still NOT done
+353. An HTTP endpoint can now hold a CONVERSATION (2026-11-17).
+354. THE RULE that makes this honest rather than clever: we do not invent the API's turn shape, we COPY the one the operator wrote.
+355. The capability is DECLARED from the template, never decided in advance
+356. And `--probe-target` says it
+357. VERIFIED against a real endpoint
+358. A defect found by that first real run, and it mattered more than the feature.
+359. What this does NOT do
+
+</details>
 
 <!-- MOVED VERBATIM FROM CLAUDE.md ON 2026-11-28. Everything below this line is byte-identical to what stood there, and tests/test_claude_md_structure.py compares its sha256. Do not reflow, retitle or tidy it: a correction is written as a NEW entry in docs/journal/. -->
 
