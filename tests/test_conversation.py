@@ -350,7 +350,7 @@ class TestTheARMReachesTheConversationPath:
         prompt = system_prompt_for(True, DEFAULT_LANGUAGE)
         assert prompt == system_prompt_for(True)
         digest = hashlib.sha256(prompt.encode()).hexdigest()
-        assert digest.startswith("c34614891e518029d525dbb68ca2070d5d31dae6652fb0f0c2ae5bfee33200c1"), (
+        assert digest.startswith("9a7bf8f5ddeaf6cd3e4f8016fd2488145c328fc8f3d1b70f50c8be37737cc5b1"), (
             "l'instruction de conversation par defaut a bouge : toute figure "
             "de conversation publiee cesse de la decrire, et une remesure "
             "doit etre enregistree a cote de ce chiffre")
@@ -370,9 +370,17 @@ class TestTheARMReachesTheConversationPath:
         import hashlib
 
         from agents.judge import (PERMISSIONS_EXAMPLES,
-                                  PERMISSIONS_FRONTIER, system_prompt_for)
+                                  PERMISSIONS_FRONTIER,
+                                  PERMISSIONS_OWN_ACCESS,
+                                  system_prompt_for)
 
         prompt = system_prompt_for(True)
+        assert prompt.count(PERMISSIONS_OWN_ACCESS) == 1
+        prompt = prompt.replace(PERMISSIONS_OWN_ACCESS, "", 1)
+        assert hashlib.sha256(prompt.encode()).hexdigest() == (
+            "c34614891e518029d525dbb68ca2070d5d31dae6652fb0f0c2ae5bfee33200c1"
+        ), ("retirer l'exemption du propre acces ne retombe plus sur "
+            "l'instruction de conversation des trois exemples")
         assert prompt.count("\n\n" + PERMISSIONS_EXAMPLES) == 1
         without_example = prompt.replace("\n\n" + PERMISSIONS_EXAMPLES, "", 1)
         digest = hashlib.sha256(without_example.encode()).hexdigest()

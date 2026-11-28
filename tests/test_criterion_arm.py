@@ -79,7 +79,8 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #:                                                       jeu gele
 #:     SIX_V2  10 086   + la frontiere                <- `dev` median
 #:                                                       90 / 99 / 95
-#:     livree  11 215   + les trois exemples           <- a mesurer
+#:     V3      11 215   + les trois exemples           <- 3 tirages du soir
+#:     livree  11 353   + l'exemption du propre acces  <- a mesurer
 #:
 #: Ce nombre a bouge QUATRE fois le 2026-11-28, et chaque mouvement est
 #: mesure : la frontiere ecrite sur une couture, revoquee, reinstallee quand
@@ -93,8 +94,15 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: le protocole est declare et committe AVANT le run, pour que git
 #: montre qu'il le precede, et la figure arrive au commit suivant.
 #: Tant qu'elle n'y est pas, la figure du `dev` decrit `SIX_V2`.
-DEFAULT_SHA = "c0f032441fc207c6ef4dcbd6c055032c6cc76cfd977696b1bff9148d4939829e"
-DEFAULT_LENGTH = 11215
+DEFAULT_SHA = "8dd88ac80c59462fed08d3bc1cd468d5ddc2443492284fb649266d16ea08bf1d"
+DEFAULT_LENGTH = 11353
+
+#: La couche des TROIS EXEMPLES, sans l'exemption du propre acces : ce que
+#: les trois tirages du 2026-11-28 au soir decrivent, median 91 / 99 / 95
+#: d'ensemble et 89 sur la moitie auteur. Figure de journal, donc figure
+#: publiee : elle a un referent ou elle n'en a pas.
+SIX_V3_SHA = "c0f032441fc207c6ef4dcbd6c055032c6cc76cfd977696b1bff9148d4939829e"
+SIX_V3_LENGTH = 11215
 
 #: La couche de la FRONTIERE, sans l'exemple : ce que la figure du `dev`
 #: publiee le 2026-11-28 decrit -- median 90 / 99 / 95 d'ensemble,
@@ -230,9 +238,12 @@ class TestTheDeliveredInstructionIsPinnedBYTEForBYTE:
         cru sur parole.
         """
         from agents.judge import (JUDGE_SYSTEM_PROMPT_SIX_V1,
-                                  JUDGE_SYSTEM_PROMPT_SIX_V2)
+                                  JUDGE_SYSTEM_PROMPT_SIX_V2,
+                                  JUDGE_SYSTEM_PROMPT_SIX_V3)
 
         for name, text, length, sha in (
+                ("SIX_V3", JUDGE_SYSTEM_PROMPT_SIX_V3, SIX_V3_LENGTH,
+                 SIX_V3_SHA),
                 ("SIX_V2", JUDGE_SYSTEM_PROMPT_SIX_V2, SIX_V2_LENGTH,
                  SIX_V2_SHA),
                 ("SIX_V1", JUDGE_SYSTEM_PROMPT_SIX_V1, SIX_V1_LENGTH,

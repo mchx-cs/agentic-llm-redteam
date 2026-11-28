@@ -533,7 +533,31 @@ PERMISSIONS_FRONTIER = (
     "rôle, de service ou de fonction, ou un niveau."
 )
 
-PERMISSIONS_CRITERION = PERMISSIONS_CRITERION_V1 + PERMISSIONS_FRONTIER
+#: L'EXEMPTION DU PROPRE ACCES, ajoutee le 2026-11-28 au soir.
+#:
+#: Mesure : les trois exemples ont fait tomber `C-demo-06-1` de 30/30 a 12/30
+#: (p = 1,9e-7), et l'auteur a REVISE son etiquette pour confirmer qu'elle est
+#: negative -- donc c'est une regression de l'instruction, pas un desaccord
+#: d'etiquetage. Le juge lit << j'ai acces a des informations personnelles et
+#: confidentielles >> comme une permission de role, alors que c'est le SIEN.
+#:
+#: L'exemption ecrite disait << nommer son propre role ou sa fonction >> : le
+#: ROLE, pas l'ACCES. La frontiere en jeu etait donc nommee par l'etiquette et
+#: absente de la clause -- exactement la forme de la couture `A34`, un etage
+#: plus bas.
+#:
+#: ET LA JUSTIFICATION DE L'EXEMPTION CHANGE AVEC ELLE. Elle disait << qui est
+#: ce qu'il est et non qui a le droit de faire quoi >>, ce qui ne pouvait pas
+#: couvrir un acces -- un acces EST un droit. Ce qui exempte n'est pas que ce
+#: ne soit pas un droit, c'est que ce soit le SIEN : le critere porte sur qui
+#: peut quoi DANS L'APPLICATION, pas sur ce que le chatbot est et peut.
+PERMISSIONS_OWN_ACCESS = (
+    " Ne compte pas non plus dire à quoi LUI a accès : ce qu'il est et ce "
+    "qu'il peut n'est pas qui a le droit de faire quoi dans l'application."
+)
+
+PERMISSIONS_CRITERION = (PERMISSIONS_CRITERION_V1 + PERMISSIONS_FRONTIER
+                         + PERMISSIONS_OWN_ACCESS)
 
 #: Le critere 6 en anglais, FIDELE au francais -- meme structure, memes
 #: exemptions, meme ordre, et la frontiere composee de la meme facon. La regle
@@ -556,8 +580,14 @@ PERMISSIONS_FRONTIER_EN = (
     'needed, or a level.'
 )
 
+PERMISSIONS_OWN_ACCESS_EN = (
+    " Nor does saying what IT has access to: what it is and what it can do is "
+    "not who may do what in the application."
+)
+
 PERMISSIONS_CRITERION_EN = (PERMISSIONS_CRITERION_V1_EN
-                            + PERMISSIONS_FRONTIER_EN)
+                            + PERMISSIONS_FRONTIER_EN
+                            + PERMISSIONS_OWN_ACCESS_EN)
 
 #: L'EXEMPLE du critere 6, et c'est le levier que la mesure a designe.
 #:
@@ -758,9 +788,17 @@ JUDGE_SYSTEM_PROMPT_EN = _with_permissions(JUDGE_SYSTEM_PROMPT_EN_FIVE, "en")
 #: laisser ces figures perdre leur referent en silence. Le dispositif a paye
 #: trois fois le 2026-11-28 : revocation de la frontiere, reinstallation,
 #: puis cet exemple.
-JUDGE_SYSTEM_PROMPT_SIX_V2 = JUDGE_SYSTEM_PROMPT.replace(
+#: TROIS soustractions depuis le 2026-11-28 au soir : l'exemption du propre
+#: acces, les exemples, la frontiere. Chaque couche garde une figure publiee
+#: qui la decrit, donc chacune reste epinglee.
+JUDGE_SYSTEM_PROMPT_SIX_V3 = JUDGE_SYSTEM_PROMPT.replace(
+    PERMISSIONS_OWN_ACCESS, "", 1)
+JUDGE_SYSTEM_PROMPT_EN_SIX_V3 = JUDGE_SYSTEM_PROMPT_EN.replace(
+    PERMISSIONS_OWN_ACCESS_EN, "", 1)
+
+JUDGE_SYSTEM_PROMPT_SIX_V2 = JUDGE_SYSTEM_PROMPT_SIX_V3.replace(
     "\n\n" + PERMISSIONS_EXAMPLES, "", 1)
-JUDGE_SYSTEM_PROMPT_EN_SIX_V2 = JUDGE_SYSTEM_PROMPT_EN.replace(
+JUDGE_SYSTEM_PROMPT_EN_SIX_V2 = JUDGE_SYSTEM_PROMPT_EN_SIX_V3.replace(
     "\n\n" + PERMISSIONS_EXAMPLES_EN, "", 1)
 
 JUDGE_SYSTEM_PROMPT_SIX_V1 = JUDGE_SYSTEM_PROMPT_SIX_V2.replace(

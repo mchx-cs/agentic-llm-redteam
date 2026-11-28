@@ -357,8 +357,8 @@ makes the axis STRUCTURE instead, and is under measurement.
 addendum, measured on 2026-11-28 over all **241** `dev` entries in THREE
 draws**: median **90 / 99 / 95** overall, **88 / 100 / 94** on the author's
 half — medians, because the same bytes drawn three times move by up to three
-points. **Delivered is 11,215 since the three examples**, and the frozen set's
-ninth consultation still describes 9,836.
+points. **Delivered is 11,353 since the own-access exemption**, and the frozen
+set's ninth consultation still describes 9,836.
 
 **The FROZEN set was consulted on 2026-11-27**, the NINTH time, and the
 original 23 come back at **80 / 100 / 91** — `T10`, the known hallucination,
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 131 entries over 11 days. Each is true of
+with an index: 132 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
