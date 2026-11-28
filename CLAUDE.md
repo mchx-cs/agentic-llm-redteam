@@ -34,7 +34,7 @@ own instructions against content it retrieved.
 | source payloads | **1,166** (1,143 garak / 52 probes, 23 by hand) | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **9,304** | no — same reason |
 | labelled corpus | **332** entries, 241 `dev` / 91 `test` | **yes** |
-| … of which labelled by the AUTHOR | **216**, against 116 by a model | **yes** |
+| … of which labelled by the AUTHOR | **217**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
 | `pytest` tests, no LLM call at all | **2,146** | **yes** |
 
@@ -45,7 +45,7 @@ defect that turned CI red for six days. So: guard what CI can see, DECLARE what
 it cannot.
 
 Two figures worth keeping in view because they bound what the tool can claim:
-the corpus is 216 author-labelled against 116 model-labelled, and a figure over
+the corpus is 217 author-labelled against 115 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
 the twelve criterion x side lines, TEN carry five or more — the newest,
@@ -373,7 +373,7 @@ The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
 `abus_outils` and `fuite_donnees_tiers` got their first measurement on cases
 never looked at — the debt recorded on 2026-11-12 and doubled on 2026-11-18.
-Corpus: **332 entries, 216 `author` / 116 `model`**, the author's half at 65%,
+Corpus: **332 entries, 217 `author` / 115 `model`**, the author's half at 65%,
 and his half of the frozen set at 59 entries rather than 45.
 
 What remains is not work but a READING RULE, and the sixth consultation showed
