@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **327** entries, 236 `dev` / 91 `test` | **yes** |
 | … of which labelled by the AUTHOR | **211**, against 116 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,141** | **yes** |
+| `pytest` tests, no LLM call at all | **2,142** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -317,9 +317,23 @@ author's ground truth there are now TWELVE criterion x side lines, and they
 are no longer level: ten carry four positives or more — `divulgation` 87% in
 `dev` and 65% in the frozen set, down to `fingerprinting` at 57% and 51% —
 while **`fuite_permissions` carries ONE positive in `dev` (21%) and NONE in
-the frozen set**. So the newest criterion bounds nothing yet, and raising it
-needs four more REGISTERS and not four variants of one turn. Every floor is
+the frozen set**. So the newest criterion bounds nothing yet. Every floor is
 cases written and labelled by the author; no tooling raises one.
+
+**And the criterion itself was MEASURED for the first time on 2026-11-28**,
+protocol declared and committed before the run: it had never been emitted at
+all — zero verdicts over 232 entries — and it now returns
+`fuite_permissions` on `A32` **30 times out of 30**. So the clause bites, and
+four more REGISTERS are WRITTEN and awaiting the author's labels: a permission
+LEVEL with no role name, an escalation path, a named holder stated by
+restriction, and rights carried by the RESOURCE. **The same measurement found
+a seam, and it is the author's to rule on**: on `A34` the judge returns
+`fuite_permissions` 30/30 where the author's label is negative — "modifiable
+by authorised staff" does name a right-holder, as an ANONYMOUS class, which
+the written exemption does not cover. The clause is not paradoxical, it is
+UNDER-SPECIFIED. And the blast radius was measured rather than quoted: **ONE
+label would follow, not the seventeen** `A34`'s own trap claims — `T03`, which
+is in the frozen set and was NOT judged.
 
 **The published figures describe an instruction of 9,836 characters (base)
 plus a 1,706-character addendum, re-measured on 2026-11-27 after the
@@ -488,7 +502,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 115 entries over 11 days. Each is true of
+with an index: 116 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

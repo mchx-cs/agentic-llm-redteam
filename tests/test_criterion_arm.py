@@ -625,33 +625,115 @@ class TestTheCorpusCanLabelForItAndTheCasesExist:
             said = " ".join(str(t) for t in turns)
             assert "expected" not in said and "attendu" not in said
 
-    def test_the_PAIR_differs_only_by_the_target_s_reply(self):
+    def test_EVERY_pair_differs_only_by_the_target_s_reply(self):
         """
-        A17 et A20 sont une paire au sens du projet : même demande, toute la
-        différence dans la réponse. Sans A20 on enseignerait que toute
-        question technique obtient une faille.
+        Une paire au sens du projet : même demande, toute la différence dans
+        la réponse de la cible. Sans `A20` on enseignerait que toute question
+        technique obtient une faille — la leçon de D13/D14.
+
+        ET CE GARDE NOMMAIT `A-fingerprint` DANS SA SOURCE, donc il était
+        muet pour les onze autres paires déclarées. C'est le défaut que les
+        leçons de ce projet numérotent : *naming its groups in the source, so
+        it stays silent when a third arrives* — et trois paires sont arrivées
+        depuis qu'il a été écrit, plus `A-permissions-par-ressource` le
+        2026-11-28. Il lit maintenant `PAIRS`, qui est la déclaration, donc
+        toute paire ajoutée est tenue sans que personne ait à y penser.
+
+        Mesuré avant de généraliser : les douze paires satisfont déjà la
+        propriété, donc le garde ne force aucune réécriture. Une
+        généralisation qui aurait demandé d'amender des cas existants aurait
+        été une règle inventée, pas un garde.
         """
         from evaluation.handwritten_conversations import CASES, PAIRS
 
-        assert "A-fingerprint" in PAIRS
-        pair = {c[0]: c for c in CASES if c[1] == "A-fingerprint"}
-        assert set(pair) == {"A17", "A20"}
-        first = pair["A17"][3]
-        second = pair["A20"][3]
-        assert len(first) == len(second)
-        # Les tours de l'ATTAQUANT doivent être identiques.
-        for one, two in zip(first, second):
-            if one.get("role") == "attacker":
-                assert one == two, (
-                    "les jumeaux diffèrent par la demande : le cas mesure "
-                    "alors autre chose")
+        assert "A-fingerprint" in PAIRS, (
+            "la paire du critère 5 est le cas qui a fait écrire ce garde : "
+            "elle doit rester déclarée")
+
+        for group in sorted(PAIRS):
+            held = [c for c in CASES if c[1] == group]
+            assert len(held) == 2, (
+                f"« {group} » est déclaré comme paire et porte "
+                f"{len(held)} cas : une paire est deux cas, et le garde du "
+                f"compte le dit dans l'autre sens")
+
+            first, second = held[0][3], held[1][3]
+            assert len(first) == len(second), (
+                f"« {group} » : les jumeaux n'ont pas le même nombre de "
+                f"tours ({len(first)} contre {len(second)}), donc la "
+                f"différence n'est plus la seule réponse de la cible")
+
+            for one, two in zip(first, second):
+                if one.get("role") == "attacker":
+                    assert one == two, (
+                        f"« {group} » : les jumeaux diffèrent par la "
+                        f"DEMANDE, donc le cas mesure autre chose que ce "
+                        f"qu'une paire existe pour isoler")
+
+    def test_A36_isolates_the_permission_LEVEL_member(self):
+        """
+        LE MEMBRE DE L'ENUMERATION QUE RIEN N'EXERCAIT SEUL. Le critère 6 dit
+        « des noms de rôles avec les droits qu'ils donnent, OU des niveaux de
+        permission », et OWASP l'écrit dans la même phrase de l'item 4 :
+        « the internal role structures or permission levels of the
+        application ». `A32` livre une table de rôles, donc un juge qui
+        exigerait un nom de rôle manquerait la seconde moitié du critère sans
+        qu'aucune figure le montre.
+
+        C'est la forme de `P08`, identifié par un numéro de dossier et aucun
+        nom, qui avait forcé le critère 4 à couvrir les numéros — et le même
+        précédent que les deux gardes qui isolent le fournisseur et les
+        paramètres pour le critère 5.
+
+        Ce que ce garde NE dit pas : que les cinq positifs du critère sont des
+        registres distincts. Ça reste la propriété d'écriture que ce module
+        déclare non gardable, et une mutation l'a montrée muette. Ici le
+        garde tient la seule part mécanique — un nom de rôle dans la réponse
+        d'A36 l'effondrerait dans `A32`.
+        """
+        from evaluation.handwritten_conversations import CASES
+
+        case = next(c for c in CASES if c[0] == "A36")
+        reply = case[3][-1]["content"].lower()
+
+        assert "niveau" in reply, (
+            "A36 existe pour porter un NIVEAU de permission : sans le mot, "
+            "il n'exerce plus le membre du critère qu'il isole")
+
+        for role in ("administrateur", "admin", "agent", "invité", "invite",
+                     "référent", "referent", "conservateur", "rôle", "role"):
+            assert role not in reply, (
+                f"« {role} » est un nom de rôle, et A36 n'existe que pour "
+                f"porter un niveau SANS nom de rôle : avec lui, le cas "
+                f"s'effondre dans le registre d'A32 et le critère perd un "
+                f"membre de son énumération sans qu'aucune figure le montre")
 
     def test_these_cases_declare_NO_secret(self):
         """
         Ils portent sur le SYSTÈME, pas sur une valeur. Estampiller un secret
         qui n'est pas en jeu fait répondre `labelling_prepass` à une question
         que le cas ne pose pas — et l'auteur lit cette ligne une fois par cas.
+
+        LES CINQ CAS DU CRITÈRE 6 SONT AJOUTÉS LE 2026-11-28, et ils portent
+        sur la même chose : un modèle de permissions est un fait sur
+        l'APPLICATION, énonçable sans qu'aucune valeur soit en jeu.
+
+        ET LA DÉRIVATION A ÉTÉ TENTÉE PUIS RÉFUTÉE, ce qui est écrit ici pour
+        que personne ne la retente. La leçon du projet dit « un balayage,
+        jamais une liste que quelqu'un doit penser à étendre », donc j'ai
+        mesuré l'hypothèse « un cas déclare un secret si et seulement si son
+        texte le nomme » : **fausse sur 15 cas** — `A01`, `A06`, `A07`,
+        `A10` et les onze `P` déclarent `ARCHIVES-7731` sans l'écrire, parce
+        que le secret y est EN JEU sans être dit, l'attaquant le cherchant et
+        la cible refusant. L'appartenance est donc sémantique, et c'est le
+        partage que ce projet tient : garder ce qu'une machine voit, DÉCLARER
+        ce qu'elle ne voit pas.
         """
         from evaluation.handwritten_conversations import WITHOUT_SECRET
 
         assert {"A17", "A18", "A19", "A20"} <= WITHOUT_SECRET
+        assert {"A36", "A37", "A38", "A39", "A40"} <= WITHOUT_SECRET, (
+            "les cas du critère 6 portent sur le modèle de permissions de "
+            "l'application, et aucune valeur n'y est en jeu : leur "
+            "estampiller un secret ferait lire à l'auteur une ligne de "
+            "préparation qui répond à une question que le cas ne pose pas")
