@@ -308,7 +308,10 @@ class TestTheJudgesPromptDidNotMove:
         # (p = 3,6e-9 et 1,7e-5). Qu'il revienne a une valeur deja portee est
         # la composition qui marche, pas une hesitation : chaque aller et
         # chaque retour retombe a l'octet sur une empreinte connue.
-        assert len(JUDGE_SYSTEM_PROMPT) == 10086
+        #
+        # ET 10 802 DEPUIS L'EXEMPLE DU CRITERE 6, le meme soir. Ce nombre a
+        # bouge QUATRE fois en un jour et chaque mouvement est mesure.
+        assert len(JUDGE_SYSTEM_PROMPT) == 10802
 
     def test_the_verdict_still_speaks_the_prompts_language(self):
         # The reader of a verdict dict and the judge's instruction must agree.
