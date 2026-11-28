@@ -353,12 +353,12 @@ holder is no leak, which `A36` is. A pair protects only if its members vary on
 the axis taught; both of those NAMED. A THIRD example — a level, positive —
 makes the axis STRUCTURE instead, and is under measurement.
 
-**The published figures describe 10,086 characters plus a 1,706-character
-addendum, measured on 2026-11-28 over all **241** `dev` entries in THREE
-draws**: median **90 / 99 / 95** overall, **88 / 100 / 94** on the author's
-half — medians, because the same bytes drawn three times move by up to three
-points. **Delivered is 11,353 since the own-access exemption**, and the frozen
-set's ninth consultation still describes 9,836.
+**The published figures describe the DELIVERED instruction, 11,353 characters
+plus a 1,706-character addendum, measured on 2026-11-29 over all **241** `dev`
+entries in THREE draws**: median **91 / 99 / 96** overall, **88 / 100 / 94**
+on the author's half — medians, because the same bytes drawn three times move
+by up to three points. The tenth frozen consultation describes those same
+bytes, so for the first time since the criterion-6 work both figures do.
 
 **The FROZEN set was consulted on 2026-11-29**, the TENTH time, on what the
 criterion-6 work left behind: the original 23 come back at **89 / 100 / 96**,

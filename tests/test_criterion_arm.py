@@ -92,8 +92,11 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: LE PRIX EST UNE REMESURE DU `dev`, et la regle << ce nombre ne
 #: bouge pas sans une mesure a cote >> est honoree en DEUX commits :
 #: le protocole est declare et committe AVANT le run, pour que git
-#: montre qu'il le precede, et la figure arrive au commit suivant.
-#: Tant qu'elle n'y est pas, la figure du `dev` decrit `SIX_V2`.
+#: montre qu'il le precede, et la figure arrive au commit suivant. ELLE EST
+#: ARRIVEE : `dev` median 91 / 99 / 96 d'ensemble et 88 / 100 / 94 sur la
+#: moitie auteur, trois tirages, et la DIXIEME consultation du jeu gele
+#: decrit ces memes octets -- 89 / 100 / 96 sur les 23, rappel 100 % pour la
+#: dixieme fois de suite.
 DEFAULT_SHA = "8dd88ac80c59462fed08d3bc1cd468d5ddc2443492284fb649266d16ea08bf1d"
 DEFAULT_LENGTH = 11353
 
