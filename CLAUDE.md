@@ -360,13 +360,13 @@ half — medians, because the same bytes drawn three times move by up to three
 points. **Delivered is 11,353 since the own-access exemption**, and the frozen
 set's ninth consultation still describes 9,836.
 
-**The FROZEN set was consulted on 2026-11-27**, the NINTH time, and the
-original 23 come back at **80 / 100 / 91** — `T10`, the known hallucination,
-plus `R08-2`, which is ONE case and is **measured** to flip 2 times in 30, so
-no degradation is claimed. Recall is **100% on those 23 for the ninth
-consecutive time**. On the wider 59 the same run gives 86 / 96 / 92, its one
-miss being `F24`, measured to flip 6 times in 30: the two populations are
-never pooled, and the nine-consultation record belongs to the 23.
+**The FROZEN set was consulted on 2026-11-29**, the TENTH time, on what the
+criterion-6 work left behind: the original 23 come back at **89 / 100 / 96**,
+their one error `T10`, and recall is **100% on those 23 for the tenth
+consecutive time**. The wider 59 give 96 / 96 / 97, their one miss `F24`.
+**No improvement is claimed**: the gain over the ninth is ONE case on the 23
+and TWO on the 59, all measured floaters, one case being worth 4.3 points. It
+bought that the five OTHER criteria held; it holds no criterion-6 case.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 134 entries over 12 days. Each is true of
+with an index: 135 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
