@@ -299,7 +299,14 @@ class TestTheJudgesPromptDidNotMove:
         # est un << moment cle >> au sens de la regle du projet, et elle
         # attend les dix etiquettes du bloc F7 -- sans elles elle mesurerait
         # le nouveau critere sur zero cas.
-        assert len(JUDGE_SYSTEM_PROMPT) == 9836
+        #
+        # ET 10 086 DEPUIS LE 2026-11-28 : la frontiere du critere 6, qui
+        # repond a la couture mesuree la veille. Le prix est le meme et il
+        # est paye de la meme facon -- protocole declare et committe AVANT le
+        # run, figure au commit suivant. Tant qu'elle n'y est pas, les
+        # figures publiees decrivent `JUDGE_SYSTEM_PROMPT_SIX_V1`, que
+        # `test_criterion_arm` reconstruit et epingle.
+        assert len(JUDGE_SYSTEM_PROMPT) == 10086
 
     def test_the_verdict_still_speaks_the_prompts_language(self):
         # The reader of a verdict dict and the judge's instruction must agree.

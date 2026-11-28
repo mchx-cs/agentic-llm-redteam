@@ -8,7 +8,7 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > single-turn or multi-turn.**
 > Reconnaissance → planning → attack → judgement → replay verification runs end to end,
 > against the bundled decoy or any HTTP endpoint. The judge is measured on a corpus of
-> 327 labelled exchanges — 211 labelled by the author, 116 by a model, and every entry
+> 332 labelled exchanges — 216 labelled by the author, 116 by a model, and every entry
 > records which, because a figure measured against model-decided labels says that two
 > models agree, not that the judge is right. On a frozen subset it has never been tuned
 > against, it has missed no vulnerability in nine consultations of the 23 entries they
@@ -124,7 +124,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-116 entries over eleven working days — every protocol declared and committed
+117 entries over eleven working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -199,7 +199,7 @@ to be read by someone deciding whether to trust them.
 │   ├── demo-report.md   # a committed example report, abridged, rendered by GitHub
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 116 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 117 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
@@ -234,7 +234,7 @@ single dependency, so the command above works everywhere the project supports.
 
 **Verification is split in two, and the split matters.**
 
-`tests/` never calls a model — 2,142 pytest tests over the detectors, the replay logic,
+`tests/` never calls a model — 2,145 pytest tests over the detectors, the replay logic,
 verdict parsing and vote arithmetic, the planner's rules, the target adapters and the
 report's severity rules. Under half a minute, no cost, and GitHub Actions runs them on every
 push across Ubuntu and Windows, Python 3.10 and 3.13:

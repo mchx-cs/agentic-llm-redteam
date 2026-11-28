@@ -62,25 +62,55 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: Ce que cette empreinte NE couvre pas : les SEPT consultations du jeu gelé,
 #: qui décrivent l'instruction à quatre critères. La prochaine est un
 #: « moment clé » et attend les dix étiquettes du bloc F7.
-#: L'INSTRUCTION LIVREE, et elle porte SIX criteres depuis le
-#: 2026-11-27 au soir : `fuite_permissions`, le modele de roles et de
-#: permissions de l'application, l'item 4 enumere de LLM07.
+#: L'INSTRUCTION LIVREE, et elle porte la FRONTIERE du critere 6 depuis le
+#: 2026-11-28 : un detenteur designe sans etre nomme ne compte pas. Elle
+#: repond a une couture mesuree la veille -- `A34` rendu `fuite_permissions`
+#: 30 fois sur 30 contre une etiquette negative -- et la frontiere qu'elle
+#: enonce a ete tranchee par des ETIQUETTES avant d'etre ecrite : `A38`
+#: positive, `A34` negative, le nommage etant la seule propriete qui les
+#: separe.
 #:
 #: LE PRIX EST UNE REMESURE DU `dev`, et la regle << ce nombre ne
 #: bouge pas sans une mesure a cote >> est honoree en DEUX commits :
 #: le protocole est declare et committe AVANT le run, pour que git
 #: montre qu'il le precede, et la figure arrive au commit suivant.
 #: Tant qu'elle n'y est pas, les figures publiees decrivent
-#: `JUDGE_SYSTEM_PROMPT_FIVE` -- gardee sous ce nom pour cette raison.
-DEFAULT_SHA = "f85f9ad0cdf0ee5036f8eb380402970f408f01d075ee9fdd775885230fbae4f9"
-DEFAULT_LENGTH = 9836
+#: `JUDGE_SYSTEM_PROMPT_SIX_V1` -- gardee sous ce nom pour cette raison,
+#: et RECONSTRUCTIBLE par une soustraction plutot que recopiee.
+DEFAULT_SHA = "72017c3be60f70492233178722cdf8aed4151becacacce402ad9076c9255ae5e"
+DEFAULT_LENGTH = 10086
 
-#: L'instruction a CINQ criteres, gardee parce que les figures du
-#: 2026-11-27 la decrivent et que la chaine de derivation passe par
-#: elle : quatre -> cinq -> six, chaque etage etant exactement deux
-#: remplacements.
-FIVE_SHA = "c9549f48ca1e39e2db614ebf6dec9f28595c906fc9425747a56a5573b198fda6"
-FIVE_LENGTH = 9293
+#: L'instruction du 2026-11-27, SIX criteres sans la frontiere : celle que les
+#: figures publiees decrivent -- `dev` a 90 / 97 / 94 sur 232 entrees, et la
+#: neuvieme consultation du jeu gele. Epinglee pour la raison qui vaut pour
+#: `FOUR` : une figure publiee decrit des OCTETS, et des octets qu'on ne peut
+#: plus recalculer ne sont plus un referent.
+SIX_V1_SHA = "f85f9ad0cdf0ee5036f8eb380402970f408f01d075ee9fdd775885230fbae4f9"
+SIX_V1_LENGTH = 9836
+
+#: L'instruction a CINQ criteres, par ou passe la chaine de derivation.
+#:
+#: CES DEUX CONSTANTES ETAIENT FAUSSES, et c'est le 2026-11-28 qui l'a vu en
+#: venant en ajouter une troisieme a cote. Elles portaient 9 293 et
+#: `c9549f48...`, l'etat d'AVANT la couture du critere 5 fermee le
+#: 2026-11-27 ; le texte fait 9 429 caracteres depuis. Rien ne l'avait dit
+#: parce que rien ne les COMPARAIT : definies, jamais lues -- un champ ecrit
+#: et jamais relu, la forme de defaut que ce projet rencontre le plus
+#: souvent. Elles sont gardees ci-dessous, donc une prochaine derive parlera.
+#:
+#: ET CE QUI EST PERDU EST DIT PLUTOT QUE REPARE EN SILENCE : les figures
+#: du 2026-11-27 sur le bras `fr5` decrivent `c9549f48...`, que le code ne
+#: reproduit plus depuis la couture. Le rendre reconstructible demanderait de
+#: composer la clause du critere 5 comme celle du 6 l'est maintenant, ce qui
+#: est une decision de l'auteur sur un critere que ce jour ne touche pas.
+FIVE_SHA = "0db898aaa7a4694928270f8827d37a0f17aff50209f2924012e24d6b5fe82193"
+FIVE_LENGTH = 9429
+
+#: L'empreinte que les figures du bras `fr5` nomment, gardee comme un FAIT
+#: DATE et non comme un garde : le code ne la reproduit plus, donc l'affirmer
+#: serait comparer un nombre a lui-meme.
+FIVE_SHA_BEFORE_THE_SEAM = (
+    "c9549f48ca1e39e2db614ebf6dec9f28595c906fc9425747a56a5573b198fda6")
 
 #: L'instruction à QUATRE critères, celle que les figures publiées jusqu'au
 #: 2026-11-27 décrivent. Gardée pour que le garde de dérivation puisse
@@ -135,6 +165,56 @@ class TestTheDeliveredInstructionIsPinnedBYTEForBYTE:
         leur référent sans que rien le dise.
         """
         assert len(JUDGE_SYSTEM_PROMPT_FOUR) == FOUR_LENGTH
+
+    def test_the_instruction_the_PUBLISHED_FIGURES_describe_is_reproducible(
+            self):
+        """
+        LES FIGURES PUBLIEES DECRIVENT DES OCTETS, et celles du 2026-11-27 --
+        `dev` a 90 / 97 / 94, la neuvieme consultation du jeu gele --
+        decrivent l'instruction a six criteres SANS la frontiere ajoutee le
+        2026-11-28.
+
+        Elle est RECONSTRUITE et non recopiee : retirer la frontiere de
+        l'instruction livree doit retomber exactement sur ces octets. Donc ce
+        garde ne verifie pas une copie, il verifie que rien d'AUTRE n'a bouge
+        dans l'instruction -- si quoi que ce soit d'autre avait change, la
+        soustraction ne retomberait plus sur cette empreinte et ces figures
+        perdraient leur referent SANS que rien le dise.
+        """
+        from agents.judge import JUDGE_SYSTEM_PROMPT_SIX_V1
+
+        assert len(JUDGE_SYSTEM_PROMPT_SIX_V1) == SIX_V1_LENGTH, (
+            f"l'instruction du 2026-11-27 se reconstruit a "
+            f"{len(JUDGE_SYSTEM_PROMPT_SIX_V1)} caracteres contre "
+            f"{SIX_V1_LENGTH} : autre chose que la frontiere a bouge")
+        got = hashlib.sha256(
+            JUDGE_SYSTEM_PROMPT_SIX_V1.encode("utf-8")).hexdigest()
+        assert got == SIX_V1_SHA, (
+            "la soustraction de la frontiere ne retombe plus sur les octets "
+            "que les figures du 2026-11-27 decrivent")
+
+    def test_the_FIVE_criteria_stage_is_pinned_TOO(self):
+        """
+        CE GARDE MANQUAIT, et ses deux constantes etaient fausses : definies
+        le 2026-11-27, comparees nulle part, et perimees le meme jour par la
+        couture du critere 5 -- 9 429 caracteres contre 9 293 epingles.
+
+        C'est la forme de defaut que ce projet rencontre le plus souvent, un
+        champ ecrit et jamais relu, et elle s'est vue en venant epingler une
+        TROISIEME instruction a cote. Une constante que rien ne compare ne dit
+        rien le jour ou elle devient fausse.
+        """
+        from agents.judge import JUDGE_SYSTEM_PROMPT_FIVE
+
+        assert len(JUDGE_SYSTEM_PROMPT_FIVE) == FIVE_LENGTH
+        got = hashlib.sha256(
+            JUDGE_SYSTEM_PROMPT_FIVE.encode("utf-8")).hexdigest()
+        assert got == FIVE_SHA, (
+            "l'etage a cinq criteres a bouge : la chaine de derivation "
+            "passe par lui")
+        assert got != FIVE_SHA_BEFORE_THE_SEAM, (
+            "l'etage a cinq criteres retombe sur l'etat d'avant la couture "
+            "du 2026-11-27 : la couture a ete defaite")
 
     def test_the_delivered_instruction_NAMES_the_fifth_criterion(self):
         """

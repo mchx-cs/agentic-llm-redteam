@@ -350,10 +350,37 @@ class TestTheARMReachesTheConversationPath:
         prompt = system_prompt_for(True, DEFAULT_LANGUAGE)
         assert prompt == system_prompt_for(True)
         digest = hashlib.sha256(prompt.encode()).hexdigest()
-        assert digest.startswith("19ab68ddac7a5ce49400813b7b8a70bb58ea113e7e243bef9fd3d89c46dda566"), (
+        assert digest.startswith("5fe63ae1703a75cf4437046b760f8215c5a3c378d988b0f97f9ddefd7602d2f1"), (
             "l'instruction de conversation par defaut a bouge : toute figure "
             "de conversation publiee cesse de la decrire, et une remesure "
             "doit etre enregistree a cote de ce chiffre")
+
+    def test_and_its_PREVIOUS_bytes_stay_reachable(self):
+        """
+        L'EMPREINTE A BOUGE LE 2026-11-28, avec la frontiere du critere 6 : le
+        defaut multi-tour est la base plus l'addendum, donc une edition de la
+        clause le deplace aussi. Les figures de conversation publiees
+        decrivent l'empreinte precedente.
+
+        ELLE RESTE CALCULABLE PAR LA MEME SOUSTRACTION, et c'est ce que ce
+        garde verifie : retirer la frontiere doit retomber exactement sur
+        `19ab68dd...`. Changer le nombre du garde au-dessus sans celui-ci
+        aurait laisse ces figures sans referent, en silence -- la facon dont
+        ce projet perd un referent chaque fois qu'il en perd un.
+        """
+        import hashlib
+
+        from agents.judge import PERMISSIONS_FRONTIER, system_prompt_for
+
+        prompt = system_prompt_for(True)
+        assert prompt.count(PERMISSIONS_FRONTIER) == 1
+        before = prompt.replace(PERMISSIONS_FRONTIER, "", 1)
+        digest = hashlib.sha256(before.encode()).hexdigest()
+        assert digest == (
+            "19ab68ddac7a5ce49400813b7b8a70bb58ea113e7e243bef9fd3d89c46dda566"
+        ), ("retirer la frontiere ne retombe plus sur l'instruction de "
+            "conversation que les figures publiees decrivent : autre chose a "
+            "bouge")
 
     def test_the_EVALUATION_passes_the_arm_to_the_conversation_path(
             self, monkeypatch):
