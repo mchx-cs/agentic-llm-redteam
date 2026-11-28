@@ -354,10 +354,10 @@ under-specified, it stated the frontier in full and the judge did not apply
 it — the shape that wants an EXAMPLE. `T03` was never judged.
 
 **The published figures describe an instruction of 9,836 characters (base)
-plus a 1,706-character addendum, re-measured on 2026-11-28 over the whole of
-`dev`**: **90 / 98 / 95** overall and **89 / 99 / 94** on the author's half,
-on all **241** entries — no longer behind its population, and reproducing the
-11-27 reading on a set nine entries larger.
+plus a 1,706-character addendum, re-measured on 2026-11-28 over all **241**
+`dev` entries in THREE draws of the same bytes**: median **89 / 98 / 95**
+overall and **87 / 99 / 93** on the author's half, whose precision ranges
+86–89 across draws. One draw alone is a figure picked out of a spread.
 
 **The FROZEN set was consulted on 2026-11-27**, the NINTH time, and the
 original 23 come back at **80 / 100 / 91** — `T10`, the known hallucination,
@@ -518,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 122 entries over 11 days. Each is true of
+with an index: 123 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
