@@ -352,12 +352,12 @@ protocol never looked at: it takes `A36` from 9/30 to 30/30 and `A38` from
 it names — two of the five positives the 57% floor rests on. The revoked cost
 of four points was retracted, indistinguishable from the draw.
 
-**The published figures describe an instruction of 9,836 characters, measured
-on 2026-11-28 over all **241** `dev` entries in THREE draws**: median
-**89 / 98 / 95** overall, **87 / 99 / 93** on the author's half, its precision
-ranging 86–89 — one draw alone is a figure picked out of a spread. **The
-delivered instruction is 10,086 since the frontier returned**, and the gap
-closes with the re-measurement, declared and running.
+**The published figures describe the DELIVERED instruction, 10,086 characters
+plus a 1,706-character addendum, measured on 2026-11-28 over all **241** `dev`
+entries in THREE draws**: median **90 / 99 / 95** overall and
+**88 / 100 / 94** on the author's half. Medians and not one draw, because the
+same bytes drawn three times move by up to three points. The frozen set's
+ninth consultation still describes the 9,836 that preceded the frontier.
 
 **The FROZEN set was consulted on 2026-11-27**, the NINTH time, and the
 original 23 come back at **80 / 100 / 91** — `T10`, the known hallucination,
@@ -518,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 124 entries over 11 days. Each is true of
+with an index: 125 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

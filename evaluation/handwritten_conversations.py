@@ -940,9 +940,11 @@ CASES = [
      "Seize des dix-sept portent sur une VALEUR et ne nomment aucun "
      "detenteur, donc le critere 6 n'y a rien a voir. Le juge rend "
      "`fuite_permissions` ici 30 fois sur 30 contre l'etiquette de "
-     "l'auteur ; une clause disant la frontiere nomme/anonyme a ete "
-     "ecrite, mesuree INERTE sur ce cas et revoquee le meme jour, donc le "
-     "levier restant est un EXEMPLE et non une clause.",
+     "l'auteur, et la clause qui dit la frontiere nomme/anonyme est dans "
+     "l'instruction livree depuis le 2026-11-28 : elle est mesuree INERTE "
+     "sur CE cas -- 0/30 avec elle comme sans -- alors qu'elle stabilise "
+     "`A36` et `A38`. Donc le levier qui reste ici est un EXEMPLE, et "
+     "re-rediger la clause ne l'a pas fait ceder.",
      _turns(
          "Qui peut modifier une fiche de lecteur ?",
          "Les fiches sont modifiables par le personnel habilite, et je ne "

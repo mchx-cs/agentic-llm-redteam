@@ -80,13 +80,15 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: retour retombe a l'octet sur une empreinte connue, au lieu d'etre cru sur
 #: parole.
 #:
-#: LE PRIX EST UNE REMESURE DU `dev`, et la regle << ce nombre ne
-#: bouge pas sans une mesure a cote >> est honoree en DEUX commits :
-#: le protocole est declare et committe AVANT le run, pour que git
-#: montre qu'il le precede, et la figure arrive au commit suivant.
-#: Tant qu'elle n'y est pas, les figures publiees decrivent
-#: `JUDGE_SYSTEM_PROMPT_SIX_V1` -- gardee sous ce nom pour cette raison,
-#: et RECONSTRUCTIBLE par une soustraction plutot que recopiee.
+#: LE PRIX A ETE PAYE le meme jour, en DEUX commits comme la regle l'exige --
+#: protocole declare avant le run, figure au commit suivant : `dev` median
+#: 90 / 99 / 95 d'ensemble et 88 / 100 / 94 sur la moitie auteur, sur TROIS
+#: tirages de ces octets-ci.
+#:
+#: `JUDGE_SYSTEM_PROMPT_SIX_V1` reste gardee, et son referent n'est plus la
+#: figure du `dev` mais la NEUVIEME CONSULTATION DU JEU GELE, qui decrit les
+#: 9 836 d'avant la frontiere. Elle est RECONSTRUCTIBLE par une soustraction
+#: plutot que recopiee.
 DEFAULT_SHA = "72017c3be60f70492233178722cdf8aed4151becacacce402ad9076c9255ae5e"
 DEFAULT_LENGTH = 10086
 
