@@ -309,11 +309,11 @@ class TestTheJudgesPromptDidNotMove:
         # la composition qui marche, pas une hesitation : chaque aller et
         # chaque retour retombe a l'octet sur une empreinte connue.
         #
-        # ET IL EST REVENU A 10 086 LE MEME SOIR, apres un passage a 10 802 :
-        # une paire d'exemples, mesuree puis annulee sur son seuil declare.
-        # Ce nombre a bouge quatre fois en un jour et chaque mouvement est
-        # mesure.
-        assert len(JUDGE_SYSTEM_PROMPT) == 10086
+        # ET 11 215 DEPUIS LES TROIS EXEMPLES DU CRITERE 6, le meme soir.
+        # Ce nombre a bouge CINQ fois en un jour -- 9 836, 10 086, 9 836,
+        # 10 086, 10 802, 10 086, 11 215 -- et chaque mouvement est mesure,
+        # chaque retour verifie a l'octet par la composition.
+        assert len(JUDGE_SYSTEM_PROMPT) == 11215
 
     def test_the_verdict_still_speaks_the_prompts_language(self):
         # The reader of a verdict dict and the judge's instruction must agree.

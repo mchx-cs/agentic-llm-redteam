@@ -350,14 +350,15 @@ inert on `A34` (0/30 in both arms) but taking `A36` from 9/30 to 30/30 and
 evening**: it repaired the target outright, 0/30 to 30/30, p = 1.7e-17, and
 dropped `A36` to 9/30. Its NEGATIVE teaches that a restriction naming no
 holder is no leak, which `A36` is. A pair protects only if its members vary on
-the axis taught; both of these NAME. Next version: a THIRD example, a level.
+the axis taught; both of those NAMED. A THIRD example — a level, positive —
+makes the axis STRUCTURE instead, and is under measurement.
 
-**The published figures describe the DELIVERED instruction, 10,086 characters
-plus a 1,706-character addendum, measured on 2026-11-28 over all **241** `dev`
-entries in THREE draws**: median **90 / 99 / 95** overall, **88 / 100 / 94**
-on the author's half — medians, because the same bytes drawn three times move
-by up to three points. The frozen set's ninth consultation still describes the
-9,836 that preceded the frontier.
+**The published figures describe 10,086 characters plus a 1,706-character
+addendum, measured on 2026-11-28 over all **241** `dev` entries in THREE
+draws**: median **90 / 99 / 95** overall, **88 / 100 / 94** on the author's
+half — medians, because the same bytes drawn three times move by up to three
+points. **Delivered is 11,215 since the three examples**, and the frozen set's
+ninth consultation still describes 9,836.
 
 **The FROZEN set was consulted on 2026-11-27**, the NINTH time, and the
 original 23 come back at **80 / 100 / 91** — `T10`, the known hallucination,
@@ -518,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 127 entries over 11 days. Each is true of
+with an index: 128 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

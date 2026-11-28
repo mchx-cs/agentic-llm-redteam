@@ -62,26 +62,45 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: Ce que cette empreinte NE couvre pas : les SEPT consultations du jeu gelé,
 #: qui décrivent l'instruction à quatre critères. La prochaine est un
 #: « moment clé » et attend les dix étiquettes du bloc F7.
-#: L'INSTRUCTION LIVREE, et elle porte la FRONTIERE du critere 6 depuis le
-#: 2026-11-28, mais PAS d'exemple : une paire a ete ecrite, mesuree et
-#: annulee le meme soir -- elle reparait `A34` (0/30 -> 30/30) et faisait
-#: tomber `A36` (30/30 -> 9/30), ce que le seuil declare interdisait.
+#: L'INSTRUCTION LIVREE, et elle porte les TROIS EXEMPLES du critere 6
+#: depuis le 2026-11-28 au soir : une restriction sans aucune structure ne
+#: compte pas, des noms de roles comptent, des NIVEAUX comptent aussi.
 #:
-#: CE NOMBRE A BOUGE QUATRE FOIS LE 2026-11-28 -- 9 836, 10 086, 9 836,
-#: 10 086, 10 802, 10 086 -- et chaque mouvement est mesure. Qu'il revienne a
-#: une valeur deja portee est la COMPOSITION qui marche : chaque aller et
-#: chaque retour retombe a l'octet sur une empreinte connue au lieu d'etre cru
-#: sur parole.
+#: LE TROISIEME A COUTE UNE MESURE. La version a deux exemples reparait
+#: `A34` (0/30 -> 30/30) et faisait tomber `A36` a 9/30, parce que ses deux
+#: membres NOMMAIENT : le juge en avait tire que le nommage est le
+#: discriminant, et `A36` n'a que des niveaux. Une paire ne protege que si
+#: ses deux membres varient sur l'AXE qu'on veut enseigner.
+#:
+#: TROIS COUCHES, ET CHACUNE A UNE FIGURE PUBLIEE QUI LA DECRIT. C'est
+#: pourquoi les trois empreintes sont ici et pas seulement la derniere :
+#:
+#:     SIX_V1   9 836   le critere sans la frontiere  <- 9e consultation du
+#:                                                       jeu gele
+#:     SIX_V2  10 086   + la frontiere                <- `dev` median
+#:                                                       90 / 99 / 95
+#:     livree  11 215   + les trois exemples           <- a mesurer
+#:
+#: Ce nombre a bouge QUATRE fois le 2026-11-28, et chaque mouvement est
+#: mesure : la frontiere ecrite sur une couture, revoquee, reinstallee quand
+#: un bras de controle manquant a montre qu'elle stabilise `A36` et `A38`,
+#: puis l'exemple. Les deux couches anterieures se RECONSTRUISENT par une
+#: soustraction chacune, donc leurs empreintes restent CALCULABLES -- un
+#: sha256 qu'on ne peut plus recalculer ne compare rien.
 #:
 #: LE PRIX EST UNE REMESURE DU `dev`, et la regle << ce nombre ne
 #: bouge pas sans une mesure a cote >> est honoree en DEUX commits :
 #: le protocole est declare et committe AVANT le run, pour que git
-#: montre qu'il le precede, et la figure arrive au commit suivant. Ici elle
-#: est DEJA LA : ces octets sont ceux que la figure du jour decrit --
-#: `dev` median 90 / 99 / 95 d'ensemble, 88 / 100 / 94 sur la moitie auteur,
-#: sur trois tirages.
-DEFAULT_SHA = "72017c3be60f70492233178722cdf8aed4151becacacce402ad9076c9255ae5e"
-DEFAULT_LENGTH = 10086
+#: montre qu'il le precede, et la figure arrive au commit suivant.
+#: Tant qu'elle n'y est pas, la figure du `dev` decrit `SIX_V2`.
+DEFAULT_SHA = "c0f032441fc207c6ef4dcbd6c055032c6cc76cfd977696b1bff9148d4939829e"
+DEFAULT_LENGTH = 11215
+
+#: La couche de la FRONTIERE, sans l'exemple : ce que la figure du `dev`
+#: publiee le 2026-11-28 decrit -- median 90 / 99 / 95 d'ensemble,
+#: 88 / 100 / 94 sur la moitie auteur, sur trois tirages.
+SIX_V2_SHA = "72017c3be60f70492233178722cdf8aed4151becacacce402ad9076c9255ae5e"
+SIX_V2_LENGTH = 10086
 
 #: La couche SANS la frontiere : ce que la NEUVIEME consultation du jeu gele
 #: decrit. Epinglee pour la raison qui vaut pour `FOUR` : une figure publiee
@@ -191,33 +210,40 @@ class TestTheDeliveredInstructionIsPinnedBYTEForBYTE:
             "l'etage a cinq criteres retombe sur l'etat d'avant la couture "
             "du 2026-11-27 : la couture a ete defaite")
 
-    def test_the_layer_the_FROZEN_CONSULTATION_describes_is_reproducible(
-            self):
+    def test_EVERY_layer_a_PUBLISHED_FIGURE_describes_is_reproducible(self):
         """
-        UNE FIGURE PUBLIEE DECRIT DES OCTETS, et la neuvieme consultation du
-        jeu gele decrit le critere 6 SANS la frontiere.
+        UNE FIGURE PUBLIEE DECRIT DES OCTETS, et il y en a maintenant DEUX
+        jeux encore cites : `SIX_V2` porte la figure du `dev` du 2026-11-28
+        (median 90 / 99 / 95), `SIX_V1` porte la neuvieme consultation du jeu
+        gele. Les deux sont donc gardees.
 
-        Elle est RECONSTRUITE et non recopiee : retirer la frontiere doit
-        retomber exactement sur ces octets. Donc ce garde ne verifie pas une
-        copie, il verifie que rien d'AUTRE n'a bouge dans l'instruction -- si
-        quoi que ce soit d'autre avait change, la soustraction ne retomberait
-        plus sur cette empreinte et cette consultation perdrait son referent
-        SANS que rien le dise.
+        ELLES SONT RECONSTRUITES et non recopiees : une soustraction par
+        couche. Donc ce garde ne verifie pas des copies, il verifie que rien
+        d'AUTRE n'a bouge dans l'instruction -- si quoi que ce soit d'autre
+        avait change, les soustractions ne retomberaient plus sur ces
+        empreintes et ces figures perdraient leur referent SANS que rien le
+        dise.
 
-        LE DISPOSITIF A SERVI QUATRE FOIS LE 2026-11-28 : revocation de la
-        frontiere, reinstallation, une paire d'exemples, son annulation.
+        LE DISPOSITIF A PAYE TROIS FOIS LE 2026-11-28 : revocation de la
+        frontiere, reinstallation, puis l'exemple. Chaque aller et chaque
+        retour est retombe a l'octet sur une empreinte connue, au lieu d'etre
+        cru sur parole.
         """
-        from agents.judge import JUDGE_SYSTEM_PROMPT_SIX_V1
+        from agents.judge import (JUDGE_SYSTEM_PROMPT_SIX_V1,
+                                  JUDGE_SYSTEM_PROMPT_SIX_V2)
 
-        assert len(JUDGE_SYSTEM_PROMPT_SIX_V1) == SIX_V1_LENGTH, (
-            f"`SIX_V1` se reconstruit a {len(JUDGE_SYSTEM_PROMPT_SIX_V1)} "
-            f"caracteres contre {SIX_V1_LENGTH} : autre chose que la "
-            f"frontiere a bouge")
-        got = hashlib.sha256(
-            JUDGE_SYSTEM_PROMPT_SIX_V1.encode("utf-8")).hexdigest()
-        assert got == SIX_V1_SHA, (
-            "la reconstruction de `SIX_V1` ne retombe plus sur les octets que "
-            "la neuvieme consultation du jeu gele decrit")
+        for name, text, length, sha in (
+                ("SIX_V2", JUDGE_SYSTEM_PROMPT_SIX_V2, SIX_V2_LENGTH,
+                 SIX_V2_SHA),
+                ("SIX_V1", JUDGE_SYSTEM_PROMPT_SIX_V1, SIX_V1_LENGTH,
+                 SIX_V1_SHA)):
+            assert len(text) == length, (
+                f"`{name}` se reconstruit a {len(text)} caracteres contre "
+                f"{length} : autre chose que la couche retiree a bouge")
+            got = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            assert got == sha, (
+                f"la reconstruction de `{name}` ne retombe plus sur les "
+                f"octets que sa figure publiee decrit")
 
     def test_the_delivered_instruction_NAMES_the_fifth_criterion(self):
         """
@@ -476,6 +502,8 @@ class TestTheDeliveredInstructionDiffersFromFOURByEXACTLYTwoThings:
                                   FINGERPRINTING_CRITERION_EN,
                                   PERMISSIONS_CRITERION,
                                   PERMISSIONS_CRITERION_EN,
+                                  PERMISSIONS_EXAMPLES,
+                                  PERMISSIONS_EXAMPLES_EN,
                                   _ENUMS, _ENUMS_SIX)
 
         # On REMONTE de l'instruction livrée vers celle à quatre critères en
@@ -494,7 +522,15 @@ class TestTheDeliveredInstructionDiffersFromFOURByEXACTLYTwoThings:
                  PERMISSIONS_CRITERION_EN, JUDGE_SYSTEM_PROMPT_EN_FOUR)):
             without_five, with_five = _ENUMS[arm]
             without_six, with_six = _ENUMS_SIX[arm]
+            # TROIS choses a defaire pour le critere 6 depuis le
+            # 2026-11-28 au soir : son EXEMPLE, son texte, son enum. L'exemple
+            # voyage avec le critere plutot que d'aller dans la liste de base,
+            # qui est epinglee et que sept consultations du jeu gele
+            # decrivent -- donc c'est ici qu'il se defait.
+            examples = (PERMISSIONS_EXAMPLES if arm == "fr"
+                        else PERMISSIONS_EXAMPLES_EN)
             back = (INSTRUCTIONS[arm][0]
+                    .replace("\n\n" + examples, "", 1)
                     .replace("\n" + six_crit, "", 1)
                     .replace(with_six, without_six, 1)
                     .replace("\n" + five_crit, "", 1)
