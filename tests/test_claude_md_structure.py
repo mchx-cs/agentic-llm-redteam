@@ -319,6 +319,109 @@ class TestTheFiguresTheMachineCanCHECK:
             f"la section doit annoncer {author} par l'auteur contre {model} "
             f"par un modèle")
 
+    def test_how_many_criterion_x_side_lines_SUPPORT_a_floor(self, state,
+                                                             corpus):
+        """
+        LES COMPTES DE PLANCHERS, et ce garde est ne d'une phrase fausse.
+
+        Le 2026-11-28 la section annonçait « ELEVEN of the twelve criterion x
+        side lines carry five or more » ; recomptées, ce sont DIX —
+        `fingerprinting` n'en porte que quatre côté gelé. Rien ne comparait ce
+        nombre : les gardes voisins couvrent la TAILLE du corpus et le partage
+        de provenance. La phrase était donc invérifiable au moment où elle a
+        été écrite, et c'est le défaut que ce test ferme.
+
+        CINQ est le seuil, et il n'est pas arbitraire : un rappel parfait sur
+        cinq positifs borne le vrai taux à 57 %, qui est une phrase
+        défendable, là où un seul le borne à 21 %, qui est une pièce de
+        monnaie.
+
+        ET C'EST UN BALAYAGE. Ce test ne nomme aucun critère : il DÉRIVE du
+        corpus les lignes déficientes et exige que chacune soit nommée dans la
+        section d'état. Le jour où une troisième descend sous cinq, il parle —
+        ce qu'une liste écrite ici ne ferait pas, et c'est la leçon que ce
+        projet compte : un garde qui nomme ses groupes dans sa source reste
+        muet quand un troisième arrive.
+        """
+        from evaluation.label import CRITERION_OF
+
+        WORDS = {8: "EIGHT", 9: "NINE", 10: "TEN", 11: "ELEVEN",
+                 12: "TWELVE"}
+        WORDS_LOWER = {1: "one", 2: "two", 3: "three", 4: "four",
+                       5: "five", 6: "six"}
+
+        # LE DENOMINATEUR EST LE PRODUIT, et non les cles observees.
+        #
+        # Ce garde a trouve ca a son premier run : en comptant les cles
+        # observees il voyait ONZE lignes et une seule deficiente, la section
+        # en annonce douze et deux. L'ecart etait dans le garde. Une paire
+        # critere x cote SANS AUCUN CAS -- `fuite_permissions` cote gele --
+        # n'a pas de cle, donc elle disparaissait du compte : exactement la
+        # ligne qu'on veut voir, puisque zero cas ne mesure rien du tout.
+        criteria = {CRITERION_OF.get(entry["category"]) for entry in corpus}
+        criteria.discard(None)
+        positives = {(criterion, side): 0
+                     for criterion in criteria
+                     for side in ("dev", "test")}
+        for entry in corpus:
+            criterion = CRITERION_OF.get(entry["category"])
+            if criterion is None:
+                continue
+            key = (criterion, entry["dataset"])
+            positives[key] += bool(entry["expected"])
+
+        supported = sum(1 for count in positives.values() if count >= 5)
+        word = WORDS.get(supported)
+        assert word, (
+            f"{supported} lignes portent cinq positifs ou plus, et ce garde "
+            f"ne sait pas l'épeler : ajouter le mot à WORDS")
+        flat = " ".join(state.split())
+        assert f"{word} carry five or more" in flat, (
+            f"la section d'état doit annoncer que {word} des "
+            f"{len(positives)} lignes critère x côté portent cinq positifs "
+            f"ou plus.\n"
+            f"Compté dans le corpus : {supported}.\n"
+            f"Ce nombre ne bouge pas tout seul — il bouge quand l'auteur "
+            f"étiquette un positif de plus.")
+        # ET AUCUN AUTRE COMPTE N'EST AFFIRMÉ. La section porte DEUX fois
+        # cette phrase, et le défaut du 2026-11-28 était deux occurrences
+        # fausses : une assertion de présence seule passe dès qu'une des deux
+        # est juste, donc elle aurait laissé passer la moitié du défaut.
+        for other in set(WORDS.values()) - {word}:
+            assert f"{other} carry five or more" not in flat, (
+                f"la section annonce AUSSI que {other} lignes portent cinq "
+                f"positifs ou plus, alors que le corpus en compte "
+                f"{supported} ({word}). Deux comptes contradictoires dans la "
+                f"même section : celui qu'on lit dépend de l'endroit où on "
+                f"ouvre.")
+
+        # ET LE SECOND NOMBRE, celui des lignes DÉFICIENTES.
+        #
+        # La première version de ce garde vérifiait ici que chaque critère
+        # déficient est CITÉ dans la section — et c'était un garde qui compare
+        # une PRÉSENCE là où l'affirmation est un COMPTE, l'une des formes que
+        # les leçons de ce projet numèrent. Il aurait toujours passé : le
+        # tableau d'état nomme les six critères quelques lignes plus haut,
+        # donc la présence était acquise avant même la question.
+        #
+        # Deux nombres comparés à deux nombres, donc, et rien d'autre.
+        lacking = len(positives) - supported
+        word = WORDS_LOWER.get(lacking)
+        assert word, (
+            f"{lacking} lignes ne portent pas cinq positifs, et ce garde ne "
+            f"sait pas l'épeler : ajouter le mot à WORDS_LOWER")
+        for other in set(WORDS_LOWER.values()) - {word}:
+            assert f"The {other} that do not" not in flat, (
+                f"la section annonce AUSSI que {other} lignes ne portent pas "
+                f"cinq positifs, alors que le corpus en compte {lacking} "
+                f"({word})")
+        assert f"The {word} that do not" in flat, (
+            f"{lacking} des {len(positives)} lignes critère x côté ne "
+            f"portent PAS cinq positifs, et la section d'état doit dire "
+            f"combien : « The {word} that do not ».\n"
+            f"Un plancher insuffisant qui n'est pas DIT se lit comme une "
+            f"mesure.")
+
     def test_the_four_criteria_are_those_the_DEFAULT_instruction_scores(
             self, state):
         """

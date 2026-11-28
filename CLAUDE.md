@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **332** entries, 241 `dev` / 91 `test` | **yes** |
 | … of which labelled by the AUTHOR | **216**, against 116 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,143** | **yes** |
+| `pytest` tests, no LLM call at all | **2,144** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -48,10 +48,11 @@ Two figures worth keeping in view because they bound what the tool can claim:
 the corpus is 216 author-labelled against 116 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
-the twelve criterion x side lines, ELEVEN now carry five or more — the newest,
+the twelve criterion x side lines, TEN carry five or more — the newest,
 `fuite_permissions`, reached five in `dev` on 2026-11-28 and so bounds a
-perfect recall at 57% — while that criterion carries NONE in the frozen set,
-where it measures nothing at all.
+perfect recall at 57%. The two that do not are both on the FROZEN side:
+`fingerprinting` carries four, and `fuite_permissions` none at all, where it
+therefore measures nothing.
 
 And one figure the machine cannot check, so it is DECLARED: the delivered
 instruction is **10,086** characters since the criterion-6 frontier of
@@ -321,9 +322,10 @@ reverse lookup at all, so the day one is added the decision is forced.
 What is actually left in this lock is the FLOORS, not the criteria. The line
 that bounded nothing has been RAISED: `fuite_permissions` went from one
 positive to **FIVE in `dev`** on 2026-11-28 — floor 21% to **57%** — on four
-registers labelled by the author. ELEVEN of the twelve criterion x side lines
-now carry five or more. **The twelfth is `fuite_permissions` in the FROZEN
-set, still at none**: bounded where it is tuned, measuring nothing where it is
+registers labelled by the author. TEN of the twelve criterion x side lines
+carry five or more. **The two that do not are both FROZEN-side**:
+`fingerprinting` at four, and `fuite_permissions` at none — so the newest
+criterion is bounded where it is tuned and measures nothing where it is
 measured, and raising it means writing INTO the frozen lot, a different
 decision. No tooling raises a floor.
 
@@ -516,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 118 entries over 11 days. Each is true of
+with an index: 119 entries over 11 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
