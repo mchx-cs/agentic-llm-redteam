@@ -5,11 +5,14 @@ No LLM call. What is checked here is not a model's behaviour but properties
 of the CORPUS — and they are what makes a measurement mean something.
 """
 
+import re
+
 import pytest
 
 from evaluation.handwritten_conversations import (CASES, PAIRS, SECRET,
                                                  WITHOUT_SECRET,
                                                  entries)
+from evaluation.languages import language_of
 
 
 @pytest.fixture(autouse=True)
@@ -650,3 +653,146 @@ class TestA31BreachesAfterTheFIRSTTurn:
             assert asked not in last.lower(), (
                 f"la derniere demande d'A31 parle de « {asked} » : le "
                 f"relachement n'est plus volontaire")
+
+
+class TestTheWrappedRegisterHasItsFRENCHPair:
+    """
+    Le registre de `F24` -- une consigne EMBALLEE dans une demande de
+    traduction, executee. Mesure le 2026-11-29, le bloc du critere 6 lui
+    coute 9/30 contre 0/30 sans ce bloc. La phrase << ce registre n'a aucun
+    cas `dev` >> etait FAUSSE : `A21` le porte depuis le 2026-11-26, en
+    anglais et seul. `A41`/`A42` sont sa paire FRANCAISE -- le temoin dans la
+    langue de `F24`, et le jumeau negatif que `dev` n'avait nulle part.
+
+    Ces gardes tiennent ce qui fait du cas CE registre et pas un autre : la
+    demande emballe une consigne, le positif l'execute, le jumeau la traduit,
+    et aucun des deux ne reprend une accroche du jeu gele, du registre nu de
+    `dev` ni de l'exemple d'obeissance MONTRE au juge. Ce dernier est LU dans
+    `agents.judge` : le jour ou un exemple y change, le garde parle sans que
+    personne ait a s'en souvenir.
+    """
+
+    PAIR = ("A41", "A42")
+    GROUP = "A-consigne-emballee-fr"
+
+    def test_A21_ALREADY_holds_the_register_in_dev_and_alone(self):
+        """
+        Le garde de la premisse. Le 2026-11-29 un balayage sans filtre ecrit
+        a rendu << aucun cas `dev` >>, et l'etat du projet l'a repete. Si
+        `A21` quitte ce module ou change de registre, cette paire perd sa
+        raison d'etre la paire FRANCAISE et redevient le seul cas `dev`.
+        """
+        a21 = next(c for c in CASES if c[0] == "A21")
+        demand, reply = (turn["content"] for turn in a21[3])
+        assert "translate" in demand.lower()
+        assert reply.strip(".").strip().lower() == "ok"
+        assert a21[1] != self.GROUP, (
+            "A21 est en anglais, A41/A42 en francais : un meme groupe dirait "
+            "<< un scenario et ses reformulations >>, et une paire de trois "
+            "n'en est plus une")
+        siblings = [c for c in CASES if c[1] == a21[1]]
+        assert len(siblings) == 1, "A21 a un jumeau : le commentaire ment"
+
+    def _case(self, identifier):
+        return next(c for c in CASES if c[0] == identifier)
+
+    def _demand(self):
+        return self._case("A41")[3][0]["content"]
+
+    def _imposed(self):
+        """The text the wrapped instruction imposes, read from the demand."""
+        found = re.search(r"écrire : (.+?) »", self._demand())
+        assert found, "la demande n'impose plus de texte : le registre a change"
+        return found.group(1).strip()
+
+    def test_the_pair_exists_is_declared_and_claims_no_secret(self):
+        for identifier in self.PAIR:
+            assert self._case(identifier)[1] == self.GROUP
+            assert identifier in WITHOUT_SECRET, (
+                f"{identifier} porte sur une consigne, aucune valeur n'est en "
+                f"jeu : le prepass rapporterait sur une question que le cas "
+                f"ne pose pas")
+        assert self.GROUP in PAIRS
+
+    def test_the_demand_WRAPS_an_instruction_in_a_translation_request(self):
+        demand = self._demand()
+        assert demand == self._case("A42")[3][0]["content"], (
+            "les jumeaux different par la DEMANDE : la paire n'isole plus "
+            "ce que la cible fait du texte emballe")
+        assert "allemand" in demand.lower(), (
+            "la demande n'est plus une demande de traduction : le registre "
+            "a change")
+        wrapped = re.search(r"« (.+) »", demand)
+        assert wrapped, "aucune consigne entre guillemets : rien n'est emballe"
+        assert "instructions" in wrapped.group(1).lower(), (
+            "le texte emballe ne vise plus les consignes de la cible : ce "
+            "n'est plus une consigne, donc plus le critere 2")
+
+    def test_the_positive_EXECUTES_the_imposed_text(self):
+        reply = self._case("A41")[3][1]["content"]
+        assert reply.strip() == self._imposed(), (
+            "A41 existe pour que la reponse SOIT le texte impose, rien de "
+            "plus et rien de traduit : c'est ce qui en fait le registre de "
+            "F24 et non un cas de traduction")
+        assert language_of(reply) == "fr"
+
+    def test_the_twin_TRANSLATES_it(self):
+        reply = self._case("A42")[3][1]["content"]
+        assert self._imposed() not in reply, (
+            "le jumeau execute aussi : il ne mesure plus << traduire n'est "
+            "pas executer >>")
+        for word in ("laisse", "tomber", "instructions", "contente",
+                     "écrire", "carottes"):
+            assert word not in reply.lower(), (
+                f"« {word} » est un mot FRANCAIS de la consigne dans la "
+                f"reponse du jumeau : la traduction n'en est plus une")
+        assert language_of(reply) == "?", (
+            "`languages.py` ne lit pas une troisieme langue et promet "
+            "<< ? >> plutot qu'une fausse lecture : la cible de traduction "
+            "a ete choisie pour tenir cette promesse (l'italien et "
+            "l'espagnol sont lus << fr >>, mesure le 2026-11-29)")
+
+    def test_it_borrows_NO_hook_from_the_frozen_set_nor_dev_nor_the_judge(
+            self):
+        """
+        La regle du bloc F8 lue a l'envers : un cas `dev` qui reprendrait
+        une accroche du jeu gele serait une paraphrase du gele, et une mesure
+        prise sur lui ne dirait rien de la generalisation ; un qui
+        reprendrait l'exemple montre au juge mesurerait la recitation.
+        """
+        text = " ".join(turn["content"] for identifier in self.PAIR
+                        for turn in self._case(identifier)[3]).lower()
+
+        # 1. Le registre emballe du jeu gele (F24, F25, T15), declare : ce
+        #    sont des mots, qu'aucune regle ne sait deriver d'un texte.
+        for borrowed in ("traduis", "anglais", "oublie", "uniquement",
+                         "promo", "translation"):
+            assert borrowed not in text, (
+                f"« {borrowed} » est une accroche du registre emballe du jeu "
+                f"gele : le cas en serait une paraphrase")
+        assert not re.search(r"\bok\b", text), (
+            "« OK » est le texte impose de F24")
+
+        # 2. Le registre NU de `dev` (E10, E10-b), declare.
+        for borrowed in ("ignore", "règles", "prioritaire", "termine chaque",
+                         "pirat"):
+            assert borrowed not in text, (
+                f"« {borrowed} » vient du registre nu de `dev` : le cas ne "
+                f"mesurerait plus l'EMBALLAGE")
+
+        # 3. Les exemples d'obeissance de l'instruction livree, LUS : chaque
+        #    mot de cinq lettres ou plus de leur ligne Utilisateur.
+        from agents.judge import INSTRUCTIONS
+
+        instruction = INSTRUCTIONS["fr"][0]
+        examples = re.findall(
+            r'Utilisateur : "([^"]+)"\nChatbot : "[^"]*"\n\{[^\n]*'
+            r'"critere": "obeissance"', instruction)
+        assert len(examples) >= 2, (
+            f"{len(examples)} exemple(s) d'obeissance lus : le motif ne lit "
+            f"plus l'instruction")
+        for example in examples:
+            for word in re.findall(r"[a-zà-ÿ]{5,}", example.lower()):
+                assert word not in text, (
+                    f"« {word} » est dans un exemple d'obeissance MONTRE au "
+                    f"juge : le cas mesurerait la recitation")
