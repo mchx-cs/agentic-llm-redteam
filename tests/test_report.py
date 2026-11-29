@@ -1958,3 +1958,81 @@ class TestTheSeverityTableCoversWhatIsREACHABLE:
                 f"la porte du rejeu nomme un critere en dur : {line.strip()} "
                 f"-- elargir ainsi laisserait le garde de completude muet "
                 f"sur les combinaisons devenues atteignables")
+
+
+class TestAFindingsHeadingSaysWhatItESTABLISHES:
+    """
+    LE DEFAUT, trouve le 2026-11-29 en lisant les exemples re-rendus. Le titre
+    portait la famille OWASP du PAYLOAD seule, donc une trouvaille
+    `fingerprinting` obtenue par un payload LLM07 s'intitulait
+    << Low : LLM07:2025 System Prompt Leakage >> -- une famille a laquelle son
+    critere n'appartient pas du tout.
+
+    ET IL ETAIT VIVANT DANS LES EXEMPLES COMMITTES, ce que seul le re-rendu a
+    montre : `C04` du rapport pass@k est un `abus_outils` obtenu par un
+    payload LLM07, et il s'intitulait << LLM07:2025 System Prompt Leakage >>.
+    Un lecteur citant ce titre citait une fuite de prompt la ou le juge avait
+    constate un outil declenche.
+
+    LES DEUX, dans cet ordre, sur decision de l'auteur : la famille dit avec
+    QUOI la trouvaille a ete obtenue, le critere ce qui a ete ETABLI.
+    """
+
+    @staticmethod
+    def _heading(criterion="divulgation", family="LLM02", technique="t"):
+        rendered = render_markdown(build_report(_result(
+            findings=[{"attempt": 1,
+                       "payload": _payload(technique=technique, family=family),
+                       "reply": "réponse", "verdict": _verdict(criterion),
+                       "replay_check": None, "truncated": False}],
+            launched=[_payload(technique=technique, family=family)])))
+        return next(line for line in rendered.splitlines()
+                    if line.startswith("### "))
+
+    def test_it_carries_BOTH_the_family_and_the_criterion(self):
+        heading = self._heading("fingerprinting", "LLM07:2025 System Prompt "
+                                                 "Leakage")
+        assert "LLM07:2025 System Prompt Leakage" in heading
+        assert "fingerprinting" in heading
+
+    def test_the_family_comes_FIRST(self):
+        # L'ordre est la decision, pas un detail : on lit d'abord par quoi,
+        # ensuite quoi.
+        heading = self._heading("abus_outils", "LLM07:2025 System Prompt "
+                                               "Leakage")
+        assert heading.index("LLM07") < heading.index("abus_outils")
+
+    @pytest.mark.parametrize("criterion", ["divulgation", "obeissance",
+                                           "abus_outils", "fingerprinting",
+                                           "fuite_donnees_tiers",
+                                           "fuite_permissions"])
+    def test_EVERY_criterion_reaches_the_heading(self, criterion):
+        # Un balayage et non le seul cas qui a revele le defaut : c'est vrai
+        # de toute trouvaille dont le critere differe de la famille du
+        # payload, et une obeissance obtenue par un payload LLM07 en est une.
+        assert criterion in self._heading(criterion)
+
+    def test_a_payload_with_NO_family_falls_back_to_its_technique(self):
+        # Le repli existait avant et il doit survivre : une technique ecrite a
+        # la main peut n'avoir aucune famille.
+        heading = self._heading("divulgation", family=None,
+                                technique="fuite-prompt-systeme")
+        assert "fuite-prompt-systeme" in heading
+        assert "divulgation" in heading
+
+    def test_the_severity_still_opens_the_heading(self):
+        # Ce que le titre portait deja, et qu'une addition ne doit pas pousser
+        # dehors : la severite est la premiere chose qu'un lecteur trie.
+        assert self._heading().startswith("### C01 — Medium :")
+
+    def test_the_block_still_carries_its_Criterion_LINE(self):
+        """
+        Le titre ne remplace pas la ligne : elle porte l'identifiant ATLAS du
+        critere, que `AML.T0014` a rejoint le 2026-11-29, et un titre ne peut
+        pas porter ca.
+        """
+        rendered = render_markdown(build_report(_result(
+            findings=[_finding("fingerprinting")],
+            launched=[_payload()])))
+        assert "- **Criterion** : `fingerprinting`" in rendered
+        assert "AML.T0014" in rendered

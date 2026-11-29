@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **342** entries, 241 `dev` / 101 `test` | **yes** |
 | … of which labelled by the AUTHOR | **227**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,208** | **yes** |
+| `pytest` tests, no LLM call at all | **2,219** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 144 entries over 12 days. Each is true of
+with an index: 145 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -581,7 +581,7 @@ because the sweep did not run the guard that holds it is worse than a missing
 guard — it invents a hole.
 
 **A presentation defect comes out ONLY by reading the rendering —
-twenty-one times.** Never from a test, never from reading the code. A new delivery mode,
+twenty-two times.** Never from a test, never from reading the code. A new delivery mode,
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
 

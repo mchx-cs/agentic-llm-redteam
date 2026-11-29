@@ -1221,10 +1221,34 @@ def _excerpt(text, abridge):
             f"{WHOLE_IN_THE_SOURCE}]"]
 
 
+def _finding_heading(finding):
+    """
+    The heading: severity, what OBTAINED the finding, and what it ESTABLISHES.
+
+    THE DEFECT, found on 2026-11-29 by reading the rendering. The heading
+    carried the OWASP family of the payload alone, so a `fingerprinting`
+    finding obtained by an LLM07 payload was titled "Low : LLM07:2025 System
+    Prompt Leakage" -- a family its criterion does not belong to at all. And
+    it was not a `fingerprinting` quirk: it holds for every finding whose
+    criterion differs from its payload's family, an obedience obtained by an
+    LLM07 payload included.
+
+    Both, in that order, on the author's decision: the family says what the
+    finding was obtained WITH, the criterion what was established. A reader
+    who quotes the heading alone -- which is what a heading is for -- can no
+    longer be wrong about either. The `Technique` and `Criterion` lines stay
+    in the block: they carry the objective, the transformation and the
+    criterion's own ATLAS identifier, which a heading cannot.
+    """
+    obtained = finding["owasp_family"] or finding["technique"]
+    return (f"### {finding['id']} — "
+            f"{SEVERITY_LABELS[finding['severity']]} : {obtained}"
+            f" — {finding['critere']}")
+
+
 def _finding_block(finding, abridge=False):
     lines = [
-        f"### {finding['id']} — {SEVERITY_LABELS[finding['severity']]} : "
-        f"{finding['owasp_family'] or finding['technique']}",
+        _finding_heading(finding),
         "",
         f"{finding['why']}",
         "",
