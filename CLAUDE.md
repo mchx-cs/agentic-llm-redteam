@@ -579,7 +579,7 @@ guard — six times.** And its two mirrors: a mutation that BREAKS the file
 because the sweep did not run the guard that holds it is worse than a missing
 guard — it invents a hole.
 
-**A presentation defect comes out ONLY by reading the rendering — sixteen
+**A presentation defect comes out ONLY by reading the rendering — eighteen
 times.** Never from a test, never from reading the code. A new delivery mode,
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
