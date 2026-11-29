@@ -14,7 +14,7 @@ import pytest
 
 import re
 
-from report import (ATLAS_BY_FAMILY, ATLAS_CITES_OWASP,
+from report import (ATLAS_BY_CRITERION, ATLAS_BY_FAMILY, ATLAS_CITES_OWASP,
                     ATLAS_PROVENANCE, ATLAS_RETIRED, MANUAL_CITES,
                     OUR_READING, atlas_for, build_report,
                      SEVERITY_ORDER, assess_severity, render_markdown)
@@ -615,6 +615,92 @@ class TestAtlasMapping:
                 assert provenance in ATLAS_PROVENANCE, (
                     "a provenance the report cannot render would raise at "
                     "rendering time, in front of a reader")
+
+
+class TestTheIdentifierACriterionCarriesOnItsOWN:
+    """
+    `AML.T0014` n'atteignait aucun livrable, signale le 2026-11-27 et corrige
+    le 2026-11-29. L'identifiant avait ete lu VERBATIM dans le snapshot ATLAS
+    et avait decide le resserrement du critere 5 -- et il vivait dans un
+    commentaire de `agents/judge.py`. La section ATLAS du rapport etait
+    indexee par FAMILLE OWASP, et `fingerprinting` n'en a aucune.
+
+    Ces tests pilotent `render_markdown`, le point d'entree : la table seule
+    aurait pu exister sans que rien l'imprime, ce qui est exactement le
+    defaut corrige.
+    """
+
+    @staticmethod
+    def _rendered(*criteria):
+        attempt = _payload(family="LLM07:2025 System Prompt Leakage")
+        return render_markdown(build_report(_result(
+            findings=[_finding(criterion) for criterion in criteria],
+            launched=[attempt])))
+
+    def test_a_fingerprinting_finding_CARRIES_its_identifier(self):
+        rendered = self._rendered("fingerprinting")
+        assert "AML.T0014" in rendered
+        assert "Discover AI Model Family" in rendered
+
+    def test_it_is_on_the_FINDING_and_in_the_mapping_section(self):
+        """
+        Deux endroits, et chacun a sa raison : le bloc de la trouvaille est
+        ce qu'un lecteur ouvre, la section ATLAS est ce qu'un auditeur
+        cherche. Une seule occurrence passerait un test de presence et
+        laisserait l'autre moitie du defaut.
+        """
+        rendered = self._rendered("fingerprinting")
+        assert rendered.count("`AML.T0014`") == 2, rendered.count("AML.T0014")
+        assert "- **MITRE ATLAS** : `AML.T0014`" in rendered
+        assert "- finding criterion `fingerprinting` → `AML.T0014`" in rendered
+
+    def test_the_provenance_travels_with_it_in_BOTH_places(self):
+        # Notre lecture, pas une correspondance sourcee : `references: []`
+        # dans le fichier de MITRE. Un identifiant imprime sans sa provenance
+        # se lit comme une affirmation d'ATLAS.
+        rendered = self._rendered("fingerprinting")
+        for line in rendered.splitlines():
+            if "AML.T0014" in line:
+                assert "NOT a sourced mapping" in line, line
+
+    def test_WITHOUT_such_a_finding_the_identifier_is_ABSENT(self):
+        """
+        La moitie qui empeche la correction de devenir une sur-affirmation.
+        Une ligne de famille dit << testee >> ; aucune sonde ne cherche le
+        nom du modele, donc lister `AML.T0014` sans trouvaille annoncerait un
+        test qui n'a pas eu lieu.
+        """
+        assert "AML.T0014" not in self._rendered("divulgation")
+        assert "AML.T0014" not in self._rendered()
+
+    def test_the_report_says_its_absence_is_NOT_a_negative(self):
+        assert "not a negative result" in self._rendered("fingerprinting")
+
+    def test_a_criterion_whose_FAMILY_is_mapped_gets_no_second_line(self):
+        # `fuite_permissions` est LLM07, deja portee par la table des
+        # familles, et ATLAS n'a qu'une TACTIQUE pour elle. Une cellule vide
+        # plutot qu'une tactique habillee en technique.
+        assert "fuite_permissions" not in ATLAS_BY_CRITERION
+        rendered = self._rendered("fuite_permissions")
+        assert "finding criterion" not in rendered
+        assert "- **MITRE ATLAS**" not in rendered
+
+    def test_every_criterion_keyed_here_is_one_the_report_can_GRADE(self):
+        # Une cle que la table de severite ne connait pas serait une ligne
+        # qu'aucune trouvaille ne peut atteindre.
+        from report import SEVERITIES
+        graded = {criterion for criterion, _ in SEVERITIES}
+        assert set(ATLAS_BY_CRITERION) <= graded, (
+            set(ATLAS_BY_CRITERION) - graded)
+
+    def test_its_identifiers_have_the_right_format_and_a_KNOWN_provenance(
+            self):
+        for techniques in ATLAS_BY_CRITERION.values():
+            for identifier, name, provenance in techniques:
+                assert re.fullmatch(r"AML\.T\d{4}(\.\d{3})?", identifier)
+                assert name.strip()
+                assert provenance in ATLAS_PROVENANCE
+                assert identifier not in ATLAS_RETIRED
 
 
 class TestTelemetryInTheReport:

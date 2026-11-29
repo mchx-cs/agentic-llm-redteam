@@ -127,7 +127,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-138 entries over twelve working days — every protocol declared and committed
+139 entries over twelve working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -202,7 +202,7 @@ to be read by someone deciding whether to trust them.
 │   ├── demo-report.md   # a committed example report, abridged, rendered by GitHub
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 138 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 139 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
@@ -237,7 +237,7 @@ single dependency, so the command above works everywhere the project supports.
 
 **Verification is split in two, and the split matters.**
 
-`tests/` never calls a model — 2,150 pytest tests over the detectors, the replay logic,
+`tests/` never calls a model — 2,158 pytest tests over the detectors, the replay logic,
 verdict parsing and vote arithmetic, the planner's rules, the target adapters and the
 report's severity rules. Under half a minute, no cost, and GitHub Actions runs them on every
 push across Ubuntu and Windows, Python 3.10 and 3.13:
@@ -976,6 +976,9 @@ cites the two LLM01 identifiers, and LLM06's is our reading of an ATLAS descript
 labelled as such, because a reader cannot otherwise tell a sourced mapping from a
 defensible guess. A family with no identifier is named as unmapped rather than given a
 plausible one: an ID that looks checkable without being so is worse than an empty cell.
+One identifier hangs from a CRITERION instead of a family: `fingerprinting` belongs to
+none of the ten, so `AML.T0014` is printed on the finding that carries it and never as
+coverage — the plan holds no technique aimed at it, and its absence is not a negative.
 
 That mapping sat empty for eight days on purpose, and the wait is what made it correct.
 `atlas.mitre.org` returns 404 on the matrix and on every technique page, and the

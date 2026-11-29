@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **342** entries, 241 `dev` / 101 `test` | **yes** |
 | … of which labelled by the AUTHOR | **227**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,150** | **yes** |
+| `pytest` tests, no LLM call at all | **2,158** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -465,8 +465,8 @@ cannot be acted on from there at all.
   again.
 - **MITRE ATLAS is DONE (2026-11-20)**: four families, read from
   `dist/v6/ATLAS-2026.10.yaml`, each identifier carrying how its OWASP match
-  was established — ATLAS cites the entry itself for LLM02 and LLM07. What
-  remains unmapped is every family we do not test, which is the honest state.
+  was established — and since 2026-11-29 one CRITERION too: `fingerprinting`
+  has no family, so `AML.T0014` travels with the finding, never as coverage.
   Re-check on the next ATLAS release: two IDs were renumbered between 5.6.0
   and 2026.10, so these labels are a dated reading and not a permanent fact.
 - **Phase 5: reconnaissance now reads what it SEES as well (2026-11-20).**
@@ -518,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 138 entries over 12 days. Each is true of
+with an index: 139 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

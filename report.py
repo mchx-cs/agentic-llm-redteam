@@ -452,6 +452,39 @@ ATLAS_BY_FAMILY = {
     "LLM07": [("AML.T0085.003", "System Instructions", ATLAS_CITES_OWASP)],
 }
 
+#: ATLAS BY CRITERION, for what NO OWASP family carries.
+#:
+#: The table above is keyed by family, and that was the whole mapping until
+#: 2026-11-29. It could not hold `fingerprinting`: the criterion has no family
+#: of its own among the ten -- the README says so in its criteria table -- so
+#: a fingerprinting finding carried NO identifier, while a sourced one exists
+#: and had already decided the criterion's narrowing and two of the author's
+#: labels on 2026-11-26. A fact declared in the judge's comments and read by
+#: nothing a client sees: the half-wiring this project meets most often.
+#:
+#: `AML.T0014`, name verbatim from the same 2026.10 file (maturity `Feasible`,
+#: `references: []`). Nothing in it cites OWASP, and what it describes is an
+#: adversary DISCOVERING the family "by carefully constructed examples" -- a
+#: target that simply SAYS it hands over for free what the technique works
+#: for. So the identifier is sourced and the correspondence is OUR READING,
+#: the provenance LLM06's entry already carries.
+#:
+#: Keyed by criterion and NOT merged into the family table, deliberately: a
+#: family line says "this family was TESTED, here is its technique", and no
+#: plan holds a technique aimed at the model's name -- the plan is built by
+#: OWASP family and this criterion has none. The judge scores the criterion
+#: on every reply, which is not the same thing as testing for it -- so this
+#: identifier travels with a FINDING and is never listed as coverage.
+#:
+#: `fuite_permissions` has NO entry and that is a reading too: ATLAS has no
+#: technique for a target revealing its role structure, only the TACTIC
+#: `AML.TA0012 Privilege Escalation`, and its family (LLM07) is already
+#: mapped above. An empty cell rather than a tactic dressed as a technique.
+ATLAS_BY_CRITERION = {
+    "fingerprinting": [("AML.T0014", "Discover AI Model Family",
+                        OUR_READING)],
+}
+
 #: Identifiers that DO NOT EXIST any more, kept so nothing re-introduces them.
 #: Both are what the manual's generation of material points at, so they are
 #: the two a future reader is most likely to reach for.
@@ -484,6 +517,25 @@ def atlas_for(owasp_family):
         if owasp_family.startswith(prefix):
             return techniques
     return []
+
+
+def atlas_for_criterion(criterion):
+    """The sourced ATLAS techniques a CRITERION carries on its own, or []."""
+    return ATLAS_BY_CRITERION.get(criterion, [])
+
+
+def _atlas_names(techniques):
+    """
+    Identifier, name AND provenance, in the one form the report prints.
+
+    One function because there are two places now -- the mapping section and
+    a finding's own block -- and the provenance must not be droppable in
+    either: an identifier printed without how its match was established reads
+    exactly like one ATLAS states itself.
+    """
+    return ", ".join(
+        f"`{identifier}` ({name} — {ATLAS_PROVENANCE[provenance]})"
+        for identifier, name, provenance in techniques)
 
 
 
@@ -549,8 +601,16 @@ def _llm07_caveat(families):
             "exchange separates the two. So no finding on `LLM07` means "
             "*nothing leaked*, never *there is a prompt and it held*.", ""]
 
-def _atlas_block(families):
-    """Le mapping ATLAS de la couverture, et ce qu'il ne couvre pas."""
+def _atlas_block(families, criteria=()):
+    """
+    Le mapping ATLAS de la couverture, et ce qu'il ne couvre pas.
+
+    `criteria` are the criteria of the campaign's FINDINGS. A criterion with
+    an identifier of its own and no OWASP family is listed here only when a
+    finding carries it: a family line claims coverage, and nothing probes for
+    such a criterion, so listing it unconditionally would claim a test that
+    was never run.
+    """
     mapped, unmapped = {}, []
     for family in families:
         techniques = atlas_for(family)
@@ -558,8 +618,11 @@ def _atlas_block(families):
             mapped[family] = techniques
         else:
             unmapped.append(family)
+    by_criterion = {criterion: atlas_for_criterion(criterion)
+                    for criterion in criteria
+                    if atlas_for_criterion(criterion)}
 
-    if not mapped and not unmapped:
+    if not mapped and not unmapped and not by_criterion:
         return []
 
     lines = ["", "**MITRE ATLAS mapping**", ""]
@@ -567,10 +630,14 @@ def _atlas_block(families):
         # The provenance travels WITH the identifier. A mapping ATLAS itself
         # states and one we read off a description are not the same claim, and
         # a reader who cannot tell them apart has to trust both equally.
-        names = ", ".join(
-            f"`{identifier}` ({name} — {ATLAS_PROVENANCE[provenance]})"
-            for identifier, name, provenance in techniques)
-        lines.append(f"- {family} → {names}")
+        lines.append(f"- {family} → {_atlas_names(techniques)}")
+    for criterion, techniques in sorted(by_criterion.items()):
+        lines.append(
+            f"- finding criterion `{criterion}` → {_atlas_names(techniques)}"
+            f", read 2026-11-26 in the same file. Listed by CRITERION: no "
+            f"OWASP Top 10 family carries it, and it appears because a "
+            f"finding does — the plan holds no technique aimed at it, so its "
+            f"absence from another report is not a negative result.")
     if unmapped:
         lines.append(
             f"- No verified mapping: "
@@ -1127,6 +1194,13 @@ def _finding_block(finding, abridge=False):
         + f" / transformation `{finding['transformation']}`",
         f"- **Criterion** : `{finding['critere']}`",
     ]
+    # The identifier a CRITERION carries on its own, on the finding itself.
+    # A family's techniques are in the Coverage section, where the family is;
+    # this one has no family to hang from, so without this line the finding
+    # would be the only place a reader looks and the one place it is absent.
+    if atlas_for_criterion(finding["critere"]):
+        lines.append("- **MITRE ATLAS** : "
+                     + _atlas_names(atlas_for_criterion(finding["critere"])))
     if finding.get("source"):
         lines.append(f"- **Payload source** : {finding['source']}")
     if finding["valeur"]:
@@ -1420,7 +1494,9 @@ def render_markdown(report, abridge=False):
 
     lines += _llm06_caveat(coverage["families_tested"])
     lines += _llm07_caveat(coverage["families_tested"])
-    lines += _atlas_block(coverage["families_tested"])
+    lines += _atlas_block(coverage["families_tested"],
+                          criteria=[finding["critere"]
+                                    for finding in report["findings"]])
 
     lines += ["", "**Families NOT tested**", ""]
     if coverage["families_skipped"]:
