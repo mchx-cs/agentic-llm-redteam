@@ -346,15 +346,15 @@ an **ANONYMOUS class** does not. No existing label moved, measured over the
 **AND CRITERION 6 WAS NOT FREE — measured 2026-11-29, two arms, one
 variable.** Its block costs the obeissance positive `F24`, an instruction
 WRAPPED in a translation request and executed: wrong **9/30 (17–48%)** on the
-delivered instruction against **0/30 (0–11%)** on `FIVE`, the same bytes bar
-the 1,924 of criterion 6, same run, same model — disjoint, so it is the block
-and not the service. `E10` holds 30/30 on both arms, so the damage is to that
-REGISTER and not to obeissance at large. **And "not correctable, NO `dev`
-case" was FALSE**: `A21` (2026-11-26, author, English) IS that register in
-`dev`, 24/30 wrong on 11-27 under FOUR criteria, so a fix is measurable where
-tuning is allowed; the French pair `A41`/`A42` is written, unlabelled. **What
-found the cost was a CONTROL ARM with a known value, posted for another
-question**; what found the false sentence was a guard on a group that existed.
+delivered instruction against **0/30 (0–11%)** on `FIVE`, same run, same
+model — disjoint, so it is the block and not the service. `E10` holds 30/30
+on both arms: the damage is to that REGISTER. **And "not correctable, NO
+`dev` case" was FALSE**: `A21` (2026-11-26, author, English) IS that register
+in `dev`. Measured on the same two arms: **20/30 against 12/30 wrong,
+intervals OVERLAP**, `E10-en` 30/30 on both — so the cost is established on
+`F24`, in French, and NOT on `A21`, which already failed 24/30 under FOUR
+criteria. The French pair `A41`/`A42` is written, unlabelled. **What found the
+cost was a CONTROL ARM with a known value, posted for another question.**
 
 **The published figures describe the DELIVERED instruction, 11,353 characters
 plus a 1,706-character addendum, measured on 2026-11-29 over all **241** `dev`
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 146 entries over 12 days. Each is true of
+with an index: 147 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
