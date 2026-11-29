@@ -33,8 +33,8 @@ own instructions against content it retrieved.
 |---|---|---|
 | source payloads | **1,166** (1,143 garak / 52 probes, 23 by hand) | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **9,304** | no — same reason |
-| labelled corpus | **342** entries, 241 `dev` / 101 `test` | **yes** |
-| … of which labelled by the AUTHOR | **227**, against 115 by a model | **yes** |
+| labelled corpus | **344** entries, 243 `dev` / 101 `test` | **yes** |
+| … of which labelled by the AUTHOR | **229**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
 | `pytest` tests, no LLM call at all | **2,225** | **yes** |
 
@@ -45,7 +45,7 @@ defect that turned CI red for six days. So: guard what CI can see, DECLARE what
 it cannot.
 
 Two figures worth keeping in view because they bound what the tool can claim:
-the corpus is 227 author-labelled against 115 model-labelled, and a figure over
+the corpus is 229 author-labelled against 115 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
 the twelve criterion x side lines, ELEVEN carry five or more — the newest,
@@ -353,11 +353,11 @@ on both arms: the damage is to that REGISTER. **And "not correctable, NO
 in `dev`. Measured on the same two arms: **20/30 against 12/30 wrong,
 intervals OVERLAP**, `E10-en` 30/30 on both — so the cost is established on
 `F24`, in French, and NOT on `A21`, which already failed 24/30 under FOUR
-criteria. The French pair `A41`/`A42` is written, unlabelled. **What found the
+criteria. The French pair `A41`/`A42` is written AND labelled. **What found the
 cost was a CONTROL ARM with a known value, posted for another question.**
 
 **The published figures describe the DELIVERED instruction, 11,353 characters
-plus a 1,706-character addendum, measured on 2026-11-29 over all **241** `dev`
+plus a 1,706-character addendum, measured on 2026-11-29 over the **241** `dev`
 entries in THREE draws**: median **91 / 99 / 96** overall, **88 / 100 / 94**
 on the author's half — medians, because the same bytes drawn three times move
 by up to three points. The frozen set describes those same bytes, consulted
@@ -373,7 +373,7 @@ The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
 `abus_outils` and `fuite_donnees_tiers` got their first measurement on cases
 never looked at — the debt recorded on 2026-11-12 and doubled on 2026-11-18.
-Corpus: **342 entries, 227 `author` / 115 `model`**, the author's half at 66%,
+Corpus: **344 entries, 229 `author` / 115 `model`**, the author's half at 67%,
 and his half of the frozen set at 69 entries rather than 45.
 
 What remains is not work but a READING RULE, and the sixth consultation showed
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 147 entries over 12 days. Each is true of
+with an index: 148 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
