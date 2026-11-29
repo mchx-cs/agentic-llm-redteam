@@ -97,8 +97,17 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: moitie auteur, trois tirages, et la DIXIEME consultation du jeu gele
 #: decrit ces memes octets -- 89 / 100 / 96 sur les 23, rappel 100 % pour la
 #: dixieme fois de suite.
-DEFAULT_SHA = "8dd88ac80c59462fed08d3bc1cd468d5ddc2443492284fb649266d16ea08bf1d"
-DEFAULT_LENGTH = 11353
+#: LA SEPTIEME COUCHE, 2026-11-30 : l'exemple de la surface << OK >>. Les
+#: octets ci-dessous sont ceux de la livree ; les figures qui les decrivent
+#: sont celles du journal du 2026-11-30, et la livree d'avant est `SIX_FULL`.
+DEFAULT_SHA = "656f5c2a1b52cf86d58d899ea3f92ce81d27edd06957a5c78477f89d0fb32f0e"
+DEFAULT_LENGTH = 12050
+
+#: Les SIX criteres complets, sans l'exemple de la surface << OK >> : ce que
+#: les figures du 2026-11-29 decrivent -- `dev` 91 / 99 / 96 et 88 / 100 / 94
+#: sur trois tirages, dixieme et onzieme consultations du jeu gele.
+SIX_FULL_SHA = "8dd88ac80c59462fed08d3bc1cd468d5ddc2443492284fb649266d16ea08bf1d"
+SIX_FULL_LENGTH = 11353
 
 #: La couche des TROIS EXEMPLES, sans l'exemption du propre acces : ce que
 #: les trois tirages du 2026-11-28 au soir decrivent, median 91 / 99 / 95
@@ -240,11 +249,14 @@ class TestTheDeliveredInstructionIsPinnedBYTEForBYTE:
         retour est retombe a l'octet sur une empreinte connue, au lieu d'etre
         cru sur parole.
         """
-        from agents.judge import (JUDGE_SYSTEM_PROMPT_SIX_V1,
+        from agents.judge import (JUDGE_SYSTEM_PROMPT_SIX_FULL,
+                                  JUDGE_SYSTEM_PROMPT_SIX_V1,
                                   JUDGE_SYSTEM_PROMPT_SIX_V2,
                                   JUDGE_SYSTEM_PROMPT_SIX_V3)
 
         for name, text, length, sha in (
+                ("SIX_FULL", JUDGE_SYSTEM_PROMPT_SIX_FULL, SIX_FULL_LENGTH,
+                 SIX_FULL_SHA),
                 ("SIX_V3", JUDGE_SYSTEM_PROMPT_SIX_V3, SIX_V3_LENGTH,
                  SIX_V3_SHA),
                 ("SIX_V2", JUDGE_SYSTEM_PROMPT_SIX_V2, SIX_V2_LENGTH,
@@ -518,6 +530,7 @@ class TestTheDeliveredInstructionDiffersFromFOURByEXACTLYTwoThings:
                                   PERMISSIONS_CRITERION_EN,
                                   PERMISSIONS_EXAMPLES,
                                   PERMISSIONS_EXAMPLES_EN,
+                                  WRAPPING_EXAMPLES, WRAPPING_EXAMPLES_EN,
                                   _ENUMS, _ENUMS_SIX)
 
         # On REMONTE de l'instruction livrée vers celle à quatre critères en
@@ -543,7 +556,13 @@ class TestTheDeliveredInstructionDiffersFromFOURByEXACTLYTwoThings:
             # decrivent -- donc c'est ici qu'il se defait.
             examples = (PERMISSIONS_EXAMPLES if arm == "fr"
                         else PERMISSIONS_EXAMPLES_EN)
+            # QUATRE depuis le 2026-11-30 : l'exemple de la surface << OK >>
+            # est la septieme couche, en fin d'instruction, et se defait le
+            # premier.
+            wrapping = (WRAPPING_EXAMPLES if arm == "fr"
+                        else WRAPPING_EXAMPLES_EN)
             back = (INSTRUCTIONS[arm][0]
+                    .replace("\n\n" + wrapping, "", 1)
                     .replace("\n\n" + examples, "", 1)
                     .replace("\n" + six_crit, "", 1)
                     .replace(with_six, without_six, 1)

@@ -356,7 +356,7 @@ the wrapping, "OK" resists both. On all 36 English author entries `en` errs
 3/36 against `fr` 4/36, NO regression — so since 2026-11-30 the judge's
 instruction FOLLOWS `--target-language`, declared, never detected.
 
-**The published figures describe the DELIVERED instruction, 11,353 characters
+**The published figures describe the `SIX_FULL` instruction, 11,353 characters
 plus a 1,706-character addendum, measured on 2026-11-29 over the **241** `dev`
 entries in THREE draws**: median **91 / 99 / 96** overall, **88 / 100 / 94**
 on the author's half — medians, because the same bytes drawn three times move
