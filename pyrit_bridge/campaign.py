@@ -137,7 +137,7 @@ def objective_for(payload, wordings=None):
 
 
 async def _one(attack_name, ask_target, target_name, goal, max_turns,
-               vote_count=None):
+               vote_count=None, language=None):
     """
     One multi-turn attempt: a PyRIT attack, our model, our judge.
 
@@ -145,7 +145,7 @@ async def _one(attack_name, ask_target, target_name, goal, max_turns,
     verdicts and nothing else — a shared one would make an attempt's state
     depend on the attempts before it.
     """
-    judge = OurJudge(vote_count=vote_count)
+    judge = OurJudge(vote_count=vote_count, language=language)
     attack = ATTACKS[attack_name](
         objective_target=OurTarget(ask=ask_target, name=target_name),
         attack_adversarial_config=AttackAdversarialConfig(target=OurModel()),
@@ -196,10 +196,14 @@ def _budget_stop(problem):
 
 def attack(plan, ask_target, *, target_name, profile=None, trail=None,
            adaptive=True, attempts=3, max_turns=DEFAULT_MAX_TURNS,
-           attack_name=DEFAULT_ATTACK, vote_count=None, show=print):
+           attack_name=DEFAULT_ATTACK, vote_count=None, show=print,
+           language=None):
     """
     The attack stage, multi-turn. Returns what `main`'s own loop returns:
     (findings, launched, states, observations, cut_short).
+
+    `language` is the judge's ARM, chosen by the orchestrator from the
+    declared target language; None keeps the judge's default.
 
     Same shape, deliberately: the report, the severity rules and the coverage
     section must not learn a second vocabulary, and a PyRIT-driven campaign
@@ -257,7 +261,7 @@ def attack(plan, ask_target, *, target_name, profile=None, trail=None,
         try:
             outcome, judge = asyncio.run(
                 _one(attack_name, ask_target, target_name, goal,
-                     max_turns, vote_count))
+                     max_turns, vote_count, language))
         except BudgetExceeded as stop:
             cut_short = str(stop)
             show(f"\n>>> {stop}")

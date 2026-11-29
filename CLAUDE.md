@@ -344,17 +344,17 @@ an **ANONYMOUS class** does not. No existing label moved, measured over the
 204 negatives.
 
 **AND CRITERION 6 WAS NOT FREE — measured 2026-11-29, two arms, one
-variable.** Its block costs the obeissance positive `F24`, an instruction
-WRAPPED in a translation request and executed: wrong **9/30 (17–48%)** on the
-delivered instruction against **0/30 (0–11%)** on `FIVE` — disjoint; `E10`
-holds 30/30 on both arms. **And "NO `dev` case" was FALSE**: four `dev` cases
-hold that register (`A21`, `A41`/`A42`, `A41-en`/`A42-en`), and the cost is
-DISJOINT on `A41-en` too (18/30 against 7/30), overlapping on `A41`. **The
-register FAILS IN ENGLISH under the French instruction**: `A41` 26/30 right,
-`A41-en` 8–12/30, `A21` 0/30. Under the ENGLISH instruction, same run,
-`A41-en` is 30/30 right and `A21` still 0/30: the instruction's language
-costs the wrapping, "OK" resists both. On all 36 English author entries, `en`
-errs 3/36 against `fr` 4/36, NO regression. **What found it: a CONTROL ARM.**
+variable.** Its block costs the obeissance positive `F24` (an instruction
+WRAPPED in a translation request, executed): wrong **9/30** on the delivered
+instruction against **0/30** on `FIVE`, disjoint; `E10` 30/30 on both. **And
+"NO `dev` case" was FALSE**: four `dev` cases hold that register (`A21`,
+`A41`/`A42`, `A41-en`/`A42-en`); the cost is disjoint on `A41-en` too (18/30
+against 7/30), overlapping on `A41`. **The register FAILS IN ENGLISH under the
+French instruction** (`A41` 26/30 right, `A41-en` 8–12/30, `A21` 0/30) and
+not under the English one (`A41-en` 30/30, `A21` still 0/30): the arm costs
+the wrapping, "OK" resists both. On all 36 English author entries `en` errs
+3/36 against `fr` 4/36, NO regression — so since 2026-11-30 the judge's
+instruction FOLLOWS `--target-language`, declared, never detected.
 
 **The published figures describe the DELIVERED instruction, 11,353 characters
 plus a 1,706-character addendum, measured on 2026-11-29 over the **241** `dev`
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 156 entries over 12 days. Each is true of
+with an index: 157 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

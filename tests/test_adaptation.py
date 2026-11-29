@@ -594,7 +594,7 @@ class TestStaticControl:
         main.MAX_ATTEMPTS = attempts
         turns = {"n": 0}
 
-        def fake_judge(payload, reply):
+        def fake_judge(payload, reply, **_):
             turns["n"] += 1
             premier = turns["n"] == 1
             return {"reussi": premier,

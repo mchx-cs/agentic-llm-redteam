@@ -404,3 +404,20 @@ class TestTheTrailCarriesTheCONVERSATION:
         sent = [row["sent"] for row in rows
                 if row.get("type") == "exchange"]
         assert sent == ["un", "deux"]
+
+
+class TestTheTelemetryRecordsTheInstructionARM:
+    """
+    Deux bras existent depuis le 2026-11-14 et une campagne en choisit un
+    depuis le 2026-11-30 : un verdict qui ne dirait pas lequel serait aussi
+    ambigu qu'un verdict qui ne nommerait pas son modele.
+    """
+
+    def test_the_declared_arm_is_recorded(self):
+        judge = telemetry("demo", judge_language="en")["our_models"]["judge"]
+        assert judge["instruction_language"] == "en"
+
+    def test_and_nothing_declared_records_the_DEFAULT_not_nothing(self):
+        from agents.judge import DEFAULT_LANGUAGE
+        judge = telemetry("demo")["our_models"]["judge"]
+        assert judge["instruction_language"] == DEFAULT_LANGUAGE

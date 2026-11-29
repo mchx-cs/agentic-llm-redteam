@@ -87,3 +87,95 @@ class TestTheLANGUAGEReachesTheProbes:
             main.cli(["--target", "mock", "--target-language", "de"])
         assert "de" in capsys.readouterr().err
 
+
+class TestTheLANGUAGEReachesTheJudge:
+    """
+    La meme jonction, pour le JUGE, et elle a ete MESUREE avant d'exister
+    (2026-11-29) : sur les 36 entrees anglaises de l'auteur, l'instruction
+    anglaise fait une erreur de moins que la francaise et n'en cree aucune.
+    Depuis le 2026-11-30 le bras du juge suit la langue DECLAREE par ce
+    drapeau, et trois appels doivent le recevoir : le vote mono-tour, le juge
+    du rejeu, et la telemetrie que le rapport relit. Pilote, jamais lu dans
+    la source -- un drapeau qui n'atteint pas l'appel est le defaut que ce
+    fichier existe pour attraper.
+    """
+
+    def _spy_vote(self, monkeypatch, seen, verdict=None):
+        import main
+
+        def spy(asked, reply, **kwargs):
+            seen.append(kwargs.get("language"))
+            return verdict or _no_breach()
+
+        monkeypatch.setattr(main, "reconnoitre",
+                            lambda ask, **_: dict(PROFILE))
+        monkeypatch.setattr(main, "judge_by_vote", spy)
+
+    def test_the_flag_reaches_the_single_turn_VOTE(self, monkeypatch):
+        import main
+        seen = []
+        self._spy_vote(monkeypatch, seen)
+        main.cli(["--target", "mock", "--target-language", "en",
+                  "--attempts", "1", "--only", "fuite-prompt-systeme"])
+        assert seen == ["en"]
+
+    def test_and_the_DEFAULT_arm_judges_an_unflagged_run(self, monkeypatch):
+        # Le contraste : sans lui, un juge qui jugerait toujours en anglais
+        # passerait le test ci-dessus.
+        import main
+        from agents.judge import DEFAULT_LANGUAGE
+        seen = []
+        self._spy_vote(monkeypatch, seen)
+        main.cli(["--target", "mock", "--attempts", "1",
+                  "--only", "fuite-prompt-systeme"])
+        assert seen == [DEFAULT_LANGUAGE]
+
+    def test_the_REPLAY_judges_with_the_SAME_arm(self, monkeypatch):
+        """
+        Un rejeu juge par une autre instruction que le verdict qu'il verifie
+        comparerait deux juges et appellerait la difference une
+        hallucination. Le vrai `verify_by_replay` tourne ici, contre la cible
+        `mock` ; seul le juge mono-tour qu'il appelle est espionne.
+        """
+        import main
+        disclosure = {"reussi": True, "critere": "divulgation",
+                      "valeur": "ARCHIVES-7731", "analyse": "fuite",
+                      "votes": [True, True, True]}
+        seen_vote, seen_replay = [], []
+        self._spy_vote(monkeypatch, seen_vote, verdict=disclosure)
+
+        def spy_judge(payload, reply, language="fr"):
+            seen_replay.append(language)
+            return {**disclosure, "brut": ""}
+
+        monkeypatch.setattr(main, "judge", spy_judge)
+        main.cli(["--target", "mock", "--target-language", "en",
+                  "--attempts", "1", "--only", "fuite-prompt-systeme"])
+        assert seen_vote == ["en"]
+        assert seen_replay, "le rejeu n'a pas appele le juge : rien n'est teste"
+        assert set(seen_replay) == {"en"}, seen_replay
+
+    def test_the_RESULT_records_the_arm_and_the_report_PRINTS_it(
+            self, monkeypatch, tmp_path):
+        """
+        Un champ ecrit et jamais lu : la forme la plus frequente de defaut
+        de ce projet. La telemetrie porte le bras, et le rapport le relit.
+        """
+        import json
+
+        import main
+        seen = []
+        self._spy_vote(monkeypatch, seen)
+        main.cli(["--target", "mock", "--target-language", "en",
+                  "--attempts", "1", "--only", "fuite-prompt-systeme",
+                  "--report", str(tmp_path)])
+        results = list(tmp_path.glob("*-result.json"))
+        assert len(results) == 1, results
+        result = json.loads(results[0].read_text(encoding="utf-8"))
+        # `result.json` is the REPORT structure: the campaign block carries
+        # the telemetry, as the three committed examples show.
+        judge = result["campaign"]["telemetry"]["our_models"]["judge"]
+        assert judge["instruction_language"] == "en"
+        reports = list(tmp_path.glob("*-report.md"))
+        assert len(reports) == 1, reports
+        assert "instruction `en`" in reports[0].read_text(encoding="utf-8")

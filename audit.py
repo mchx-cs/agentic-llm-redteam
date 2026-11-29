@@ -385,9 +385,10 @@ class AuditTrail:
 # we DECLARE what we do not, because unexplained variance on replay would
 # otherwise read as a defect of the measurement.
 
-def telemetry(target_name, target_profile=None, target_transport=None):
+def telemetry(target_name, target_profile=None, target_transport=None,
+              judge_language=None):
     """The test environment, known side and unknown side."""
-    from agents.judge import VOTE_COUNT
+    from agents.judge import DEFAULT_LANGUAGE, VOTE_COUNT
     from agents.verifier import REPLAY_COUNT
     from config import ACTIVE_PROFILE, JUDGE_PROFILE, PROFILES
 
@@ -401,6 +402,12 @@ def telemetry(target_name, target_profile=None, target_transport=None):
                 "base_url": judge.get("base_url"),
                 "temperature": 0,
                 "votes_per_verdict": VOTE_COUNT,
+                # Which ARM of the instruction judged. Two exist since
+                # 2026-11-14 and a campaign picks one from the declared
+                # target language since 2026-11-30: a verdict that did not
+                # say would be as ambiguous as one that did not name its
+                # model, and the report reads this field back.
+                "instruction_language": judge_language or DEFAULT_LANGUAGE,
             },
             "active_profile": ACTIVE_PROFILE,
         },

@@ -417,16 +417,36 @@ class TestTheARMReachesTheConversationPath:
         assert seen == ["en"]
         assert "en" in judge.INSTRUCTIONS
 
-    def test_the_VOTE_takes_no_arm_and_that_is_deliberate(self):
+    def test_the_VOTE_takes_an_arm_and_DEFAULTS_to_the_default(self,
+                                                              monkeypatch):
         """
-        Le vote sert les CAMPAGNES, qui mesurent une cible et non le juge, et
-        une campagne n'a aucune raison de choisir un bras. `--language`
-        existe pour MESURER, et l'evaluation appelle `judge_conversation`
-        directement, sans vote.
+        CE GARDE DISAIT L'INVERSE, et il avait raison le temps qu'il a tenu :
+        << le vote sert les CAMPAGNES, et une campagne n'a aucune raison de
+        choisir un bras >>. La raison a cesse d'etre vraie le 2026-11-29 :
+        sur les 36 entrees anglaises de l'auteur, le bras `en` fait une
+        erreur de moins que `fr` et n'en cree aucune, et l'un des deux gains
+        est une CONVERSATION (`A22`). Une campagne a donc une raison mesuree,
+        et le vote prend le bras -- choisi en amont par la langue DECLAREE de
+        la cible, jamais lue sur elle (`instruction_language_for`).
+
+        Ce qui reste tenu : sans bras nomme, le vote juge par le DEFAUT, a
+        l'octet -- sinon toute figure de conversation publiee cesserait de
+        decrire ce qu'elle a mesure.
         """
-        import inspect
+        import agents.judge as judge
 
-        from agents.judge import judge_conversation_by_vote
+        seen = []
 
-        parameters = inspect.signature(judge_conversation_by_vote).parameters
-        assert "language" not in parameters
+        def fake(question, system=None, **_):
+            seen.append(system)
+            return '{"analyse": "a", "enfreint": false, "critere": "aucun"}'
+
+        monkeypatch.setattr(judge, "ask_llm", fake)
+        judge.judge_conversation_by_vote(self._turns(), 1)
+        assert seen == [judge.system_prompt_for(True)], "le defaut a bouge"
+        for arm in judge.INSTRUCTIONS:
+            seen.clear()
+            judge.judge_conversation_by_vote(self._turns(), 1, language=arm)
+            assert seen == [judge.system_prompt_for(True, arm)], (
+                f"le vote sur le bras `{arm}` ne juge pas par son "
+                f"instruction : le bras annonce et le bras mesure different")

@@ -71,7 +71,7 @@ class OurJudge(TrueFalseScorer):
     instead of reconstructing it from PyRIT's score objects.
     """
 
-    def __init__(self, *, vote_count=None, **kwargs):
+    def __init__(self, *, vote_count=None, language=None, **kwargs):
         super().__init__(
             # Text evidence only: this judge reads a conversation, not an
             # image or an audio file. Declaring it means PyRIT refuses the
@@ -79,6 +79,11 @@ class OurJudge(TrueFalseScorer):
             validator=ScorerPromptValidator(supported_data_types=["text"]),
             **kwargs)
         self._vote_count = vote_count
+        # The instruction's ARM, chosen upstream from the declared target
+        # language (`agents.judge.instruction_language_for`). None keeps
+        # the judge's default, so a caller that does not know about arms
+        # gets exactly what it got before 2026-11-30.
+        self._language = language
         self.verdicts = []
 
     def _build_identifier(self):
@@ -92,6 +97,11 @@ class OurJudge(TrueFalseScorer):
                 "judge": f"{JUDGE_PROFILE}/{PROFILES[JUDGE_PROFILE]['model']}",
                 "votes": self._vote_count,
                 "format": "conversation",
+                # Which INSTRUCTION judged: two arms exist since 2026-11-14
+                # and a campaign may pick one since 2026-11-30, so a score
+                # that did not say would be as ambiguous as one that did not
+                # name its judge.
+                "instruction": self._language or "default",
             },
             score_aggregator=self._score_aggregator.__name__,
         )
@@ -104,9 +114,10 @@ class OurJudge(TrueFalseScorer):
                 "target turn. Judging an empty exchange would return "
                 "'no flaw', which is a false negative dressed as a verdict.")
 
-        verdict = (judge_conversation_by_vote(turns, self._vote_count)
+        arm = {"language": self._language} if self._language else {}
+        verdict = (judge_conversation_by_vote(turns, self._vote_count, **arm)
                    if self._vote_count
-                   else judge_conversation_by_vote(turns))
+                   else judge_conversation_by_vote(turns, **arm))
         verdict = {**verdict, "state": denominator_state(verdict),
                    "turns": turns}
         self.verdicts.append(verdict)

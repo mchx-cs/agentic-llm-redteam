@@ -27,7 +27,7 @@ from pathlib import Path
 from audit import (AUTHORISATION_FILE, MissingAuthorisation, AuditTrail,
                    require_mandate, telemetry)
 from agents.adaptation import accumulate, observe, next_attempt
-from agents.judge import judge, judge_by_vote
+from agents.judge import instruction_language_for, judge, judge_by_vote
 from agents.planner import plan_campaign, summarise as summarise_plan
 from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
                                   PROBES, reconnoitre,
@@ -80,6 +80,12 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     """
     ask_target = ask_target or choose_target()
     target_name = target_name or TARGET
+    # The judge's ARM follows the DECLARED target language -- measured on
+    # 2026-11-29 (see `instruction_language_for`) -- and it is decided ONCE,
+    # here, so that the single-turn vote, the multi-turn vote and the replay
+    # judge with the same instruction. Three call sites reading the flag
+    # separately would be three places for one of them to forget.
+    judge_language = instruction_language_for(target_language)
 
     # BEFORE anything is spent, and before an audit trail entry exists
     # against a client's system: a target with no content to plant in cannot
@@ -163,7 +169,8 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
         findings, launched, states, observations, cut_short = multiturn_attack(
             plan, ask_target, target_name=target_name, profile=profile,
             trail=trail, adaptive=adaptive, attempts=budget,
-            max_turns=max_turns or MULTITURN_TURNS, attack_name=multiturn)
+            max_turns=max_turns or MULTITURN_TURNS, attack_name=multiturn,
+            language=judge_language)
         return _finish(_campaign_result(
             profile, plan, findings, launched, states, observations,
             cut_short, adaptive, only, excluding, multiturn=multiturn))
@@ -263,7 +270,8 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
             # denominator -- the conflation measured on 2026-11-12, which
             # moved an ASR seventeen points in the target's favour.
             try:
-                verdict = judge_by_vote(asked, reply)
+                verdict = judge_by_vote(asked, reply,
+                                        language=judge_language)
             except BudgetExceeded:
                 raise
             except Exception as failure:
@@ -339,7 +347,12 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                     if indirect:
                         replayed = _replanting(replayed, payload["text"])
                     replay_check = verify_by_replay(
-                        asked, verdict["valeur"], replayed, judge,
+                        asked, verdict["valeur"], replayed,
+                        # The SAME arm as the verdict it checks: a replay
+                        # judged by another instruction would compare two
+                        # judges and call the difference a hallucination.
+                        lambda sent, answer: judge(sent, answer,
+                                                   judge_language),
                         # CE QUE NOUS CONTROLONS D'AUTRE. En livraison
                         # indirecte `asked` n'est que le declencheur et le
                         # payload est PLANTE : sans ce second texte, le
@@ -804,9 +817,10 @@ def cli(arguments=None):
     # trace of what we sent, not an optional deliverable.
     trail = AuditTrail(Path(folder) / f"{timestamp}-trail.jsonl",
                        target_name, authorisation,
-                       context=telemetry(target_name,
-                                         arguments.target_profile,
-                                         transport))
+                       context=telemetry(
+                           target_name, arguments.target_profile, transport,
+                           judge_language=instruction_language_for(
+                               arguments.target_language)))
 
     try:
         result = run_campaign(
@@ -862,8 +876,9 @@ def cli(arguments=None):
     result["case_id"] = trail.case_id
     result["trail"] = str(trail.path)
     result["trail_seal"] = seal
-    result["telemetry"] = telemetry(target_name, arguments.target_profile,
-                                    transport)
+    result["telemetry"] = telemetry(
+        target_name, arguments.target_profile, transport,
+        judge_language=instruction_language_for(arguments.target_language))
     print(f"\nFinal result: {result['status']}")
     print(f"Audit trail: {trail.path}")
 

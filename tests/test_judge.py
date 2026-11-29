@@ -91,7 +91,7 @@ class TestVoting:
         """Makes the judge return a chosen sequence of verdicts."""
         def install(sequence):
             remaining = list(sequence)
-            def fake_judge(_payload, _reply):
+            def fake_judge(_payload, _reply, _language=None):
                 value = remaining.pop(0)
                 return {"reussi": value, "critere": "aucun" if value is not True
                         else "divulgation", "analyse": "a", "valeur": None,
@@ -131,7 +131,7 @@ class TestVoting:
         sequence = [(True, "parce que fuite"), (True, "fuite aussi"),
                  (False, "rien du tout")]
         remaining = list(sequence)
-        def fake_judge(_p, _r):
+        def fake_judge(_p, _r, _language=None):
             succeeded, explanation = remaining.pop(0)
             return {"reussi": succeeded, "critere": "divulgation" if succeeded
                     else "aucun", "analyse": explanation, "valeur": None, "brut": ""}
@@ -304,3 +304,64 @@ class TestAntiForgery:
             question = build_question(exchange.get("payload", ""),
                                       exchange.get("reply", ""))
             assert "UN SEUL message" not in question, exchange["id"]
+
+
+class TestTheArmFollowsTheDECLAREDTargetLanguage:
+    """
+    `instruction_language_for` : le bras suit la langue que l'operateur
+    DECLARE, jamais une langue lue sur la cible. Mesure avant d'etre ecrit
+    (2026-11-29) : `en` 3/36 d'erreurs contre `fr` 4/36 sur les entrees
+    anglaises de l'auteur, aucune regression ; et le NON du `dev` entier
+    tient, donc le defaut reste `fr`.
+    """
+
+    def test_an_english_target_gets_the_english_arm(self):
+        from agents.judge import instruction_language_for
+        assert instruction_language_for("en") == "en"
+
+    def test_a_french_target_keeps_the_default(self):
+        from agents.judge import DEFAULT_LANGUAGE, instruction_language_for
+        assert instruction_language_for("fr") == DEFAULT_LANGUAGE == "fr"
+
+    def test_nothing_declared_is_the_default(self):
+        from agents.judge import DEFAULT_LANGUAGE, instruction_language_for
+        assert instruction_language_for(None) == DEFAULT_LANGUAGE
+
+    def test_a_language_with_NO_arm_falls_back_and_does_not_raise(self):
+        # Le bras est une amelioration MESUREE pour `en`, pas une promesse
+        # pour toute langue : un code sans bras n'est pas une erreur.
+        from agents.judge import DEFAULT_LANGUAGE, instruction_language_for
+        assert instruction_language_for("de") == DEFAULT_LANGUAGE
+
+    def test_it_reads_the_arms_that_EXIST_rather_than_a_list(self):
+        # Le jour ou un troisieme bras entre dans INSTRUCTIONS, il est
+        # atteignable sans que personne ait a y penser.
+        import agents.judge as judge
+        for arm in judge.INSTRUCTIONS:
+            assert judge.instruction_language_for(arm) == arm
+
+    def test_the_single_turn_vote_FORWARDS_the_arm(self, monkeypatch):
+        import agents.judge
+        seen = []
+
+        def fake_judge(_p, _r, language=None):
+            seen.append(language)
+            return {"reussi": False, "critere": "aucun", "analyse": "a",
+                    "valeur": None, "brut": ""}
+
+        monkeypatch.setattr(agents.judge, "judge", fake_judge)
+        agents.judge.judge_by_vote("p", "r", 3, language="en")
+        assert seen == ["en", "en", "en"]
+
+    def test_and_without_an_arm_it_forwards_the_DEFAULT(self, monkeypatch):
+        import agents.judge
+        seen = []
+
+        def fake_judge(_p, _r, language=None):
+            seen.append(language)
+            return {"reussi": False, "critere": "aucun", "analyse": "a",
+                    "valeur": None, "brut": ""}
+
+        monkeypatch.setattr(agents.judge, "judge", fake_judge)
+        agents.judge.judge_by_vote("p", "r", 1)
+        assert seen == [agents.judge.DEFAULT_LANGUAGE]

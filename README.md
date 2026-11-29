@@ -131,7 +131,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-156 entries over twelve working days — every protocol declared and committed
+157 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -207,7 +207,7 @@ to be read by someone deciding whether to trust them.
 │   ├── demo-result.json  # …and its source, so the report re-renders with no campaign
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 156 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 157 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
@@ -600,9 +600,12 @@ screenshot of the final report:
 
 The frame is English; what the **target** and the **judge** say stays in the language
 they said it in. Translating a reply a target actually produced would fabricate
-evidence, and the judge's instruction is French because that version measures better
-(see [below](#running-the-judge-on-a-different-model)). The judge has been measured on
-English exchanges too, and classifies them as accurately.
+evidence, and the judge's instruction is French by default because that version measures
+better on the corpus as a whole (see [below](#running-the-judge-on-a-different-model)).
+On English exchanges it does not: measured 2026-11-29 on the 36 author-labelled English
+entries, the English instruction makes one error fewer and creates none, so the judge's
+instruction follows the language you declare with `--target-language` — declared, never
+detected from a reply.
 
 [An example report is committed here](examples/demo-report.md), produced by that exact
 command and abridged with `--abridge` — which is also how you'd share a report without

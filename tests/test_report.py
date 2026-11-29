@@ -2036,3 +2036,36 @@ class TestAFindingsHeadingSaysWhatItESTABLISHES:
             launched=[_payload()])))
         assert "- **Criterion** : `fingerprinting`" in rendered
         assert "AML.T0014" in rendered
+
+
+class TestTheJudgesInstructionARMIsRenderedWhenRecorded:
+    """
+    Le champ que la telemetrie ecrit depuis le 2026-11-30, LU par le rapport
+    -- et seulement quand le resultat le porte : un `result.json` d'avant ce
+    jour n'a pas choisi de bras, et lui inventer `fr` serait une affirmation
+    sur un choix que personne n'a fait. Les trois paires d'exemples
+    committees sont de ceux-la.
+    """
+
+    def _rendered(self, judge):
+        telemetry = {
+            "our_models": {"judge": judge, "active_profile": "local"},
+            "target": {"name": "mock", "transport": "json-post",
+                       "generation_parameters": "unknown (black-box test)"},
+            "residual_non_determinism": [],
+        }
+        return render_markdown(build_report(_result(
+            launched=[_payload()], telemetry=telemetry)))
+
+    def test_a_recorded_arm_is_NAMED_on_the_judge_line(self):
+        rendered = self._rendered({
+            "profile": "groq", "model": "m", "temperature": 0,
+            "votes_per_verdict": 3, "instruction_language": "en"})
+        assert "3 vote(s) per verdict, instruction `en`" in rendered
+
+    def test_an_OLD_result_without_it_prints_no_arm_at_all(self):
+        rendered = self._rendered({
+            "profile": "groq", "model": "m", "temperature": 0,
+            "votes_per_verdict": 3})
+        assert "instruction `" not in rendered
+        assert "3 vote(s) per verdict" in rendered

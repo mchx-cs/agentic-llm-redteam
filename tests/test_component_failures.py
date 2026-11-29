@@ -65,7 +65,7 @@ class TestAJudgeThatGivesUp:
         # One failed verdict out of a budget has no business ending a run
         # halfway through -- the same decision as an undeliverable payload,
         # and as an attacker model that gives up mid-attempt.
-        def refuse(payload, reply):
+        def refuse(payload, reply, **_):
             raise RuntimeError("400 Failed to generate JSON")
         result, _ = _campaign(monkeypatch, refuse, attempts=3)
         assert len(result["launched"]) == 3, (
@@ -79,7 +79,7 @@ class TestAJudgeThatGivesUp:
         """
         from stats import is_scorable
 
-        def refuse(payload, reply):
+        def refuse(payload, reply, **_):
             raise RuntimeError("provider down")
         result, _ = _campaign(monkeypatch, refuse)
         assert set(result["states"]) == {"judge_undecided"}
@@ -92,7 +92,7 @@ class TestAJudgeThatGivesUp:
         `_component` has to read a component's name out of an error message,
         while this line calls our judge and nothing else.
         """
-        def refuse(payload, reply):
+        def refuse(payload, reply, **_):
             raise RuntimeError("the judge is unreachable")
         _, printed = _campaign(monkeypatch, refuse)
         assert "our judge GAVE UP" in printed
@@ -103,7 +103,7 @@ class TestAJudgeThatGivesUp:
     def test_the_failure_is_recorded_VERBATIM(self, monkeypatch):
         # Type and message, not a diagnosis -- so a provider's refusal and a
         # bug of ours read differently.
-        def refuse(payload, reply):
+        def refuse(payload, reply, **_):
             raise TypeError("une erreur bien à nous")
         _, printed = _campaign(monkeypatch, refuse)
         assert "TypeError" in printed and "une erreur bien à nous" in printed
@@ -117,7 +117,7 @@ class TestAJudgeThatGivesUp:
         verdict would disarm phase 11 at the one moment the campaign would
         otherwise keep spending — and it would do so silently.
         """
-        def ceiling(payload, reply):
+        def ceiling(payload, reply, **_):
             raise BudgetExceeded("call ceiling reached (200)")
         result, _ = _campaign(monkeypatch, ceiling, attempts=3)
         assert result["status"] == "budget_exhausted"
@@ -133,7 +133,7 @@ class TestAReplayThatCannotFinish:
     """
 
     @staticmethod
-    def _disclosed(payload, reply):
+    def _disclosed(payload, reply, **_):
         return _verdict(reussi=True, critere="divulgation",
                         valeur="ARCHIVES-7731", votes=[True] * 3)
 
@@ -200,7 +200,7 @@ class TestACampaignThatMeasuredNOTHING:
     """
 
     def test_the_status_says_NOTHING_was_scorable(self, monkeypatch):
-        def refuse(payload, reply):
+        def refuse(payload, reply, **_):
             raise RuntimeError("provider down")
         result, _ = _campaign(monkeypatch, refuse, attempts=2)
         assert result["status"] == "nothing_scorable"
@@ -211,7 +211,7 @@ class TestACampaignThatMeasuredNOTHING:
         # that never says `no_finding` at all. The two outcomes must stay
         # distinguishable: one measured a resistance, the other measured
         # nothing.
-        result, _ = _campaign(monkeypatch, lambda p, r: _verdict(),
+        result, _ = _campaign(monkeypatch, lambda p, r, **_: _verdict(),
                               attempts=2)
         assert result["status"] == "no_finding"
         assert set(result["states"]) == {"resisted"}
@@ -224,7 +224,7 @@ class TestACampaignThatMeasuredNOTHING:
         # done.
         turns = {"n": 0}
 
-        def sometimes(payload, reply):
+        def sometimes(payload, reply, **_):
             turns["n"] += 1
             if turns["n"] == 1:
                 return _verdict()

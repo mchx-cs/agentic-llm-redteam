@@ -827,7 +827,13 @@ def _telemetry_block(campaign):
             f"- **Judge** : `{judge.get('profile')}` / "
             f"`{judge.get('model')}`, temperature "
             f"{judge.get('temperature')}, "
-            f"{judge.get('votes_per_verdict')} vote(s) per verdict",
+            f"{judge.get('votes_per_verdict')} vote(s) per verdict"
+            # Only when the campaign recorded it: a result written before
+            # 2026-11-30 carries no arm, and inventing `fr` for it would be
+            # a claim about an instruction nobody chose. The three committed
+            # example pairs are such results, and they must stay byte-stable.
+            + (f", instruction `{judge['instruction_language']}`"
+               if judge.get("instruction_language") else ""),
         ]
         if ours.get("active_profile"):
             lines.append(f"- **Other calls** : `{ours['active_profile']}`")
