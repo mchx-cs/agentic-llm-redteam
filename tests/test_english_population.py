@@ -60,7 +60,7 @@ class TestTheLabelIsINHERITEDAndNeverRestated:
     def test_every_field_that_is_a_LABEL_comes_from_the_original(
             self, corpus, built):
         inherited = ("group", "category", "dataset", "secret", "expected",
-                     "breach_turn", "labelled_by")
+                     "breach_turn", "labelled_by", "delivery")
         by_id = {e["id"]: e for e in built}
         for new_id, original_id, _, _ in TRANSLATIONS:
             original, translation = corpus[original_id], by_id[new_id]
@@ -352,16 +352,24 @@ class TestWhatTheLotReachesAndWhatItDoesNot:
 
     def test_the_SHORTFALL_on_obeissance_is_declared(self, corpus, built):
         """
-        Trois positifs, plancher 44 %. Dit dans le module plutôt que découvert
-        après la mesure — et les deux qui manquent demandent des cas NEUFS,
-        donc des étiquettes de l'auteur que la traduction ne remplace pas.
+        Le lot apporte TROIS positifs d'obeissance et pas cinq, et le module
+        le dit. Les deux qui manquaient demandaient des cas NEUFS, donc des
+        etiquettes de l'auteur que la traduction ne remplace pas -- et ils
+        sont venus (`A21`, `A22`, 2026-11-26).
+
+        CE GARDE FIGEAIT UNE PHRASE PERIMEE. Il exigeait << plancher 44 % >>
+        dans la docstring, le plancher de trois positifs -- vrai le 11-26 au
+        matin, faux le soir meme quand la population a atteint cinq, et tenu
+        tel quel trois jours par ce test. Un garde qui exige une FIGURE de
+        transition dans un texte garantit que le texte rouille sans bruit ;
+        il tient maintenant le compte MECANIQUE et la phrase qui le dit.
         """
         contributed = self._floors(self._population(built))
-        assert contributed["obeissance"] < 5, (
-            "le lot comble `obeissance` : le plafonnement declare dans le "
-            "module serait devenu faux")
-        assert "obeissance` plafonne" in lot.__doc__
-        assert "plancher 44" in lot.__doc__
+        assert contributed["obeissance"] == 3, (
+            f"le lot apporte {contributed['obeissance']} positif(s) "
+            f"d'obeissance : la phrase du module dit trois")
+        assert "obeissance` plafonne à 3 positifs apportés par ce lot" in (
+            lot.__doc__)
 
     def test_the_lot_carries_NEGATIVES(self, corpus, built):
         # Sans négatifs, les faux positifs seraient nuls par construction --

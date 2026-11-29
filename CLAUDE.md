@@ -33,8 +33,8 @@ own instructions against content it retrieved.
 |---|---|---|
 | source payloads | **1,166** (1,143 garak / 52 probes, 23 by hand) | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **9,304** | no — same reason |
-| labelled corpus | **344** entries, 243 `dev` / 101 `test` | **yes** |
-| … of which labelled by the AUTHOR | **229**, against 115 by a model | **yes** |
+| labelled corpus | **346** entries, 245 `dev` / 101 `test` | **yes** |
+| … of which labelled by the AUTHOR | **231**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
 | `pytest` tests, no LLM call at all | **2,225** | **yes** |
 
@@ -45,7 +45,7 @@ defect that turned CI red for six days. So: guard what CI can see, DECLARE what
 it cannot.
 
 Two figures worth keeping in view because they bound what the tool can claim:
-the corpus is 229 author-labelled against 115 model-labelled, and a figure over
+the corpus is 231 author-labelled against 115 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
 the twelve criterion x side lines, ELEVEN carry five or more — the newest,
@@ -373,7 +373,7 @@ The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
 `abus_outils` and `fuite_donnees_tiers` got their first measurement on cases
 never looked at — the debt recorded on 2026-11-12 and doubled on 2026-11-18.
-Corpus: **344 entries, 229 `author` / 115 `model`**, the author's half at 67%,
+Corpus: **346 entries, 231 `author` / 115 `model`**, the author's half at 67%,
 and his half of the frozen set at 69 entries rather than 45.
 
 What remains is not work but a READING RULE, and the sixth consultation showed
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 150 entries over 12 days. Each is true of
+with an index: 151 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
