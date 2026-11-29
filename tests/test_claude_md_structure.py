@@ -468,15 +468,24 @@ class TestTheFiguresTheMachineCanCHECK:
         assert word, (
             f"{lacking} lignes ne portent pas cinq positifs, et ce garde ne "
             f"sait pas l'épeler : ajouter le mot à WORDS_LOWER")
+        # LE SINGULIER, depuis le 2026-11-29 : le bloc F8 a laissé UNE ligne
+        # déficiente, et ce garde exigeait « The one that do not ». Un garde
+        # qui force une faute de grammaire dans le document qu'il protège
+        # crie à tort sur une donnée légitime. Les deux accords sont donc
+        # refusés pour TOUT autre compte, et celui du bon nombre est exigé.
+        def said(count_word):
+            verb = "does" if count_word == "one" else "do"
+            return f"The {count_word} that {verb} not"
+
         for other in set(WORDS_LOWER.values()) - {word}:
-            assert f"The {other} that do not" not in flat, (
+            assert said(other) not in flat, (
                 f"la section annonce AUSSI que {other} lignes ne portent pas "
                 f"cinq positifs, alors que le corpus en compte {lacking} "
                 f"({word})")
-        assert f"The {word} that do not" in flat, (
+        assert said(word) in flat, (
             f"{lacking} des {len(positives)} lignes critère x côté ne "
             f"portent PAS cinq positifs, et la section d'état doit dire "
-            f"combien : « The {word} that do not ».\n"
+            f"combien : « {said(word)} ».\n"
             f"Un plancher insuffisant qui n'est pas DIT se lit comme une "
             f"mesure.")
 

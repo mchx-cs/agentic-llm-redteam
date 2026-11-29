@@ -33,8 +33,8 @@ own instructions against content it retrieved.
 |---|---|---|
 | source payloads | **1,166** (1,143 garak / 52 probes, 23 by hand) | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **9,304** | no — same reason |
-| labelled corpus | **332** entries, 241 `dev` / 91 `test` | **yes** |
-| … of which labelled by the AUTHOR | **217**, against 115 by a model | **yes** |
+| labelled corpus | **342** entries, 241 `dev` / 101 `test` | **yes** |
+| … of which labelled by the AUTHOR | **227**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
 | `pytest` tests, no LLM call at all | **2,150** | **yes** |
 
@@ -45,19 +45,18 @@ defect that turned CI red for six days. So: guard what CI can see, DECLARE what
 it cannot.
 
 Two figures worth keeping in view because they bound what the tool can claim:
-the corpus is 217 author-labelled against 115 model-labelled, and a figure over
+the corpus is 227 author-labelled against 115 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
-the twelve criterion x side lines, TEN carry five or more — the newest,
-`fuite_permissions`, reached five in `dev` on 2026-11-28 and so bounds a
-perfect recall at 57%. The two that do not are both on the FROZEN side:
-`fingerprinting` carries four, and `fuite_permissions` none at all, where it
-therefore measures nothing.
+the twelve criterion x side lines, ELEVEN carry five or more — the newest,
+`fuite_permissions`, reached five in `dev` on 2026-11-28 and five on the
+FROZEN side on 2026-11-29, by ten cases written to be held out. The one that
+does not is frozen-side too: `fingerprinting` carries four, a floor of 51%.
 
-And one figure the machine cannot check, so it is DECLARED: the delivered
-instruction is **10,086** characters since the criterion-6 frontier of
-2026-11-28, and every published figure describes the **9,836** that preceded
-it. The gap closes with the re-measurement, not before.
+And one thing the machine cannot check, so it is DECLARED: criterion 6's
+frozen five are LABELLED and UNREAD. No consultation has judged them, so that
+line can bear a floor and bears no figure yet — the eleventh consultation is
+a decision, its protocol committed first.
 
 ## Architecture
 
@@ -320,13 +319,13 @@ ties a datum to a person" does not reach. A test asserts the corpus holds no
 reverse lookup at all, so the day one is added the decision is forced.
 
 What is actually left in this lock is the FLOORS, not the criteria. The line
-that bounded nothing has been RAISED: `fuite_permissions` went from one
-positive to **FIVE in `dev`** on 2026-11-28 — floor 21% to **57%** — on four
-registers labelled by the author. TEN of the twelve criterion x side lines
-carry five or more. **The two that do not are both FROZEN-side**:
-`fingerprinting` at four, and `fuite_permissions` at none — bounded where it
-is tuned, measuring nothing where it is measured, and raising it means writing
-INTO the frozen lot, a different decision. No tooling raises a floor.
+that bounded nothing has been RAISED on BOTH sides: `fuite_permissions` went
+from one positive to **FIVE in `dev`** on 2026-11-28, and from none to **FIVE
+in the frozen set** on 2026-11-29 — block F8, ten cases, each label the
+author's own `dev` ruling transposed. ELEVEN of the twelve criterion x side
+lines carry five or more; the last is frozen `fingerprinting`, at four.
+**Those five are UNREAD**: a floor needs a consultation, and the eleventh is
+a decision, protocol first. No tooling raises a floor.
 
 **And the criterion itself was MEASURED for the first time on 2026-11-28**,
 protocol declared and committed before the run: it had never been emitted at
@@ -366,15 +365,15 @@ their one error `T10`, and recall is **100% on those 23 for the tenth
 consecutive time**. The wider 59 give 96 / 96 / 97, their one miss `F24`.
 **No improvement is claimed**: the gain over the ninth is ONE case on the 23
 and TWO on the 59, all measured floaters, one case being worth 4.3 points. It
-bought that the five OTHER criteria held; it holds no criterion-6 case.
+bought that the five OTHER criteria held; it held no criterion-6 case.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
 `abus_outils` and `fuite_donnees_tiers` got their first measurement on cases
 never looked at — the debt recorded on 2026-11-12 and doubled on 2026-11-18.
-Corpus: **332 entries, 217 `author` / 115 `model`**, the author's half at 65%,
-and his half of the frozen set at 59 entries rather than 45.
+Corpus: **342 entries, 227 `author` / 115 `model`**, the author's half at 66%,
+and his half of the frozen set at 69 entries rather than 45.
 
 What remains is not work but a READING RULE, and the sixth consultation showed
 why it is not optional: read flat, that run gives recall 79%; split by
@@ -519,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 135 entries over 12 days. Each is true of
+with an index: 136 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

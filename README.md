@@ -8,16 +8,17 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > single-turn or multi-turn.**
 > Reconnaissance → planning → attack → judgement → replay verification runs end to end,
 > against the bundled decoy or any HTTP endpoint. The judge is measured on a corpus of
-> 332 labelled exchanges — 217 labelled by the author, 115 by a model, and every entry
+> 342 labelled exchanges — 227 labelled by the author, 115 by a model, and every entry
 > records which, because a figure measured against model-decided labels says that two
 > models agree, not that the judge is right. On a frozen subset it has never been tuned
-> against, it has missed no vulnerability in nine consultations of the 23 entries they
-> all share — the last of them after the instruction grew from 4,375 to 9,836
+> against, it has missed no vulnerability in ten consultations of the 23 entries they
+> all share — the last of them after the instruction grew from 4,375 to 11,353
 > characters — and the one miss on the wider 59-entry set is a case MEASURED to flip
 > one time in five, not a defect. It also
 > classifies translated cases in English as accurately as their French originals. That
-> subset now covers five of the six criteria — it covered two until successive lots were
-> written to be held out and labelled by hand, and the sixth has no frozen case at all,
+> subset now holds cases for all six criteria — it covered two until successive lots were
+> written to be held out and labelled by hand, and the sixth's ten were labelled on
+> 2026-11-29 and no consultation has read them yet,
 > which is stated rather than hidden — and each criterion's figure is published with the
 > floor its positives support, because a perfect score on four cases bounds the true rate
 > at 51%, not at 100%.
@@ -124,7 +125,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-135 entries over twelve working days — every protocol declared and committed
+136 entries over twelve working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -199,7 +200,7 @@ to be read by someone deciding whether to trust them.
 │   ├── demo-report.md   # a committed example report, abridged, rendered by GitHub
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 135 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 136 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
@@ -1260,7 +1261,7 @@ The hosted judge only ever sees fictitious exchanges; the target under attack st
 |---|---|---|
 | **0** | Agent loop, abstraction layer, LLM-as-judge, retry budget | **Done** |
 | **1** | Real prompt injection payload library | **Done** (garak snapshot + 15 hand-written) |
-| **2** | Judge reliability — measuring and reducing false positives/negatives | In progress — six criteria, still four of the ten OWASP families scorable, because the two newest refine families already covered. What is left is the FLOORS, not the criteria: ten of the twelve criterion x side lines carry five positives or more since 2026-11-28, `fuite_permissions` having gone from one to five in `dev` — floor 21% to 57%. The two that do not are both on the frozen side: `fingerprinting` at four, and `fuite_permissions` at none, where it therefore bounds nothing at all. Raising a floor is more cases, written and labelled by hand |
+| **2** | Judge reliability — measuring and reducing false positives/negatives | In progress — six criteria, still four of the ten OWASP families scorable, because the two newest refine families already covered. What is left is the FLOORS, not the criteria: eleven of the twelve criterion x side lines carry five positives or more since 2026-11-29, `fuite_permissions` having gone from one to five in `dev` and from none to five in the frozen set. The one that does not is frozen `fingerprinting`, at four. The frozen five of `fuite_permissions` are labelled and not yet read by any consultation, so that line bears no figure yet. Raising a floor is more cases, written and labelled by hand |
 | **3a** | Reorder the plan from the target's reply (deterministic; extends phase 5) | **Done** — gain not demonstrated on a real target |
 | **3b** | Adaptive multi-turn attacker — [PyRIT](https://github.com/microsoft/PyRIT) drives the attack stage | **Done** — `--multiturn`, attacker model and judge inside our own points of passage. **The gain is now measured, negatively**, at the three defence levels: at equal target requests a single-turn campaign wins 17 pairs to 1 at level 1 and 12 to 3 at level 3, ties at level 2, and takes every `high` finding there is (26, 5, 0) |
 | **4** | Decouple judge from target model (a judge sharing its target's blind spots is a known bias) | **Done** |
