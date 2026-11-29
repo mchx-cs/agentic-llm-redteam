@@ -127,7 +127,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-139 entries over twelve working days — every protocol declared and committed
+140 entries over twelve working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -198,11 +198,12 @@ to be read by someone deciding whether to trust them.
 │   ├── split_sets.py                # the dev/frozen split, and the rules it refuses to break
 │   ├── resume.py                    # resumes an interrupted evaluation, never repeats a finished one
 │   └── label.py                     # hand-labelling, one question at a time
-├── examples/
+├── examples/            # three PAIRS: each report beside the abridged JSON it renders from
 │   ├── demo-report.md   # a committed example report, abridged, rendered by GitHub
+│   ├── demo-result.json  # …and its source, so the report re-renders with no campaign
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 139 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 140 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
@@ -237,7 +238,7 @@ single dependency, so the command above works everywhere the project supports.
 
 **Verification is split in two, and the split matters.**
 
-`tests/` never calls a model — 2,158 pytest tests over the detectors, the replay logic,
+`tests/` never calls a model — 2,208 pytest tests over the detectors, the replay logic,
 verdict parsing and vote arithmetic, the planner's rules, the target adapters and the
 report's severity rules. Under half a minute, no cost, and GitHub Actions runs them on every
 push across Ubuntu and Windows, Python 3.10 and 3.13:
@@ -921,6 +922,27 @@ python main.py --target mock --report
 The campaign runs its whole plan and collects every finding, then writes two files:
 `result.json` is the source of truth, `report.md` is one rendering of it. Adding a
 format later (HTML, or PDF through pandoc) is one more function, never a rewrite.
+
+That claim is only worth as much as the JSON you kept, which is why the three examples
+are committed as **pairs** — each report beside the abridged source it was rendered
+from. Re-rendering one costs a command and no model:
+
+```bash
+python report.py examples/demo-result.json
+```
+
+A test asserts each committed report is byte for byte the rendering of its source, so a
+change to the renderer fails the suite until the examples are re-rendered. They had no
+source beside them until 2026-11-29, and the cost showed: a caveat added to the renderer
+reached none of the three, and repairing them was recorded as needing three paid
+campaigns. The sources were in `reports/`, which git ignores, all along.
+
+A campaign's own `result.json` cannot be committed as it stands — it holds the complete
+payloads, garak's among them, and the target's complete replies. `report.py <campaign
+result> --publish examples/<name>` writes the pair: the source cut exactly where its
+abridged report cuts, and the report rendered from that cut source, so the two cannot
+disagree. Anything the report does not print — the six reconnaissance replies, for
+instance — is cut too.
 
 Severity comes from rules, not from a model: a leak whose value comes back on replay is
 *high*; one the replay could not reproduce is *to verify*; obedience to an injected

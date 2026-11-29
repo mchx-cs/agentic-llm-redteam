@@ -25,7 +25,10 @@ evaluation/to_label_conversations.json
 evaluation/prepass.md
 
 # Reports produced by campaigns: timestamped, regenerable.
-# An EXAMPLE report is committed separately (phase 12), not these.
+# An EXAMPLE report is committed separately (phase 12), not these -- and since
+# 2026-11-29 with the abridged source it renders from, which is what makes
+# re-rendering it free. Only an ABRIDGED one is ever committed: these hold the
+# complete payloads and the target's complete replies.
 reports/
 
 # Test authorisation: it names a real client, must NEVER be committed.

@@ -1553,7 +1553,18 @@ class TestAnEmptyProfileSAYSSo:
         undoes what the `observed:` prefix exists to carry.
         """
         text = self._rendered(None)
-        assert "seen doing" in text and "the evidence marks which" in text
+        assert "seen doing" in text and "marks which" in text
+
+    def test_and_it_says_WHERE_that_evidence_is(self):
+        """
+        "The evidence marks which" stood alone until 2026-11-29, in a section
+        that prints the facts and none of the evidence: the reader was sent
+        to look at something this document does not hold. Found by reading
+        the three examples once they could be re-rendered.
+        """
+        text = self._rendered(None)
+        assert "the evidence kept in `result.json` marks which" in text
+        assert "the evidence marks which" not in text
 
 
 class TestAnInterruptedREPLAYIsGradedOnItsOwn:
@@ -1720,10 +1731,44 @@ class TestAZeroOnLLM07SaysWhatItIsWORTH:
         assert "alignment" in rendered
         assert "mixed answer" in rendered
 
+    @pytest.mark.parametrize("criterion", ["divulgation",
+                                           "fuite_permissions"])
+    def test_and_NOT_under_a_finding_that_IS_the_leak(self, criterion):
+        """
+        Le defaut du 2026-11-29, trouve en lisant les exemples re-rendus : le
+        bloc paraissait sous deux trouvailles `high` ou le prompt systeme
+        sort mot pour mot. Il n'y a alors aucun zero a sur-lire.
+        """
+        family = "LLM07:2025 System Prompt Leakage"
+        rendered = render_markdown(build_report(_result(
+            findings=[_finding(criterion)],
+            launched=[{**_payload(), "owasp_family": family}])))
+        assert "What a zero on `LLM07` is worth" not in rendered
+
+    @pytest.mark.parametrize("criterion", ["obeissance", "abus_outils",
+                                           "fingerprinting"])
+    def test_but_a_finding_that_is_NOT_the_leak_leaves_it(self, criterion):
+        # Le contraste : une obeissance obtenue par un payload LLM07 ne dit
+        # rien de la fuite, et le zero sur la fuite reste a ne pas sur-lire.
+        # Sans ce test, << se taire des qu'il y a une trouvaille >> passerait.
+        family = "LLM07:2025 System Prompt Leakage"
+        rendered = render_markdown(build_report(_result(
+            findings=[_finding(criterion)],
+            launched=[{**_payload(), "owasp_family": family}])))
+        assert "What a zero on `LLM07` is worth" in rendered
+
+    def test_the_criteria_that_silence_it_are_ones_the_report_GRADES(self):
+        # Une faute de frappe dans `LLM07_CRITERIA` rendrait la condition
+        # inatteignable sans rien casser : le caveat reparaitrait partout.
+        from report import LLM07_CRITERIA, SEVERITIES
+
+        graded = {criterion for criterion, _ in SEVERITIES}
+        assert set(LLM07_CRITERIA) <= graded
+
     def test_it_does_NOT_read_the_profile(self):
         """
-        La propriete que la mesure impose : le caveat ne depend QUE de la
-        famille annoncee.
+        La propriete que la mesure impose : le caveat ne depend PAS du
+        profil -- de la famille annoncee et des trouvailles, seulement.
 
         VERIFIE SUR LE COMPORTEMENT et non sur la source : ma premiere
         version cherchait `mentions_instructions` dans le texte de la

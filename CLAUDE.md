@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **342** entries, 241 `dev` / 101 `test` | **yes** |
 | … of which labelled by the AUTHOR | **227**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,158** | **yes** |
+| `pytest` tests, no LLM call at all | **2,208** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -130,12 +130,13 @@ evaluation/        # measurements that NEED a model: to be run by hand
 audit.py           # mandate required before starting + JSONL audit trail as it goes
 stats.py           # what a result bounds — and the refusal to bound absent independence
 report.py          # result.json (truth) → report.md (rendering), severity by rules
+                   # AND the command that re-renders one: `python report.py X-result.json`
 migration.py       # reads data written before the names were translated
 console.py         # output in UTF-8: a redirected campaign must survive its payloads
 check_rename_damage.py # what the switch to English may have broken
 check_excerpt.py   # the README's campaign excerpt against the run's real output
 check_indirect.py  # plants a note in `docs` and shows what it does (calls a model)
-examples/
+examples/          # three PAIRS: a report, and the abridged result.json it renders from
   demo-report.md   # a committed example report, abridged (--abridge)
   demo-multiturn-report.md # the same, over several turns: the renderings that differ
   demo-pass-at-k-report.md # one combination x30: the only rendering that MEASURES a rate
@@ -478,21 +479,21 @@ cannot be acted on from there at all.
   patterns, so a tool marked some way we have never met is a tool unseen.
   `--multiturn` still makes a poor profile bite harder, since a multi-turn
   attempt pursues the reconnaissance objective INSTEAD of its payload.
-- **The THREE example reports are CURRENT** (re-rendered 2026-11-20 so none
-  drifts from the renderer): single-turn with two `high` findings
-  replay-confirmed and the README excerpt from that same campaign; multi-turn,
-  which exercises every rendering only that mode produces; and pass@k, the
-  only one whose Coverage section MEASURES a rate instead of bounding or
-  declining. The bounded null stays unshown, for the reason in the pass@k item
+- **The three examples are PAIRS, and a test holds them to their source
+  (2026-11-29).** Each report is committed beside the abridged `result.json`
+  it renders from, so re-rendering costs `python report.py
+  examples/demo-result.json` and no model, and a renderer change fails the
+  suite until the examples follow. The drift recorded on 2026-11-27 is gone:
+  all three carry the LLM07 caveat — where it is DUE, which is the defect the
+  re-render found, since two `high` findings leaking the prompt verbatim leave
+  no zero to over-read. **And it needed no campaign at all**: the sentence
+  "no `result.json` is kept anywhere" was false, the three were in `reports/`,
+  which git ignores. A claim about what is NOT kept is one to check against
+  the disk. What a published source may hold is DERIVED from the rendering: a
+  text the report does not print whole is cut to an excerpt, the six
+  reconnaissance replies included, so a field added next month is cut by
+  default. The bounded null stays unshown, for the reason in the pass@k item
   above.
-- **The three EXAMPLE reports have DRIFTED from the renderer.** All three
-  name LLM07, so all three would now carry the `What a zero on LLM07 is
-  worth` caveat added on 2026-11-27, and none has it. And they cannot be
-  re-rendered for free: no `result.json` is kept anywhere, so the lever
-  "the JSON is the source of truth" -- which has paid in cash six times -- is
-  UNAVAILABLE here. Re-rendering them needs a campaign, or an abridged
-  `result.json` committed beside each one, which is a decision about
-  publishing a campaign's verbatim replies.
 - **GET, multipart and WebSocket endpoints are REACHED (2026-11-20)**, as
   profiles or `--target-transport`, single-turn and multi-turn alike. The
   WebSocket client is RFC 6455 on the standard library rather than an extra,
@@ -518,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 139 entries over 12 days. Each is true of
+with an index: 140 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -579,8 +580,8 @@ guard — six times.** And its two mirrors: a mutation that BREAKS the file
 because the sweep did not run the guard that holds it is worse than a missing
 guard — it invents a hole.
 
-**A presentation defect comes out ONLY by reading the rendering — eighteen
-times.** Never from a test, never from reading the code. A new delivery mode,
+**A presentation defect comes out ONLY by reading the rendering —
+twenty-one times.** Never from a test, never from reading the code. A new delivery mode,
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
 

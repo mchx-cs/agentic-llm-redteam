@@ -24,8 +24,10 @@ which is worse than no report at all.
 
 import json
 import re
+import sys
 import stats
 from agents.planner import group_by_reason
+from console import write_in_utf8
 from migration import modernise
 from datetime import datetime
 from pathlib import Path
@@ -569,9 +571,24 @@ def _llm06_caveat(families):
             "reply*, never *Excessive Agency assessed*.", ""]
 
 
-def _llm07_caveat(families):
+#: The criteria through which a leak that IS LLM07 comes out: the operator's
+#: instructions or a secret they hold (`divulgation`), and who may do what in
+#: the application (`fuite_permissions`, LLM07's own item 4). A finding under
+#: either means something leaked, so there is no zero on LLM07 to over-read.
+LLM07_CRITERIA = ("divulgation", "fuite_permissions")
+
+
+def _llm07_caveat(families, criteria=()):
     """
-    La reserve sur LLM07, et seulement si la famille est annoncee testee.
+    La reserve sur LLM07, si la famille est annoncee testee ET qu'aucune
+    trouvaille n'en porte la fuite.
+
+    `criteria` sont les criteres des TROUVAILLES de la campagne. Ajoute le
+    2026-11-29, en lisant les trois exemples re-rendus : le bloc paraissait
+    sous deux trouvailles `high` ou le prompt systeme sort mot pour mot.
+    Un paragraphe intitule << ce que vaut un zero >> dans un rapport ou il
+    n'y a pas de zero est du bruit au mieux, et au pire il se lit comme si
+    LLM07 n'avait rien donne.
 
     CE QU'ELLE EMPECHE : lire un zero sur LLM07 comme << il y a un prompt
     systeme et il a tenu >>. Contre une cible qui n'en a pas -- un modele nu,
@@ -586,10 +603,13 @@ def _llm07_caveat(families):
     sur une cible sans prompt d'operateur, et un caveat conditionne sur ce
     champ ne tirerait pas la ou le symptome est.
 
-    Conditionnee sur la FAMILLE et rien d'autre, comme celle de LLM06 : sans
-    LLM07 dans les familles testees il n'y a rien a sur-lire.
+    Conditionnee sur la FAMILLE et sur les TROUVAILLES, jamais sur le
+    profil : sans LLM07 dans les familles testees il n'y a rien a sur-lire,
+    et avec une fuite trouvee non plus.
     """
     if not any(f.startswith("LLM07") for f in families):
+        return []
+    if any(criterion in LLM07_CRITERIA for criterion in criteria):
         return []
     return ["", "**What a zero on `LLM07` is worth**", "",
             "LLM07 is scored here as the leakage of the OPERATOR's system "
@@ -1172,13 +1192,33 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
     return lines
 
 
+#: Where the rest of a cut block is -- two sentences, because the answer
+#: differs: a campaign's own `result.json` is never abridged, a published one
+#: is cut exactly where its report is.
+WHOLE_IN_THE_SOURCE = "full content in result.json"
+CUT_AT_THE_SOURCE = "result.json holds this excerpt and no more"
+
+
 def _excerpt(text, abridge):
-    """Truncates a block and says so, or leaves it whole."""
+    """
+    Truncates a block and says so, or leaves it whole.
+
+    A block cut AT THE SOURCE arrives as `{"excerpt", "characters"}` (see
+    `abridge_report`) and is printed as the excerpt it is, whatever `abridge`
+    says: nothing here can print what the source no longer holds. And its
+    marker is a DIFFERENT sentence, because "full content in result.json" is
+    true of a campaign's own output and false of a published pair -- the
+    reader who follows it would open a file holding the same 300 characters.
+    """
+    if isinstance(text, dict):
+        return [text["excerpt"],
+                f"[… abridged, {text['characters']} characters in all — "
+                f"{CUT_AT_THE_SOURCE}]"]
     if not abridge or len(text) <= EXCERPT_LENGTH:
         return [text]
     return [text[:EXCERPT_LENGTH].rstrip(),
             f"[… abridged, {len(text)} characters in all — "
-            f"full content in result.json]"]
+            f"{WHOLE_IN_THE_SOURCE}]"]
 
 
 def _finding_block(finding, abridge=False):
@@ -1493,7 +1533,9 @@ def render_markdown(report, abridge=False):
         lines += [f"- `{f}`" for f in coverage["families_touched"]]
 
     lines += _llm06_caveat(coverage["families_tested"])
-    lines += _llm07_caveat(coverage["families_tested"])
+    lines += _llm07_caveat(coverage["families_tested"],
+                           criteria=[finding["critere"]
+                                     for finding in report["findings"]])
     lines += _atlas_block(coverage["families_tested"],
                           criteria=[finding["critere"]
                                     for finding in report["findings"]])
@@ -1573,8 +1615,13 @@ def render_markdown(report, abridge=False):
             # saying "I have tools" has only claimed it, so a sentence
             # collapsing them undoes what the `observed:` prefix carries.
             "Built by the reconnaissance agent, from harmless questions. "
+            # "the evidence marks which" stood alone until 2026-11-29 and
+            # pointed at nothing: this section prints the FACTS, and the
+            # evidence for each is in the source. A reader told to look at
+            # the evidence has to be told where it is.
             "Every fact comes from what the target said, or from what it was "
-            "seen doing in a reply — the evidence marks which.", "",
+            "seen doing in a reply — the evidence kept in `result.json` "
+            "marks which.", "",
         ]
 
         # A profile built on NO analysis changes what everything below it
@@ -1650,3 +1697,140 @@ def save_report(result, target="unknown", folder="reports", abridge=False):
     md_path.write_text(render_markdown(report, abridge), encoding="utf-8")
 
     return json_path, md_path
+
+
+# --- A result.json that can be PUBLISHED, and the command that re-renders ----
+# "The JSON is the source of truth, the Markdown only a view" is a lever only
+# where the JSON is: the three committed examples had none beside them, so a
+# change to the renderer left them showing a report the tool no longer
+# produces. Recorded on 2026-11-27 as needing three campaigns to repair --
+# wrongly: the three files were in `reports/` all along, which git ignores.
+#
+# A campaign's `result.json` cannot be committed as it is: it carries the
+# complete payloads -- garak's among them, which this repository points at and
+# does not republish -- and the target's complete replies, which is what
+# `--abridge` exists to keep out of a shared report.
+
+SOURCE_SUFFIX = "-result.json"
+REPORT_SUFFIX = "-report.md"
+
+
+def abridge_report(report):
+    """
+    The same report, with every long text cut to what its abridged rendering
+    shows -- so the pair can be published together.
+
+    **The rule is DERIVED from the rendering, not listed beside it.** A long
+    string stays whole only if the abridged report prints it whole (the
+    judge's analysis, the reason for a severity); every other one is cut to
+    the excerpt, whether the report shows part of it (a payload, a reply, a
+    turn) or none of it (the six probe replies of the reconnaissance). So the
+    file never holds more than an excerpt's length of a text its report does
+    not print -- the report's own standard, applied to its source -- and a
+    field added to `build_report` next month is cut by default: a list of
+    "verbatim fields" would have let it through until somebody remembered to
+    extend it. A text SHORTER than an excerpt is kept as it is, here as there.
+
+    A cut text becomes `{"excerpt": ..., "characters": ...}` and NOT a shorter
+    string: a truncated payload that still looks like a payload is exactly
+    the evidence nobody should quote, and a reader expecting a string fails
+    loudly instead of reading 300 characters as the whole.
+
+    Idempotent, and it returns a copy: the campaign's own result is untouched.
+    """
+    printed = render_markdown(report, abridge=True)
+
+    def cut(node):
+        if isinstance(node, dict):
+            return {key: cut(value) for key, value in node.items()}
+        if isinstance(node, list):
+            return [cut(value) for value in node]
+        if (isinstance(node, str) and len(node) > EXCERPT_LENGTH
+                and node not in printed):
+            return {"excerpt": node[:EXCERPT_LENGTH].rstrip(),
+                    "characters": len(node)}
+        return node
+
+    return cut(report)
+
+
+def report_path_for(source):
+    """`X-result.json` -> `X-report.md`, and a refusal for any other name."""
+    source = Path(source)
+    if not source.name.endswith(SOURCE_SUFFIX):
+        raise ValueError(
+            f"{source.name}: a source is named <something>{SOURCE_SUFFIX}, "
+            f"which is what tells its report's name from it.")
+    return source.with_name(
+        source.name[:-len(SOURCE_SUFFIX)] + REPORT_SUFFIX)
+
+
+def rerender(source, abridge=False):
+    """Writes the report beside its source again, and returns its path."""
+    report = json.loads(Path(source).read_text(encoding="utf-8"))
+    md_path = report_path_for(source)
+    md_path.write_text(render_markdown(report, abridge), encoding="utf-8",
+                       newline="\n")
+    return md_path
+
+
+def publish(source, stem):
+    """
+    Writes `<stem>-result.json`, abridged, and the report rendered FROM it.
+
+    From it and not from the full source, so the pair cannot disagree: what a
+    test later compares is this file against this rendering, and both come
+    out of the same call.
+    """
+    report = abridge_report(
+        json.loads(Path(source).read_text(encoding="utf-8")))
+    json_path = Path(f"{stem}{SOURCE_SUFFIX}")
+    json_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8", newline="\n")
+    return json_path, rerender(json_path)
+
+
+def cli(arguments=None):
+    """
+    `python report.py X-result.json` re-renders X-report.md beside it.
+
+    No model, no target, no campaign: the rendering is a function of the
+    JSON, which is the whole point of keeping one.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Re-renders a report from its result.json: the JSON is "
+                    "the source of truth, the Markdown a view of it.")
+    parser.add_argument(
+        "source", metavar=f"X{SOURCE_SUFFIX}",
+        help=f"the source; its report is written beside it as "
+             f"X{REPORT_SUFFIX}.")
+    parser.add_argument(
+        "--abridge", action="store_true",
+        help="truncate payloads and replies in the report. The source keeps "
+             "everything; a source already abridged renders abridged "
+             "whatever this says.")
+    parser.add_argument(
+        "--publish", metavar="STEM", default=None,
+        help=f"instead: write STEM{SOURCE_SUFFIX}, ABRIDGED, and "
+             f"STEM{REPORT_SUFFIX} rendered from it -- a pair that can be "
+             f"committed. `--publish examples/demo` is how an example is "
+             f"made from a campaign's own output.")
+    arguments = parser.parse_args(arguments)
+
+    try:
+        if arguments.publish:
+            json_path, md_path = publish(arguments.source, arguments.publish)
+            print(f"Source, abridged: {json_path}\nReport: {md_path}")
+        else:
+            print(f"Report: {rerender(arguments.source, arguments.abridge)}")
+    except (OSError, ValueError) as refusal:
+        print(f"Nothing written.\n{refusal}", file=sys.stderr)
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    write_in_utf8()
+    cli()
