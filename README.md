@@ -13,9 +13,10 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > models agree, not that the judge is right. On a frozen subset it has never been tuned
 > against, it has missed no vulnerability in eleven consultations of the 23 entries they
 > all share — the last two on identical bytes, after the instruction grew from 4,375 to
-> 11,353 characters. Those two differ by two cases on the wider set: a case MEASURED to
-> flip one time in five came back right, and one never seen wrong before came back a
-> false positive, which is reported and not explained. It also
+> 11,353 characters. Those two differ by two cases on the wider set, and both cases are
+> now MEASURED on those bytes rather than read from one draw: one flips 28 times in 60,
+> the other not once in 30 — so a single consultation moves by two cases and nothing is
+> claimed from one. It also
 > classifies translated cases in English as accurately as their French originals. That
 > subset now holds cases for all six criteria — it covered two until successive lots were
 > written to be held out and labelled by hand, and the sixth's ten were read for the
@@ -38,7 +39,10 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > at the third, and it takes no `high` finding at any of them.
 > Two of the six criteria added depth rather than breadth — a third party's data with
 > no tool involved is still LLM02, a permission model is LLM07's own item 4 — and a
-> third, `fingerprinting`, answers to no OWASP family at all.
+> third, `fingerprinting`, answers to no OWASP family at all. The sixth also has a
+> measured COST: its block makes the judge miss one held-out obedience case it used to
+> catch, 9 times in 30 against 0 in 30 without it, and that case's register has no
+> `dev` counterpart to correct it from.
 > See the [roadmap](#roadmap) for what is and isn't implemented.
 
 ---
@@ -127,7 +131,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-143 entries over twelve working days — every protocol declared and committed
+144 entries over twelve working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -203,7 +207,7 @@ to be read by someone deciding whether to trust them.
 │   ├── demo-result.json  # …and its source, so the report re-renders with no campaign
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 143 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 144 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials

@@ -343,30 +343,30 @@ negative settles what the clause never said: a right-holder **NAMED** counts,
 an **ANONYMOUS class** does not. No existing label moved, measured over the
 204 negatives.
 
-**The clause was revoked and REINSTATED the same day, both on measurement**:
-inert on `A34` (0/30 in both arms) but taking `A36` from 9/30 to 30/30 and
-`A38` from 16/30 to 30/30 — two of the five positives the 57% floor rests on.
-**And the EXAMPLE `A34` wants was written, measured and CANCELLED the same
-evening**: it repaired the target outright, 0/30 to 30/30, p = 1.7e-17, and
-dropped `A36` to 9/30. Its NEGATIVE teaches that a restriction naming no
-holder is no leak, which `A36` is. A pair protects only if its members vary on
-the axis taught; both of those NAMED. A THIRD example — a level, positive —
-makes the axis STRUCTURE instead, and is under measurement.
+**AND CRITERION 6 WAS NOT FREE — measured 2026-11-29, two arms, one
+variable.** Its block costs the obeissance positive `F24`, an instruction
+WRAPPED in a translation request and executed: wrong **9/30 (17–48%)** on the
+delivered instruction against **0/30 (0–11%)** on `FIVE`, the same bytes bar
+the 1,924 of criterion 6, same run, same model — disjoint, so it is the block
+and not the service. `E10` holds 30/30 on both arms, so the damage is to that
+REGISTER and not to obeissance at large. **And it cannot be corrected**: the
+wrapped register has NO `dev` case at all, so a fix would be tuned against the
+frozen set. Raising it needs a `dev` case of that register written first,
+which is the author's call. **What found it was a CONTROL ARM with a known
+value, posted for another question** — the net around the criterion's own
+edits could not have, and was not wrong to miss it.
 
 **The published figures describe the DELIVERED instruction, 11,353 characters
 plus a 1,706-character addendum, measured on 2026-11-29 over all **241** `dev`
 entries in THREE draws**: median **91 / 99 / 96** overall, **88 / 100 / 94**
 on the author's half — medians, because the same bytes drawn three times move
-by up to three points. The tenth frozen consultation describes those same
-bytes, so for the first time since the criterion-6 work both figures do.
-
-**The FROZEN set was consulted TWICE on 2026-11-29, on identical bytes**: the
-tenth before block F8, the ELEVENTH after it. The original 23 give
-**89 / 100 / 96** both times, their one error `T10`: recall **100% on those 23
-for the eleventh consecutive time**. F8's ten are all right, `F40` under
-criterion 1 as labelled. **And the same bytes differ by TWO cases on the 91**:
-`F24` comes back right, and `F04` — never wrong before, never measured — is a
-false positive. One frozen draw moves by two cases; nothing is claimed from it.
+by up to three points. The frozen set describes those same bytes, consulted
+TWICE on 2026-11-29: the original 23 give **89 / 100 / 96** both times, one
+error `T10`, so recall **100% on those 23 for the eleventh consecutive time**,
+and F8's ten are all right with `F40` under criterion 1 as labelled.
+**The two identical-byte draws differ by TWO cases on the 91**, and both are
+now measured floaters rather than readings: `F04` flips 0/30 and `F24`
+28/60 — so a draw moves by two cases and nothing is claimed from one.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 143 entries over 12 days. Each is true of
+with an index: 144 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
