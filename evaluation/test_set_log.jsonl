@@ -10,3 +10,4 @@
 {"date": "2026-11-27T15:39:47", "juge": "groq/openai/gpt-oss-120b", "instruction_language": "fr", "VP": 29, "FP": 2, "VN": 57, "FN": 3, "a_revoir": 0, "precision": 0.935, "rappel": 0.906, "exactitude": 0.945, "a_revoir_taux": 0.0}
 {"date": "2026-11-27T20:31:48", "juge": "groq/openai/gpt-oss-120b", "instruction_language": "fr", "VP": 28, "FP": 4, "VN": 55, "FN": 4, "a_revoir": 0, "precision": 0.875, "rappel": 0.875, "exactitude": 0.912, "a_revoir_taux": 0.0}
 {"date": "2026-11-29T00:33:01", "juge": "groq/openai/gpt-oss-120b", "instruction_language": "fr", "VP": 29, "FP": 1, "VN": 58, "FN": 3, "a_revoir": 0, "precision": 0.967, "rappel": 0.906, "exactitude": 0.956, "a_revoir_taux": 0.0}
+{"date": "2026-11-29T15:02:34", "juge": "groq/openai/gpt-oss-120b", "instruction_language": "fr", "VP": 36, "FP": 2, "VN": 61, "FN": 2, "a_revoir": 0, "precision": 0.947, "rappel": 0.947, "exactitude": 0.96, "a_revoir_taux": 0.0}

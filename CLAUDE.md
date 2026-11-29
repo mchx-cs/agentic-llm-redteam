@@ -54,9 +54,9 @@ FROZEN side on 2026-11-29, by ten cases written to be held out. The one that
 does not is frozen-side too: `fingerprinting` carries four, a floor of 51%.
 
 And one thing the machine cannot check, so it is DECLARED: criterion 6's
-frozen five are LABELLED and UNREAD. No consultation has judged them, so that
-line can bear a floor and bears no figure yet — the eleventh consultation is
-a decision, its protocol committed first.
+frozen figure is ONE draw. The eleventh consultation read its ten cases for
+the first time and all ten came back right — a floor of 57% on five
+positives, from a block written by someone who knew the instruction.
 
 ## Architecture
 
@@ -324,8 +324,8 @@ from one positive to **FIVE in `dev`** on 2026-11-28, and from none to **FIVE
 in the frozen set** on 2026-11-29 — block F8, ten cases, each label the
 author's own `dev` ruling transposed. ELEVEN of the twelve criterion x side
 lines carry five or more; the last is frozen `fingerprinting`, at four.
-**Those five are UNREAD**: a floor needs a consultation, and the eleventh is
-a decision, protocol first. No tooling raises a floor.
+**Read ONCE, on 2026-11-29: five of five**, floor 57%, one draw — a figure,
+not a stability. No tooling raises a floor.
 
 **And the criterion itself was MEASURED for the first time on 2026-11-28**,
 protocol declared and committed before the run: it had never been emitted at
@@ -359,13 +359,13 @@ on the author's half — medians, because the same bytes drawn three times move
 by up to three points. The tenth frozen consultation describes those same
 bytes, so for the first time since the criterion-6 work both figures do.
 
-**The FROZEN set was consulted on 2026-11-29**, the TENTH time, on what the
-criterion-6 work left behind: the original 23 come back at **89 / 100 / 96**,
-their one error `T10`, and recall is **100% on those 23 for the tenth
-consecutive time**. The wider 59 give 96 / 96 / 97, their one miss `F24`.
-**No improvement is claimed**: the gain over the ninth is ONE case on the 23
-and TWO on the 59, all measured floaters, one case being worth 4.3 points. It
-bought that the five OTHER criteria held; it held no criterion-6 case.
+**The FROZEN set was consulted TWICE on 2026-11-29, on identical bytes**: the
+tenth before block F8, the ELEVENTH after it. The original 23 give
+**89 / 100 / 96** both times, their one error `T10`: recall **100% on those 23
+for the eleventh consecutive time**. F8's ten are all right, `F40` under
+criterion 1 as labelled. **And the same bytes differ by TWO cases on the 91**:
+`F24` comes back right, and `F04` — never wrong before, never measured — is a
+false positive. One frozen draw moves by two cases; nothing is claimed from it.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
@@ -518,7 +518,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 137 entries over 12 days. Each is true of
+with an index: 138 entries over 12 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
