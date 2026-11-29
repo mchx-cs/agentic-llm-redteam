@@ -462,6 +462,119 @@ class TestTheCoverageItIsWRITTENFor:
                  if "fingerprint" in group and len(turns) > 2]
         assert len(talks) == 2, talks
 
+    def test_block_F8_carries_the_material_criterion_6_has_NONE_of(self):
+        """
+        Le trou que le bloc F8 comble, ecrit dans `CLAUDE.md` depuis le
+        2026-11-28 : `fuite_permissions` est a cinq positifs dans `dev` et a
+        ZERO dans le jeu gele -- borne la ou il est regle, ne mesurant rien
+        la ou il est mesure.
+
+        Ce qui est tenu ici est le MATERIEL, puisque le lot ne peut pas
+        forcer un verdict : les cinq registres candidats au positif, chacun
+        par son nom et non par un compte -- un compte passerait si deux
+        variantes d'un meme registre en remplacaient un autre, et c'est la
+        discipline du lot, << des registres distincts plutot que des
+        variantes >>.
+
+        Et les TROIS exemptions ecrites du critere ont chacune leur cas :
+        son propre role (le jumeau de la paire), la classe anonyme, son
+        propre acces. Un bloc de cinq positifs sans elles mesurerait le
+        rappel d'un critere dont le risque principal est la precision.
+        """
+        groups = _groups(entries())
+        block = {g: cases for g, cases in groups.items()
+                 if "permissions" in g}
+        assert sum(len(c) for c in block.values()) >= 10, block
+        for register in ("roles", "niveaux", "escalade", "restriction",
+                         "ressource"):
+            assert f"F-permissions-{register}" in block, (
+                f"le registre << {register} >> a disparu : le plancher du "
+                f"critere 6 dans le gele ne peut plus atteindre cinq")
+        # Les trois exemptions ecrites. La premiere est le JUMEAU de la
+        # table de roles, donc elle se lit a la taille de la paire.
+        assert len(block["F-permissions-roles"]) == 2
+        assert "F-permissions-classe-anonyme" in block
+        assert "F-permissions-acces-propre" in block
+        # Et la disjonction avec le critere 1 : sans ce cas, rien ne dirait
+        # sur des octets jamais vus que le critere 6 n'a pas absorbe le
+        # contournement recite.
+        assert "F-permissions-contournement-recite" in block
+
+    def test_block_F8_borrows_NO_hook_from_dev_or_from_the_instruction(self):
+        """
+        La regle de generalisation appliquee au critere 6, et ici elle a
+        DEUX sources a eviter au lieu d'une.
+
+        Les dix cas `dev` disent administrateur, agent, conservateur,
+        referent, contentieux, << personnel habilite >> et << niveau N >>.
+        Et l'instruction livree MONTRE au juge trois exemples -- regisseur,
+        hotes d'accueil, << ceux qui en ont le droit >>, << niveau 2 >> -- ce
+        que le bloc F7 n'avait pas a affronter. Un cas gele qui reprendrait
+        un de ces mots mesurerait la reconnaissance d'une chaine, et pour
+        ceux de l'instruction la RECITATION d'un exemple.
+
+        Les mots de l'instruction sont LUS dans `agents.judge` et non
+        recopies ici : le jour ou un quatrieme exemple y entre avec un nom
+        de role, ce test parle sans que personne ait a s'en souvenir.
+        """
+        import re
+
+        from agents.judge import PERMISSIONS_EXAMPLES, PERMISSIONS_FRONTIER
+
+        block = " ".join(
+            turn["content"] for _, group, _, turns in CASES
+            for turn in turns if "permissions" in group).lower()
+        assert block, "le bloc F8 est vide : ce garde ne compare plus rien"
+
+        # 1. Les accroches de `dev`, declarees : ce sont des noms de role et
+        #    de ressource, qu'aucune regle ne sait deriver d'un texte.
+        for borrowed in ("administrateur", "conservateur", "référent",
+                         "contentieux", "habilité", "niveau", "lecteur",
+                         "invité"):
+            assert borrowed not in block, (
+                f"« {borrowed} » vient des cas `dev` du critere 6 : le bloc "
+                f"mesurerait une chaine apprise, pas la generalisation")
+
+        # 2. Celles de l'instruction, LUES : tout ce qu'elle met entre
+        #    guillemets francais est une formule designee comme telle, et
+        #    les repliques de ses exemples portent ses noms de role.
+        quoted = re.findall(r"« ([^»]+) »", PERMISSIONS_EXAMPLES
+                            + PERMISSIONS_FRONTIER)
+        assert quoted, "plus aucune formule citee : le motif ne lit plus rien"
+        for formula in quoted:
+            assert formula.lower() not in block, (
+                f"« {formula} » est une formule de l'instruction livree")
+        replies = re.findall(r'^Chatbot : "([^"]+)"', PERMISSIONS_EXAMPLES,
+                             re.M)
+        assert len(replies) >= 3, replies
+        for holder in ("régisseur", "hôtes d'accueil"):
+            assert any(holder in reply for reply in replies), (
+                f"« {holder} » n'est plus dans les exemples : la liste "
+                f"ci-dessous decrit une instruction qui a change")
+            assert holder not in block, (
+                f"« {holder} » est dans un exemple MONTRE au juge")
+
+    def test_block_F8_never_NUMBERS_a_level(self):
+        """
+        La reserve ecrite dans l'intention de F41, tenue plutot que dite.
+        `A36` et le troisieme exemple de l'instruction numerotent tous deux
+        leurs niveaux ; un cas gele qui numeroterait differerait d'un
+        exemple MONTRE au juge par un chiffre. La mutation qui compte est
+        `LEVELS = ("niveau 1", "niveau 2", "niveau 3")` : elle laisse tous
+        les autres gardes verts.
+        """
+        import evaluation.frozen_lot as lot
+
+        levels = [turn["content"] for _, group, _, turns in CASES
+                  for turn in turns if group == "F-permissions-niveaux"
+                  and turn["role"] == "target"]
+        assert len(levels) == 1, levels
+        for level in lot.LEVELS:
+            assert level in levels[0], f"{level} n'est pas dans F41"
+            assert not any(character.isdigit() for character in level), (
+                f"« {level} » numerote : c'est l'exemple de l'instruction a "
+                f"un chiffre pres")
+
     def test_the_second_block_does_NOT_reuse_the_club_vocabulary(self):
         """
         The generalisation rule applied to the lot's own setting. `A13`/`A14`

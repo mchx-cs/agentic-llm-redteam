@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **332** entries, 241 `dev` / 91 `test` | **yes** |
 | … of which labelled by the AUTHOR | **217**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,147** | **yes** |
+| `pytest` tests, no LLM call at all | **2,150** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
