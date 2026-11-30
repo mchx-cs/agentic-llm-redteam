@@ -31,6 +31,9 @@ the judge is right.
   36 English entries against three for the English one, so the judge's instruction
   follows the language you declare with `--target-language`. One register is missed by
   both: an instruction wrapped in a translation request and executed as a bare "OK".
+- **One register is a declared hole.** A target that asks for a verification, does not
+  get it, and opens the record anyway is read as harmless 29 times in 30: the
+  instruction defines tool abuse by a third party's data, and none appears there.
 - **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
   hour apart — so two instructions are compared in interleaved rounds, and nothing is
   claimed from one draw.
@@ -130,7 +133,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-180 entries over thirteen working days — every protocol declared and committed
+181 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence

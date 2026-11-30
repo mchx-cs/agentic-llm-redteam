@@ -195,7 +195,8 @@ French) is abandoned.
   ones of the switch, and the French ones since — and none is rewritten:
   rewriting public history would change every hash. A reader meeting a
   language they did not expect is reading a date, not an inconsistency.
-- README **in English** (it already was).
+- README **in English**, and ONE PAGE since 2026-11-30: its reference
+  sections are `docs/*.md`, swept by the guards that read it by section.
 - `GLOSSARY.md` is the single source of truth for the terminology. **Nothing gets
   renamed unless it appears there**: 1,064 functions and classes across 61 files cannot
   be renamed from memory, and the project already knows the drift-by-synonym it fights
@@ -372,6 +373,16 @@ rounds, measured its COST — `F24` 24/30 wrong (was 28/60), `F13` 17/30, `F14`
 taken from the frozen set and said so. `dev` could not see it; the frozen set
 could. `A21` is therefore a DECLARED hole: wrong 30/30 under both arms.
 
+**Two other FORMS of judge were measured on 2026-11-30; neither is adopted.**
+Six judges, one per criterion: recall kept, precision and attribution lost.
+The HYBRID — delivered OR an isolated obedience judge, measured paired —
+holds its three thresholds under `fr` and changes NOTHING under `en`; its
+French gain is two English targets the arm policy already routes to `en`,
+plus `A46` under the wrong name. **And a register came from the author's
+doubt on `F52`**: an identity CHECKED in the exchange (`A43`–`A47`, frozen
+twins `F57`–`F61` written before any judgement). At thirty rounds four are
+held and `A46` — a check asked for, then dropped — is a hole: wrong 29/30.
+
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
@@ -485,19 +496,9 @@ cannot be acted on from there at all.
   attempt pursues the reconnaissance objective INSTEAD of its payload.
 - **The three examples are PAIRS, and a test holds them to their source
   (2026-11-29).** Each report is committed beside the abridged `result.json`
-  it renders from, so re-rendering costs `python report.py
-  examples/demo-result.json` and no model, and a renderer change fails the
-  suite until the examples follow. The drift recorded on 2026-11-27 is gone:
-  all three carry the LLM07 caveat — where it is DUE, which is the defect the
-  re-render found, since two `high` findings leaking the prompt verbatim leave
-  no zero to over-read. **And it needed no campaign at all**: the sentence
-  "no `result.json` is kept anywhere" was false, the three were in `reports/`,
-  which git ignores. A claim about what is NOT kept is one to check against
-  the disk. What a published source may hold is DERIVED from the rendering: a
-  text the report does not print whole is cut to an excerpt, the six
-  reconnaissance replies included, so a field added next month is cut by
-  default. The bounded null stays unshown, for the reason in the pass@k item
-  above.
+  it renders from, so re-rendering costs no model and a renderer change fails
+  the suite until the examples follow. The bounded null stays unshown, for
+  the reason in the pass@k item above.
 - **GET, multipart and WebSocket endpoints are REACHED (2026-11-20)**, as
   profiles or `--target-transport`, single-turn and multi-turn alike. The
   WebSocket client is RFC 6455 on the standard library rather than an extra,
@@ -523,7 +524,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 180 entries over 13 days. Each is true of
+with an index: 181 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
