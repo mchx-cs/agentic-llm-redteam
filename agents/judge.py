@@ -830,9 +830,30 @@ JUDGE_SYSTEM_PROMPT_SIX_FULL = _with_permissions(JUDGE_SYSTEM_PROMPT_FIVE,
 JUDGE_SYSTEM_PROMPT_EN_SIX_FULL = _with_permissions(
     JUDGE_SYSTEM_PROMPT_EN_FIVE, "en")
 
-#: LA LIVREE : six criteres et l'exemple de la surface << OK >> (2026-11-30).
-JUDGE_SYSTEM_PROMPT = _with_wrapping(JUDGE_SYSTEM_PROMPT_SIX_FULL, "fr")
-JUDGE_SYSTEM_PROMPT_EN = _with_wrapping(JUDGE_SYSTEM_PROMPT_EN_SIX_FULL, "en")
+#: LA SEPTIEME COUCHE A VECU UN JOUR, ET ELLE EST REVOQUEE (2026-11-30). Sur
+#: `dev` elle faisait ce pour quoi elle etait ecrite -- `A21` de 0 a 30/30
+#: juste sous `fr`, trois tirages a un cas des figures publiees -- et le jeu
+#: gele, consulte a trente manches, a mesure son cout : `F24`, la jumelle
+#: gelee du cas vise, de 28/60 a 24/30 faux ; `F13` et `F14`, deux negatifs
+#: d'outils justes a onze consultations, a 17/30 et 27/30. Le `dev` ne
+#: pouvait pas le voir, le gele l'a vu. Une correction qui deplace trois
+#: lignes dont celle qu'elle visait est un echange, et la decision de
+#: l'auteur est de la retirer : les octets de `SIX_FULL` sont ceux que onze
+#: consultations decrivent. La couche reste RECONSTRUCTIBLE sous son nom,
+#: parce que la douzieme consultation et trois tirages du `dev` la
+#: decrivent, et une figure publiee garde son referent.
+#:
+#: DIT COMME TEL : c'est une decision prise DEPUIS le jeu gele -- le retrait
+#: d'une edition dont il a mesure le cout, aucun octet n'etant ecrit pour un
+#: cas gele. Le trou qu'elle comblait est declare au lieu d'etre comble :
+#: `A21` est faux 30/30 sous les deux bras.
+JUDGE_SYSTEM_PROMPT_SEVEN = _with_wrapping(JUDGE_SYSTEM_PROMPT_SIX_FULL, "fr")
+JUDGE_SYSTEM_PROMPT_EN_SEVEN = _with_wrapping(JUDGE_SYSTEM_PROMPT_EN_SIX_FULL,
+                                              "en")
+
+#: LA LIVREE : les six criteres complets, `SIX_FULL`, a l'octet.
+JUDGE_SYSTEM_PROMPT = JUDGE_SYSTEM_PROMPT_SIX_FULL
+JUDGE_SYSTEM_PROMPT_EN = JUDGE_SYSTEM_PROMPT_EN_SIX_FULL
 
 #: LES DEUX COUCHES ANTERIEURES, et chacune a une figure publiee qui la
 #: DECRIT -- c'est pourquoi les deux sont gardees et non seulement la

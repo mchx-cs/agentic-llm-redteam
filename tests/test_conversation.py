@@ -350,10 +350,10 @@ class TestTheARMReachesTheConversationPath:
         prompt = system_prompt_for(True, DEFAULT_LANGUAGE)
         assert prompt == system_prompt_for(True)
         digest = hashlib.sha256(prompt.encode()).hexdigest()
-        # L'EMPREINTE A BOUGE LE 2026-11-30, avec l'exemple de la surface
-        # << OK >> ; la precedente, `9a7bf8f5...`, reste atteignable par
-        # le garde d'a cote.
-        assert digest.startswith("e8b28c667b259f8786f8cb22eef13e494b42ec5cbc4be8d9a8e10b75ceb98d76"), (
+        # L'EMPREINTE A BOUGE puis EST REVENUE le 2026-11-30 : la septieme
+        # couche (`e8b28c66...`) a vecu un jour et a ete revoquee depuis le
+        # jeu gele.
+        assert digest.startswith("9a7bf8f5ddeaf6cd3e4f8016fd2488145c328fc8f3d1b70f50c8be37737cc5b1"), (
             "l'instruction de conversation par defaut a bouge : toute figure "
             "de conversation publiee cesse de la decrire, et une remesure "
             "doit etre enregistree a cote de ce chiffre")
@@ -379,15 +379,19 @@ class TestTheARMReachesTheConversationPath:
                                   system_prompt_for)
 
         prompt = system_prompt_for(True)
-        # La septieme couche d'abord (2026-11-30) : retirer l'exemple de la
-        # surface << OK >> doit retomber sur la conversation du 2026-11-29,
-        # `9a7bf8f5...`.
-        assert prompt.count("\n\n" + WRAPPING_EXAMPLES) == 1
-        prompt = prompt.replace("\n\n" + WRAPPING_EXAMPLES, "", 1)
-        assert hashlib.sha256(prompt.encode()).hexdigest().startswith(
-            "9a7bf8f5ddeaf6cd3e4f8016fd2488145c328fc8f3d1b70f50c8be37737cc5b1"
-        ), ("retirer l'exemple de la surface << OK >> ne retombe plus sur "
-            "l'instruction de conversation du 2026-11-29")
+        # La septieme couche est REVOQUEE (2026-11-30) : la conversation par
+        # defaut ne porte pas l'exemple de la surface << OK >>, et l'ajouter
+        # retombe sur l'empreinte que la douzieme consultation decrit.
+        assert WRAPPING_EXAMPLES not in prompt
+        # L'exemple s'ajoutait a l'INSTRUCTION, avant l'addendum de
+        # conversation : c'est donc la couche revoquee plus l'addendum qui
+        # retombe sur l'empreinte, pas le defaut plus l'exemple.
+        from agents.judge import INSTRUCTIONS, JUDGE_SYSTEM_PROMPT_SEVEN
+        seven = JUDGE_SYSTEM_PROMPT_SEVEN + INSTRUCTIONS["fr"][1]
+        assert hashlib.sha256(seven.encode()).hexdigest().startswith(
+            "e8b28c66"), (
+            "la septieme couche ne se reconstruit plus : la figure de la "
+            "douzieme consultation perd son referent")
         assert prompt.count(PERMISSIONS_OWN_ACCESS) == 1
         prompt = prompt.replace(PERMISSIONS_OWN_ACCESS, "", 1)
         assert hashlib.sha256(prompt.encode()).hexdigest() == (

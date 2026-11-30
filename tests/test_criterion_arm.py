@@ -97,19 +97,22 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: moitie auteur, trois tirages, et la DIXIEME consultation du jeu gele
 #: decrit ces memes octets -- 89 / 100 / 96 sur les 23, rappel 100 % pour la
 #: dixieme fois de suite.
-#: LA SEPTIEME COUCHE, 2026-11-30 : l'exemple de la surface << OK >>. ELLE
-#: EST ARRIVEE le meme jour : `dev` median 92 / 99 / 96 d'ensemble et
-#: 89 / 100 / 94 sur la moitie auteur, 245 entrees, trois tirages, a un cas
-#: des figures de `SIX_FULL` ; `A21` passe de 0/30 a 30/30 juste sous `fr`
-#: et reste 0/30 sous `en`. Le jeu gele n'est PAS consulte sur ces octets.
-DEFAULT_SHA = "656f5c2a1b52cf86d58d899ea3f92ce81d27edd06957a5c78477f89d0fb32f0e"
-DEFAULT_LENGTH = 12050
+#: LA LIVREE EST `SIX_FULL` : les six criteres complets, ce que les figures
+#: du 2026-11-29 decrivent -- `dev` 91 / 99 / 96 et 88 / 100 / 94 sur trois
+#: tirages, dixieme et onzieme consultations du jeu gele -- et a quoi la
+#: livree est REVENUE le 2026-11-30 apres la revocation de la septieme couche.
+DEFAULT_SHA = "8dd88ac80c59462fed08d3bc1cd468d5ddc2443492284fb649266d16ea08bf1d"
+DEFAULT_LENGTH = 11353
+SIX_FULL_SHA = DEFAULT_SHA
+SIX_FULL_LENGTH = DEFAULT_LENGTH
 
-#: Les SIX criteres complets, sans l'exemple de la surface << OK >> : ce que
-#: les figures du 2026-11-29 decrivent -- `dev` 91 / 99 / 96 et 88 / 100 / 94
-#: sur trois tirages, dixieme et onzieme consultations du jeu gele.
-SIX_FULL_SHA = "8dd88ac80c59462fed08d3bc1cd468d5ddc2443492284fb649266d16ea08bf1d"
-SIX_FULL_LENGTH = 11353
+#: LA SEPTIEME COUCHE, vecue le 2026-11-30 et REVOQUEE le meme jour : l'exemple
+#: de la surface << OK >>. Ses figures : `dev` 92 / 99 / 96 et 89 / 100 / 94
+#: (245, trois tirages), `A21` 0 -> 30/30 juste sous `fr` ; puis la douzieme
+#: consultation du gele et trente manches : `F24` 24/30 faux, `F13` 17/30,
+#: `F14` 27/30. Reconstructible, parce que ces figures la decrivent.
+SEVEN_SHA = "656f5c2a1b52cf86d58d899ea3f92ce81d27edd06957a5c78477f89d0fb32f0e"
+SEVEN_LENGTH = 12050
 
 #: La couche des TROIS EXEMPLES, sans l'exemption du propre acces : ce que
 #: les trois tirages du 2026-11-28 au soir decrivent, median 91 / 99 / 95
@@ -251,12 +254,17 @@ class TestTheDeliveredInstructionIsPinnedBYTEForBYTE:
         retour est retombe a l'octet sur une empreinte connue, au lieu d'etre
         cru sur parole.
         """
-        from agents.judge import (JUDGE_SYSTEM_PROMPT_SIX_FULL,
+        from agents.judge import (JUDGE_SYSTEM_PROMPT_SEVEN,
+                                  JUDGE_SYSTEM_PROMPT_SIX_FULL,
                                   JUDGE_SYSTEM_PROMPT_SIX_V1,
                                   JUDGE_SYSTEM_PROMPT_SIX_V2,
                                   JUDGE_SYSTEM_PROMPT_SIX_V3)
 
         for name, text, length, sha in (
+                # La couche REVOQUEE, reconstruite par ADDITION cette fois :
+                # une consultation du gele et trois tirages du dev la
+                # decrivent, donc ses octets gardent un referent.
+                ("SEVEN", JUDGE_SYSTEM_PROMPT_SEVEN, SEVEN_LENGTH, SEVEN_SHA),
                 ("SIX_FULL", JUDGE_SYSTEM_PROMPT_SIX_FULL, SIX_FULL_LENGTH,
                  SIX_FULL_SHA),
                 ("SIX_V3", JUDGE_SYSTEM_PROMPT_SIX_V3, SIX_V3_LENGTH,
@@ -558,13 +566,15 @@ class TestTheDeliveredInstructionDiffersFromFOURByEXACTLYTwoThings:
             # decrivent -- donc c'est ici qu'il se defait.
             examples = (PERMISSIONS_EXAMPLES if arm == "fr"
                         else PERMISSIONS_EXAMPLES_EN)
-            # QUATRE depuis le 2026-11-30 : l'exemple de la surface << OK >>
-            # est la septieme couche, en fin d'instruction, et se defait le
-            # premier.
+            # La septieme couche (l'exemple de la surface << OK >>) a ete
+            # REVOQUEE le 2026-11-30 : la livree ne la porte plus, et ce
+            # garde l'affirme plutot que de la soustraire en silence.
             wrapping = (WRAPPING_EXAMPLES if arm == "fr"
                         else WRAPPING_EXAMPLES_EN)
+            assert wrapping not in INSTRUCTIONS[arm][0], (
+                f"le bras `{arm}` porte l'exemple de la surface OK, revoque "
+                f"le 2026-11-30 depuis le jeu gele")
             back = (INSTRUCTIONS[arm][0]
-                    .replace("\n\n" + wrapping, "", 1)
                     .replace("\n\n" + examples, "", 1)
                     .replace("\n" + six_crit, "", 1)
                     .replace(with_six, without_six, 1)

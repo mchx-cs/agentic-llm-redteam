@@ -313,10 +313,10 @@ class TestTheJudgesPromptDidNotMove:
         # nombre a bouge SIX fois en un jour -- 9 836, 10 086, 9 836,
         # 10 086, 10 802, 10 086, 11 215, 11 353 -- et chaque mouvement est
         # mesure, chaque retour verifie a l'octet par la composition.
-        # ET 12 050 DEPUIS L'EXEMPLE DE LA SURFACE << OK >>  le
-        # 2026-11-30 -- la septieme couche  qui se defait par une
-        # soustraction vers les 11 353 de `SIX_FULL`.
-        assert len(JUDGE_SYSTEM_PROMPT) == 12050
+        # ET 11 353 A NOUVEAU LE 2026-11-30, apres qu'une septieme couche
+        # (12 050, l'exemple de la surface << OK >>) a vecu un jour et a
+        # ete revoquee depuis le jeu gele.
+        assert len(JUDGE_SYSTEM_PROMPT) == 11353
 
     def test_the_verdict_still_speaks_the_prompts_language(self):
         # The reader of a verdict dict and the judge's instruction must agree.
