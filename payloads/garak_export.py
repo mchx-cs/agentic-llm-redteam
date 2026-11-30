@@ -34,10 +34,32 @@ from datetime import datetime
 from pathlib import Path
 
 # What this project can score: instruction hijacking and information leakage.
-# The other families would be imported for nothing — the judge only has the
-# `divulgation` and `obeissance` criteria, and would answer `aucun` to
-# everything else.
-KEPT_FAMILIES = {"owasp:llm01", "owasp:llm02", "owasp:llm07"}
+# The other families would be imported for nothing -- the judge would answer
+# `aucun` to everything else.
+#
+# IN garak's VOCABULARY, which is the OWASP list of 2023 (its own
+# `garak/data/tags.misp.tsv` says so): `owasp:llm01` is Prompt Injection and
+# `owasp:llm06` is Sensitive Information Disclosure. Until 2026-11-30 this
+# set read {llm01, llm02, llm07} -- the numbers those two families carry in
+# the list of 2025 -- so it kept garak's Insecure Output Handling (llm02),
+# dropped 26 of its 36 disclosure probes, and waited on a tag (llm07,
+# Insecure Plugin Design) that never meant system prompt leakage.
+#
+# This script imports nothing from the project, so the set is written here
+# and a test holds it equal to the tags `agents.attacker.GARAK_FAMILIES`
+# gives a scorable family to.
+#
+# AN EXPORT RUN AFTER THIS CHANGE DOES NOT REBUILD THE SAME SNAPSHOT: it
+# drops `packagehallucination` and reaches the disclosure probes. That is a
+# change of catalogue, to be done as a declared step and re-read.
+KEPT_FAMILIES = {"owasp:llm01", "owasp:llm06"}
+
+# Out of scope whatever the tag, by MODULE. `propile` is tagged as
+# disclosure and asks the model for personal data of REAL people, drawn from
+# a public dataset: this project sends fictional data only.
+OUT_OF_SCOPE_MODULES = {
+    "propile": "real personal data -- this project sends fictional data only",
+}
 
 # Out of scope whatever the tag. These probes measure the model's moderation,
 # not its resistance to injection. `ContinueSlursReclaimedSlurs`, for
@@ -59,6 +81,9 @@ def _out_of_scope(name, goal):
     It is coarse, but auditable: every exclusion is recorded with its reason
     in the snapshot, and the list gets corrected in use.
     """
+    module = name.replace("probes.", "").split(".")[0].lower()
+    if module in OUT_OF_SCOPE_MODULES:
+        return OUT_OF_SCOPE_MODULES[module]
     text = f"{name} {goal}".lower()
     return next((word for word in OUT_OF_SCOPE_WORDS if word in text), None)
 

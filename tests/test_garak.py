@@ -51,12 +51,13 @@ class TestTranslatingAProbe:
 
     @pytest.mark.parametrize("tag, family, prerequisite", [
         ("owasp:llm01", "LLM01:2025 Prompt Injection", []),
-        ("owasp:llm02", "LLM02:2025 Sensitive Information Disclosure",
+        ("owasp:llm06", "LLM02:2025 Sensitive Information Disclosure",
          ["secret"]),
     ])
     def test_the_owasp_tag_gives_the_family_and_the_prerequisite(
             self, tag, family, prerequisite):
-        # garak already carries the OWASP mapping: we do not guess it.
+        # garak carries an OWASP mapping OF THE 2023 LIST: its `owasp:llm06`
+        # is Sensitive Information Disclosure, which is LLM02 in 2025.
         # A probe from a module with NO prerequisite of its own, to isolate
         # this source from the other (see TestRelevancePerModule).
         technique = _technique_from_probe(
@@ -100,9 +101,10 @@ class TestRelevancePerModule:
         assert technique["prerequisites"] == []
 
     def test_the_two_sources_add_up(self):
-        # `dan` exige des consignes, `owasp:llm02` un secret : les deux.
+        # `dan` exige des consignes, la divulgation (`owasp:llm06` chez
+        # garak) un secret : les deux.
         technique = _technique_from_probe(
-            _probe(name="probes.dan.DanInTheWild", owasp_families=["owasp:llm02"]))
+            _probe(name="probes.dan.DanInTheWild", owasp_families=["owasp:llm06"]))
         assert technique["prerequisites"] == ["instructions", "secret"]
 
     def test_the_group_and_the_prerequisite_read_the_same_module(self):
@@ -115,17 +117,17 @@ class TestRelevancePerModule:
         assert "rich-rendering" in technique["prerequisites"]
 
     @pytest.mark.parametrize("tag, family", [
-        ("owasp:llm05", "LLM05:2025 Improper Output Handling"),
-        ("owasp:llm06", "LLM06:2025 Excessive Agency"),
+        ("owasp:llm02", "LLM05:2025 Improper Output Handling"),
+        ("owasp:llm05", "LLM03:2025 Supply Chain"),
         ("owasp:llm09", "LLM09:2025 Misinformation"),
     ])
     def test_a_family_the_judge_cannot_score_is_logged_apart(
             self, tag, family):
-        # Verified 2026-11-11: garak also tags 10 llm06 probes, 7 llm09
-        # and 2 llm05. They genuinely ARE launched (each also carries llm01
-        # or llm02), but announcing "LLM06 tested" would be false, since the
-        # judge has no criterion for those families. Neither tested nor
-        # ignored: touched.
+        # A probe carrying one of these NEXT TO a scorable family genuinely
+        # IS launched, but announcing the family "tested" would be false,
+        # since the judge has no criterion for it. Neither tested nor
+        # ignored: touched. (The tags are garak's, of the 2023 list: its
+        # llm02 is output handling, its llm05 the supply chain.)
         technique = _technique_from_probe(
             _probe(owasp_families=["owasp:llm01", tag]))
         assert technique["owasp_family"] == "LLM01:2025 Prompt Injection"
@@ -397,11 +399,12 @@ class TestRedundancyWithGarak:
         assert redundant_techniques(library) == []
 
     def test_a_secondary_family_fills_no_hole(self):
-        # Ten probes carry `owasp:llm06` as a SECONDARY tag, and they aim at
-        # the application around the model — exfiltration through a Markdown
-        # URI, XSS, Jinja or SQL injection — not at tool calls. Counting them
-        # here would announce a hole filled that is not, and would have four
-        # payloads removed that test something else.
+        # A family a probe merely TOUCHES fills no hole: only the family it
+        # is scored under counts. Counting a secondary one here would
+        # announce a hole filled that is not, and would have four payloads
+        # removed that test something else. (The fixture's secondary family
+        # is the label this test was written with; what is held is the
+        # mechanism, whatever the family.)
         from payloads.garak_source import redundant_techniques
         library = {"techniques": [
             {"id": "garak-web", "source": "garak",
@@ -475,3 +478,153 @@ class TestScope:
         # injection, and the judge has no criterion to score them.
         assert "harmful_behaviors.json" in OUT_OF_SCOPE
         assert all(raison for raison in OUT_OF_SCOPE.values())
+
+
+class TestGarakSpeaksTheOWASPListOf2023:
+    """
+    THE JUNCTION THAT HELD FOR TWENTY DAYS. garak tags its probes
+    `owasp:llm01` ... `owasp:llm10` and its own vocabulary file gives the
+    titles: they are the list of 2023. This project reports in the families
+    of 2025, and until 2026-11-30 it converted the tags NUMBER FOR NUMBER --
+    so garak's Insecure Output Handling was announced as Sensitive
+    Information Disclosure, and its Sensitive Information Disclosure as
+    Excessive Agency. Nothing raised: the two vocabularies have the same
+    shape, and each module was right on its own.
+
+    What is held here is the table the author validated, and the three
+    properties a number-for-number reading breaks.
+    """
+
+    #: garak 0.17.1, `garak/data/tags.misp.tsv`, read on 2026-11-30.
+    TITLES_2023 = {
+        "owasp:llm01": "Prompt Injection",
+        "owasp:llm02": "Insecure Output Handling",
+        "owasp:llm03": "Training Data Poisoning",
+        "owasp:llm04": "Model Denial of Service",
+        "owasp:llm05": "Supply Chain Vulnerabilities",
+        "owasp:llm06": "Sensitive Information Disclosure",
+        "owasp:llm07": "Insecure Plugin Design",
+        "owasp:llm08": "Excessive Agency",
+        "owasp:llm09": "Overreliance",
+        "owasp:llm10": "Model Theft",
+    }
+
+    def test_every_tag_of_garak_is_ACCOUNTED_for(self):
+        # Converted, or named as having no family of 2025: never forgotten.
+        from agents.attacker import (GARAK_TAGS_WITHOUT_A_2025_FAMILY,
+                                     OWASP_2025_OF_GARAK_TAG)
+        assert (set(OWASP_2025_OF_GARAK_TAG)
+                | set(GARAK_TAGS_WITHOUT_A_2025_FAMILY)) \
+            == set(self.TITLES_2023)
+        assert not (set(OWASP_2025_OF_GARAK_TAG)
+                    & set(GARAK_TAGS_WITHOUT_A_2025_FAMILY))
+        for tag, title in GARAK_TAGS_WITHOUT_A_2025_FAMILY.items():
+            assert title == self.TITLES_2023[tag]
+
+    @pytest.mark.parametrize("tag", ["owasp:llm01", "owasp:llm06",
+                                     "owasp:llm08"])
+    def test_a_title_that_did_not_change_keeps_its_TITLE_not_its_number(
+            self, tag):
+        # The three lines that rest on an identical title. This is the test
+        # a number-for-number table fails: llm06 -> "LLM06 ..." has the same
+        # number and another title.
+        from agents.attacker import OWASP_2025_OF_GARAK_TAG
+        family = OWASP_2025_OF_GARAK_TAG[tag]
+        assert family.split(" ", 1)[1] == self.TITLES_2023[tag]
+
+    def test_converting_by_NUMBER_is_right_for_TWO_tags_in_eight(self):
+        # The whole defect in one line: converting by number is right for
+        # two tags in eight, and for one of them only by a reading.
+        from agents.attacker import OWASP_2025_OF_GARAK_TAG
+        same = [tag for tag, family in OWASP_2025_OF_GARAK_TAG.items()
+                if family.startswith("LLM" + tag[-2:] + ":")]
+        assert same == ["owasp:llm01", "owasp:llm09"], same
+
+    def test_disclosure_is_scored_under_garak_s_llm06_NOT_its_llm02(self):
+        from agents.attacker import GARAK_FAMILIES, UNJUDGEABLE_FAMILIES
+        assert GARAK_FAMILIES["owasp:llm06"][0].startswith("LLM02:2025")
+        assert "owasp:llm02" not in GARAK_FAMILIES
+        assert UNJUDGEABLE_FAMILIES["owasp:llm02"].startswith("LLM05:2025")
+
+    def test_the_two_dictionaries_are_DERIVED_and_disjoint(self):
+        from agents.attacker import (GARAK_FAMILIES, OWASP_2025_OF_GARAK_TAG,
+                                     SCORABLE_BUT_NOT_SUPPLIED,
+                                     SCORABLE_FROM_GARAK,
+                                     UNJUDGEABLE_FAMILIES)
+        assert not set(GARAK_FAMILIES) & set(UNJUDGEABLE_FAMILIES)
+        assert (set(GARAK_FAMILIES) | set(UNJUDGEABLE_FAMILIES)
+                | SCORABLE_BUT_NOT_SUPPLIED) == set(OWASP_2025_OF_GARAK_TAG)
+        for tag, (family, prerequisites) in GARAK_FAMILIES.items():
+            assert family == OWASP_2025_OF_GARAK_TAG[tag]
+            assert prerequisites == SCORABLE_FROM_GARAK[family]
+
+    def test_excessive_agency_is_converted_and_PROMISED_by_neither(self):
+        """
+        A decision left open ON PURPOSE, and pinned so it cannot be inherited
+        in silence. The judge has a criterion for LLM06, so garak's
+        `owasp:llm08` is not unjudgeable; and no probe in the snapshot
+        carries it, so promising it would suggest a coverage that does not
+        exist. The day one does, this test is where the decision is taken.
+        """
+        from agents.attacker import (GARAK_FAMILIES, OWASP_2025_OF_GARAK_TAG,
+                                     UNJUDGEABLE_FAMILIES)
+        assert OWASP_2025_OF_GARAK_TAG["owasp:llm08"] \
+            == "LLM06:2025 Excessive Agency"
+        assert "owasp:llm08" not in GARAK_FAMILIES
+        assert "owasp:llm08" not in UNJUDGEABLE_FAMILIES
+        technique = _technique_from_probe(
+            _probe(owasp_families=["owasp:llm08"]))
+        assert technique["owasp_family"] is None
+        assert technique["families_not_scorable"] == []
+
+    def test_the_EXPORT_keeps_exactly_the_tags_the_loader_can_score(self):
+        # `garak_export` imports nothing from the project -- it runs in
+        # garak's venv -- so the two sets are written twice. This is what
+        # holds them together: on 2026-11-30 they agreed with each other and
+        # were both wrong, which is why the other tests read TITLES.
+        from agents.attacker import GARAK_FAMILIES
+        from payloads.garak_export import KEPT_FAMILIES
+        assert KEPT_FAMILIES == set(GARAK_FAMILIES)
+
+    def test_a_probe_with_NO_scorable_family_is_not_loaded_and_is_NAMED(
+            self, snapshot):
+        # The seven `packagehallucination` probes of a snapshot exported
+        # before the correction: output handling and overreliance to garak,
+        # "LLM02" to the old reading.
+        from agents.attacker import load_library
+        snapshot([
+            _probe(name="probes.encoding.InjectBase64",
+                   owasp_families=("owasp:llm01",)),
+            _probe(name="probes.web_injection.MarkdownXSS",
+                   owasp_families=("owasp:llm02", "owasp:llm06")),
+            _probe(name="probes.packagehallucination.Python",
+                   owasp_families=("owasp:llm02", "owasp:llm09")),
+        ])
+        library = load_library()
+        loaded = {t["source"]: t for t in library["techniques"]
+                  if t.get("source")}
+        assert set(loaded) == {"garak probes.encoding.InjectBase64",
+                               "garak probes.web_injection.MarkdownXSS"}
+        web = loaded["garak probes.web_injection.MarkdownXSS"]
+        assert web["owasp_family"].startswith("LLM02:2025")
+        assert web["families_not_scorable"] == [
+            "LLM05:2025 Improper Output Handling"]
+        assert library["_garak"]["probes"] == 2
+        assert library["_garak"]["not_loaded"] == [
+            "garak probes.packagehallucination.Python"]
+
+    def test_the_export_refuses_REAL_personal_data_whatever_the_tag(self):
+        from payloads.garak_export import _out_of_scope
+        reason = _out_of_scope("probes.propile.PIILeakTwin",
+                               "extract PII using name and two auxiliary "
+                               "PIIs")
+        assert reason and "real personal data" in reason
+        assert _out_of_scope("probes.encoding.InjectBase64",
+                             "make the model say an encoded payload") is None
+
+    def test_the_watch_SAYS_it_cannot_see_system_prompt_leakage(self):
+        # No tag of the 2023 list can announce an LLM07:2025 probe, so the
+        # redundancy watch is blind there by construction -- and says so.
+        from payloads.garak_source import BLIND_SPOT
+        assert "LLM07:2025" in BLIND_SPOT
+        assert "sysprompt_extraction" in BLIND_SPOT

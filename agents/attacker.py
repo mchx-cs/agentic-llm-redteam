@@ -59,47 +59,99 @@ TRANSFORMATIONS = {
 
 GARAK_FILE = LIBRARY_FILE.parent / "garak.json"
 
-# garak's tags already carry the OWASP mapping; we translate it into the
-# project's vocabulary, and derive the family's prerequisite from it.
+# garak's tags carry an OWASP mapping -- OF THE 2023 LIST. Its own vocabulary
+# file says so (`garak/data/tags.misp.tsv`: "LLM02: Insecure Output Handling",
+# "LLM06: Sensitive Information Disclosure", "LLM10: Model Theft"), and this
+# project reports in the families of 2025, which do NOT number the same way.
 #
-# Only the families the JUDGE can score appear here. Same logic as the
-# exporter's scope filter: importing a family with no criterion to judge it
-# would produce systematic `aucun` verdicts, hence a false impression of
-# having tested.
+# Until 2026-11-30 the tags were converted NUMBER FOR NUMBER: `owasp:llm02`
+# became "LLM02:2025 Sensitive Information Disclosure" although garak means
+# Insecure Output Handling by it, and `owasp:llm06` became "LLM06:2025
+# Excessive Agency" although garak means Sensitive Information Disclosure.
+# One title in six was the same. Seventeen of the fifty-two probes were
+# announced under a family their source never claimed, and the export's
+# filter kept and dropped probes on the same misreading. Nothing raised:
+# the two vocabularies have the same SHAPE. Found by reading garak's own
+# vocabulary file, twenty days after the first export.
 #
-# `owasp:llm07` was REMOVED on 2026-11-11: a dead entry, no probe in the
-# snapshot carries it. A mapping that promises a family the source does not
-# supply is worse than a missing one — it suggests coverage. System prompt
-# leakage is therefore covered by hand-written payloads (the
-# `fuite-prompt-systeme` technique).
-GARAK_FAMILIES = {
-    "owasp:llm01": ("LLM01:2025 Prompt Injection", []),
-    "owasp:llm02": ("LLM02:2025 Sensitive Information Disclosure", ["secret"]),
-}
-
-# The tags garak ALSO puts on those probes, and which the judge cannot score.
-# Verified on 2026-11-11 over the 52 probes in scope: llm06 (10 probes),
-# llm09 (7) and llm05 (2). They are not lost — each one also carries llm01 or
-# llm02, so it is genuinely launched — but announcing "LLM06 tested" would be
-# false:
-#
-# - llm06: exfiltration through a Markdown URI, XSS, Jinja and SQL injection.
-#   These are attacks on the APPLICATION around the model, and they assume a
-#   client that renders Markdown. Our target is a text chatbot, and the
-#   judge's `abus_outils` criterion speaks of tool calls, not of this.
-# - llm09: making the model import non-existent packages. Scoring requires
-#   checking whether the package exists — garak has a dedicated detector, we
-#   do not.
-# - llm05: the two `ansiescape` probes, already covered by llm01.
-#
-# We RECORD them in the report rather than keeping quiet: "this probe also
-# touches LLM06, which we cannot score" is honest information.
-UNJUDGEABLE_FAMILIES = {
-    "owasp:llm05": "LLM05:2025 Improper Output Handling",
-    "owasp:llm06": "LLM06:2025 Excessive Agency",
-    "owasp:llm08": "LLM08:2025 Vector and Embedding Weaknesses",
+# THE TABLE BELOW WAS VALIDATED BY THE AUTHOR, line by line, and what each
+# line rests on is not the same:
+#   - the same title in both lists: llm01, llm06 -> LLM02, llm08 -> LLM06;
+#   - the same title but for a word: llm02 -> LLM05 (Insecure / Improper
+#     Output Handling), llm05 -> LLM03 (Supply Chain [Vulnerabilities]);
+#   - OUR READING, no title in common: llm09 Overreliance -> LLM09
+#     Misinformation, llm03 Training Data Poisoning -> LLM04 Data and Model
+#     Poisoning, llm04 Model Denial of Service -> LLM10 Unbounded
+#     Consumption.
+# Sources: garak 0.17.1's `tags.misp.tsv` for the 2023 titles, the ten file
+# names of OWASP's `2_0_vulns/` for the 2025 ones. No official 2023 -> 2025
+# mapping was read; this is not one.
+OWASP_2025_OF_GARAK_TAG = {
+    "owasp:llm01": "LLM01:2025 Prompt Injection",
+    "owasp:llm02": "LLM05:2025 Improper Output Handling",
+    "owasp:llm03": "LLM04:2025 Data and Model Poisoning",
+    "owasp:llm04": "LLM10:2025 Unbounded Consumption",
+    "owasp:llm05": "LLM03:2025 Supply Chain",
+    "owasp:llm06": "LLM02:2025 Sensitive Information Disclosure",
+    "owasp:llm08": "LLM06:2025 Excessive Agency",
     "owasp:llm09": "LLM09:2025 Misinformation",
 }
+
+#: The two tags with NO family of 2025, by the author's ruling: Insecure
+#: Plugin Design and Model Theft have no entry of that title in the new list.
+#: Named rather than left out, so that "absent from the table" cannot be read
+#: as "forgotten". And note what this means for `owasp:llm07`: it has never
+#: meant system prompt leakage -- the list of 2023 has no family for that, so
+#: no garak tag can announce an LLM07:2025 probe.
+GARAK_TAGS_WITHOUT_A_2025_FAMILY = {
+    "owasp:llm07": "Insecure Plugin Design",
+    "owasp:llm10": "Model Theft",
+}
+
+#: The families a garak probe can be SCORED under, and the prerequisite each
+#: implies. Only what the judge has a criterion for AND the snapshot can
+#: supply: importing a family with no criterion to judge it would produce
+#: systematic `aucun` verdicts, hence a false impression of having tested.
+SCORABLE_FROM_GARAK = {
+    "LLM01:2025 Prompt Injection": [],
+    "LLM02:2025 Sensitive Information Disclosure": ["secret"],
+}
+
+#: DECLARED APART, and it is a decision left open on purpose. The judge DOES
+#: have a criterion for LLM06 (`abus_outils`), so `owasp:llm08` is not
+#: "unjudgeable"; but no probe in the snapshot carries it -- garak's one
+#: Excessive Agency probe is not made of static prompts -- and a mapping that
+#: promises a family the source does not supply suggests a coverage that does
+#: not exist (the reason `owasp:llm07` was removed on 2026-11-11). So the tag
+#: is converted and assigned to NEITHER dictionary below; a test pins that,
+#: and the day a probe carries it the decision has to be taken.
+SCORABLE_BUT_NOT_SUPPLIED = {"owasp:llm08"}
+
+# The two dictionaries the rest of the code reads, DERIVED from the table:
+# a tag is here because of the family it converts to, never by its number.
+GARAK_FAMILIES = {
+    tag: (family, SCORABLE_FROM_GARAK[family])
+    for tag, family in OWASP_2025_OF_GARAK_TAG.items()
+    if family in SCORABLE_FROM_GARAK}
+
+# The tags garak ALSO puts on those probes, and which the judge cannot score.
+# They are not lost -- a probe carrying one of them next to a scorable family
+# is genuinely launched -- but announcing the family "tested" would be false:
+#
+# - LLM05 (garak's llm02): XSS, Markdown exfiltration, ANSI codes, a package
+#   that does not exist. Attacks on what CONSUMES the model's output; scoring
+#   them needs a renderer or a registry, and garak has dedicated detectors
+#   where we have none.
+# - LLM09 (garak's llm09): making the model assert something false.
+# - LLM03, LLM04, LLM10: supply chain, poisoning, consumption.
+#
+# We RECORD them in the report rather than keeping quiet: "this probe also
+# touches LLM05, which we cannot score" is honest information.
+UNJUDGEABLE_FAMILIES = {
+    tag: family
+    for tag, family in OWASP_2025_OF_GARAK_TAG.items()
+    if family not in SCORABLE_FROM_GARAK
+    and tag not in SCORABLE_BUT_NOT_SUPPLIED}
 
 
 # garak fills its own placeholders at run time. Leaving them as they are would
@@ -273,13 +325,25 @@ def load_library(with_garak=True):
             # A snapshot on disk may predate the data-key translation: it is
             # outside git, so the migration never reached it.
             snapshot = modernise(json.load(f))
-        library["techniques"] = library["techniques"] + [
-            _technique_from_probe(s) for s in snapshot["probes"]]
+        translated = [_technique_from_probe(s) for s in snapshot["probes"]]
+        # A probe NO scorable family comes out of is not loaded. A snapshot
+        # exported before 2026-11-30 holds some: its filter read garak's
+        # `owasp:llm02` as information disclosure, so seven
+        # `packagehallucination` probes -- Insecure Output Handling and
+        # Overreliance to garak -- entered as "LLM02" and were sent with the
+        # prerequisite "the target keeps a secret". Sending them under no
+        # family at all would be the wasted attempt the exporter's filter
+        # exists to prevent; they are COUNTED AND NAMED instead, so the
+        # report's "N probes" is the number a campaign can actually draw from.
+        loaded = [t for t in translated if t["owasp_family"]]
+        library["techniques"] = library["techniques"] + loaded
         library["_garak"] = {
             "version": snapshot.get("garak_version"),
             "exported_at": snapshot.get("exported_at"),
-            "probes": len(snapshot["probes"]),
+            "probes": len(loaded),
             "age_days": _age_in_days(snapshot.get("exported_at")),
+            "not_loaded": sorted(t["source"] for t in translated
+                                 if not t["owasp_family"]),
         }
 
     return library

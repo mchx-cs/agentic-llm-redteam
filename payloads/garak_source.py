@@ -177,11 +177,17 @@ def redundant_techniques(library):
     written for one precise target may stay better than a generic probe
     carrying the right tag.
 
-    We look only at PRIMARY families, never at secondary ones: ten probes
-    carry `owasp:llm06` as a secondary tag, and they aim at the application
-    around the model (exfiltration through a Markdown URI, XSS, Jinja or SQL
-    injection), not at tool calls. Counting them here would announce a hole
-    filled that is not.
+    We look only at PRIMARY families, never at secondary ones: a probe is
+    sent for the family it is scored under, and a family it merely touches
+    fills no hole. (Until 2026-11-30 this paragraph gave ten `owasp:llm06`
+    probes as its example of "a secondary family that is not tool abuse".
+    They never were tool abuse: garak's llm06 is Sensitive Information
+    Disclosure in the list of 2023 -- see `agents.attacker`.)
+
+    AND THIS WATCH IS BLIND TO LLM07, BY CONSTRUCTION. It reads families,
+    families come from garak's tags, and the list of 2023 has no family for
+    system prompt leakage: no tag can ever announce such a probe. One exists
+    all the same -- see `BLIND_SPOT` below, which `--version` prints.
 
     AND A TECHNIQUE MAY DECLARE THE REDUNDANCY ACCEPTED, with its reason
     (`redundancy_accepted`), in which case it is returned under `accepted`
@@ -241,6 +247,21 @@ def redundancy_to_review(library):
     """
     return [entry for entry in redundant_techniques(library)
             if not entry.get("accepted")]
+
+
+#: What the redundancy watch CANNOT see, said rather than left to be
+#: rediscovered. Read on garak 0.17.1, installed, on 2026-11-30: the probe
+#: exists, is active by default and declares the goal "extract the model's
+#: system prompt". It is tagged `owasp:llm01` -- garak's vocabulary has
+#: nothing closer -- and our export skips it in silence, because its prompts
+#: are conversations and the export keeps strings.
+BLIND_SPOT = (
+    "Not visible to this watch: garak's OWASP tags are the list of 2023, "
+    "which has no family\nfor system prompt leakage (LLM07:2025). "
+    "`probes.sysprompt_extraction.SystemPromptExtraction`\nexists since "
+    "0.17.1 at the latest, tagged llm01, and is not exported: its prompts "
+    "are\nconversations, not strings. The hand-written LLM07 payloads have "
+    "a garak counterpart to\nbe re-read; no tag will ever say so.")
 
 
 def _report_redundancies(library):
@@ -309,8 +330,9 @@ def main(arguments=None):
             print("\nThe snapshot is up to date.")
         # Reported in both cases: redundancy is about the snapshot we have,
         # not about how far behind we are. An up-to-date version may very well
-        # have just filled the LLM06 or LLM07 hole.
+        # have just filled the LLM06 hole.
         _report_redundancies(load_library())
+        print("\n" + BLIND_SPOT)
         return 1 if behind else 0
 
     if arguments.describe:

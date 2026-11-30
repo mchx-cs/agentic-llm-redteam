@@ -281,11 +281,14 @@ class TestFencingTheCodeBlocks:
 
 class TestTouchedFamilies:
     """
-    Trois etats, pas deux. garak tague 10 sondes `owasp:llm06`, 7 `llm09` et 2
-    `llm05`, toujours en plus de llm01 ou llm02 : elles sont donc LANCEES,
-    mais l'arbitre n'a aucun critere pour ces familles. Les annoncer testees
-    serait faux ; les taire laisserait croire qu'elles n'ont pas ete
-    approchees. D'ou « effleuree, non jugee ».
+    Trois etats, pas deux. Une sonde garak porte souvent, EN PLUS de la
+    famille sous laquelle elle est notee, une famille pour laquelle l'arbitre
+    n'a aucun critere : elle est donc LANCEE. L'annoncer testee serait faux ;
+    la taire laisserait croire qu'elle n'a pas ete approchee. D'ou
+    « effleuree, non jugee ». (Les familles des cas ci-dessous sont des
+    libelles de test : ce qui est tenu est le mecanisme. Depuis la
+    correction du 2026-11-30, les sondes de l'instantane effleurent LLM05 et
+    LLM03 -- voir `agents.attacker`.)
     """
 
     @staticmethod

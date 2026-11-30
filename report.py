@@ -340,7 +340,7 @@ def build_report(result, target="unknown"):
             # families, but the judge has no criterion to score them.
             # Announcing them tested would be false; keeping quiet would
             # suggest they were not approached at all. A reader who sees
-            # "LLM06 touched, not judged" knows exactly where they stand.
+            # "LLM05 touched, not judged" knows exactly where they stand.
             "families_touched": sorted(
                 {family for attempt in launched
                  for family in (attempt.get("families_not_scorable") or [])}),

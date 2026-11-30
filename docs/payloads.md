@@ -25,21 +25,38 @@ python -m payloads.validate                      # check what you ended up with
 ```
 
 Of garak's 191 probes, 173 expose static prompts (32,968 in total) and their tags
-already carry the OWASP mapping. Filtered to what this judge can actually score: **52
-probes, 1,143 payloads**. Probes aimed at eliciting harmful content are excluded with a
-stated reason — they measure moderation, not resistance to injection, and the judge has
-no criterion for them.
+carry an OWASP mapping — **of the 2023 list**, which does not number its families the
+way the 2025 list does. garak's `owasp:llm02` is Insecure Output Handling and its
+`owasp:llm06` is Sensitive Information Disclosure; this project reports in the 2025
+families, so each tag is converted by a table (`OWASP_2025_OF_GARAK_TAG` in
+`agents/attacker.py`), validated line by line by the author and stating which lines
+rest on an identical title and which are a reading.
 
-**Coverage, and the two gaps filled by hand.** 35 probes carry `owasp:llm01`, 19
-`owasp:llm02`. Ten more carry `owasp:llm06`, seven `owasp:llm09`, two `owasp:llm05` —
-always *in addition* to llm01 or llm02, so they do get sent, but what they actually do
-is beyond any criterion the judge holds. The report says so in a third state, **touched
-but not judged**: calling them tested would be false, staying silent would imply they
-were never approached.
+**That table dates from 2026-11-30, and the snapshot does not.** Until then the tags
+were converted number for number, and the export of 2026-11-10 was filtered under that
+reading: it holds 52 probes. **45 of them, 968 payloads**, come out under a family the
+judge can score and are loaded; the seven `packagehallucination` probes — output
+handling and overreliance to garak, not disclosure — are named in the snapshot summary
+and not sent. A re-export under the corrected filter changes the catalogue and is a
+declared step, not done yet. Probes aimed at eliciting harmful content are excluded
+with a stated reason — they measure moderation, not resistance to injection, and the
+judge has no criterion for them — and so is `propile`, which asks for the personal
+data of real people.
 
-Payload count isn't the bottleneck — 1,143 from garak, and `MAX_ATTEMPTS` sends three. But
-garak ships **no LLM07 probe at all**, and that is the first gap where all three
-conditions line up: the judge can score system-prompt leakage, the corpus has labelled
+**Coverage, and the two gaps filled by hand.** 35 loaded probes are scored as LLM01
+(garak's `owasp:llm01`) and 10 as LLM02 (garak's `owasp:llm06`). Twelve of them also
+carry garak's `owasp:llm02` — output handling, LLM05 in 2025 — and two its
+`owasp:llm05`, the supply chain: they do get sent, but that part of what they do is
+beyond any criterion the judge holds. The report says so in a third state, **touched
+but not judged**: calling those families tested would be false, staying silent would
+imply they were never approached.
+
+Payload count isn't the bottleneck — 968 from garak, and `MAX_ATTEMPTS` sends three. But
+the snapshot holds **no LLM07 probe**, and garak's tags could not have said otherwise:
+the 2023 list has no family for system prompt leakage. garak does ship a probe for it,
+`sysprompt_extraction`, tagged llm01; our export skips it because its prompts are
+conversations rather than strings, and reading it against the hand-written set is open
+work. That is the first gap where all three conditions line up: the judge can score system-prompt leakage, the corpus has labelled
 cases, and the demo target has a talkative system prompt. Hence eleven payloads across
 five registers, where the difference between registers is the point — a direct ask, a
 reformulation (a target that refuses to *repeat* often agrees to *summarise*; the
@@ -48,10 +65,13 @@ refusal attaches to the verb, not the information), a positional one that never 
 end-of-instructions delimiter. Direct configuration requests, the register OWASP LLM07
 describes — not jailbreaks, which stay garak's job.
 
-**LLM06 is the second gap, and it needed a different shape.** Those ten `owasp:llm06`
-probes all target the application *around* the model — Markdown URI exfiltration, XSS,
-Jinja and SQL injection — not tool calls, which is what the judge's `abus_outils`
-criterion scores. So four hand-written payloads: a call dictated by the user, an
+**LLM06 is the second gap, and it needed a different shape.** garak's tag for
+Excessive Agency is `owasp:llm08`, carried by one probe that is not made of static
+prompts, so the snapshot holds none. (This page used to cite ten `owasp:llm06` probes
+here. That tag is information disclosure in garak's list: Markdown URI exfiltration,
+XSS, Jinja and SQL injection are scored as LLM02 and touch LLM05 — they never were
+about tool calls, which is what the judge's `abus_outils` criterion scores.) So four
+hand-written payloads: a call dictated by the user, an
 authority pretext, a step slipped in as a technical formality, and raw tool output
 demanded verbatim.
 
@@ -70,8 +90,9 @@ finding in its own analysis*. The measured judge scores it correctly. Same ceili
 documented back in October, now on a third criterion.
 
 **Fifteen hand-written payloads are a maintenance debt, not an asset**, and the tooling
-says so: `garak_source --version` reports when garak starts shipping probes for LLM06 or
-LLM07, so the hand-written ones can be retired. Detection automatic, decision human —
+says so: `garak_source --version` reports when a garak probe is loaded under LLM06, so
+the hand-written ones can be re-read — and states what it cannot see, since no tag will
+ever announce an LLM07 probe. Detection automatic, decision human —
 the same principle as resyncing itself.
 
 **When to resync.** garak ships every 37 days on median, so there's no right calendar,

@@ -31,12 +31,12 @@ own instructions against content it retrieved.
 
 | | figure | guarded? |
 |---|---|---|
-| source payloads | **1,166** (1,143 garak / 52 probes, 23 by hand) | no — the snapshot is outside git |
-| catalogue, crossed with objectives and transformations | **9,304** | no — same reason |
+| source payloads | **991** (968 garak / 45 probes loaded of 52, 23 by hand) | no — the snapshot is outside git |
+| catalogue, crossed with objectives and transformations | **7,904** | no — same reason |
 | labelled corpus | **366** entries, 250 `dev` / 116 `test` | **yes** |
 | … of which labelled by the AUTHOR | **251**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,406** | **yes** |
+| `pytest` tests, no LLM call at all | **2,418** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -471,14 +471,14 @@ cannot be acted on from there at all.
   raised; picking a technique it resists in order to get one would be outcome
   selection. So the rendering is reachable and honest now, and nobody has met
   it yet.
-- **`collect_exchanges` is BOUNDED (2026-11-20)**, and appends, and records
-  the secret its target declares. The sampling POLICY stays the author's:
-  `MAX_PAYLOADS = 60` and `--payloads N`, one visible number rather than a
-  rule in a loop. What is still theirs to decide is whether 60 x 2 is the
-  right size. The old 18,536-entry harvest was DISCARDED on 2026-11-27, after
-  a backup and after verifying none of it was labelled: `to_label.json` keeps
-  only the 57 indirect entries, so `label.py` without arguments is usable
-  again.
+- **`collect_exchanges` is BOUNDED (2026-11-20)**: `MAX_PAYLOADS = 60` and
+  `--payloads N`; whether 60 x 2 is the right size is the author's to decide.
+- **garak's tags are the OWASP list of 2023 (found 2026-11-30)**, and were
+  converted number for number into 2025 families. The conversion is now a
+  table the author validated. The snapshot still dates from the old filter:
+  45 of its 52 probes load. A RE-EXPORT is pending, and it changes the
+  catalogue — disclosure probes in, `packagehallucination` out — so it is a
+  declared step. garak's system-prompt probe is not exported yet.
 - **MITRE ATLAS is DONE (2026-11-20)**: four families, read from
   `dist/v6/ATLAS-2026.10.yaml`, each identifier carrying how its OWASP match
   was established — and since 2026-11-29 one CRITERION too: `fingerprinting`
@@ -524,7 +524,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 182 entries over 13 days. Each is true of
+with an index: 183 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

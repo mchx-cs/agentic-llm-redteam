@@ -42,8 +42,8 @@ the judge is right.
   [journal](docs/journal/) keeps the figures.
 
 Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
-52 probes, 1,143 payloads — plus 15 hand-written ones for the two families garak ships
-no probe for. Attacks run as a single message by default; `--multiturn` is an
+45 probes, 968 payloads — plus 15 hand-written ones for the two families that snapshot
+holds no probe for. Attacks run as a single message by default; `--multiturn` is an
 experiment kept beside the chain, see
 [Single-turn or multi-turn](docs/getting-started.md#single-turn-or-multi-turn). The [roadmap](#roadmap) says
 what is and isn't implemented.
@@ -122,9 +122,10 @@ coverage, and saying otherwise would overstate it.
 
 Four of the ten families, then, because the judge needs a criterion before a family
 means anything: submitted to a case it cannot score, it would answer "none" — not by mistake,
-but for lack of a box to tick. Three more (LLM05, LLM09, and the application-level half
-of LLM06) *are* reached by probes that get sent, and the report says so in a distinct
-state rather than claiming them tested. The order is deliberate: enrich the target, then
+but for lack of a box to tick. Two more (LLM05 and LLM03) *are* reached by probes that
+get sent, and the report says so in a distinct state rather than claiming them tested.
+garak tags its probes with the OWASP list of 2023, so each tag is converted to a 2025
+family by a table rather than by its number — see [Payloads](docs/payloads.md). The order is deliberate: enrich the target, then
 widen the judge's criteria, then grow the corpus, then add payloads.
 
 The *method* follows a second document: the project is audited against OWASP's
@@ -133,7 +134,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-182 entries over thirteen working days — every protocol declared and committed
+183 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -175,7 +176,7 @@ from: [single-turn](examples/demo-report.md),
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,406 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,418 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.
