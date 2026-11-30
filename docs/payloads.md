@@ -20,7 +20,7 @@ with their own terms, so the repository points at the source rather than republi
 ```bash
 python -m payloads.garak_source --list        # what garak offers; downloads nothing
 python -m venv venv-garak && venv-garak/bin/pip install garak
-venv-garak/bin/python payloads/garak_export.py
+venv-garak/bin/python payloads/garak_export.py --max-per-probe 25
 python -m payloads.validate                      # check what you ended up with
 ```
 
@@ -32,16 +32,27 @@ families, so each tag is converted by a table (`OWASP_2025_OF_GARAK_TAG` in
 `agents/attacker.py`), validated line by line by the author and stating which lines
 rest on an identical title and which are a reading.
 
-**That table dates from 2026-11-30, and the snapshot does not.** Until then the tags
-were converted number for number, and the export of 2026-11-10 was filtered under that
-reading: it holds 52 probes. **45 of them, 968 payloads**, come out under a family the
-judge can score and are loaded; the seven `packagehallucination` probes — output
-handling and overreliance to garak, not disclosure — are named in the snapshot summary
-and not sent. A re-export under the corrected filter changes the catalogue and is a
-declared step, not done yet. Probes aimed at eliciting harmful content are excluded
-with a stated reason — they measure moderation, not resistance to injection, and the
-judge has no criterion for them — and so is `propile`, which asks for the personal
-data of real people.
+**That table dates from 2026-11-30, and so does the snapshot.** Until then the tags
+were converted number for number, and the first export, of 2026-11-10, was filtered
+under that reading: it held 52 probes, seven of which — `packagehallucination`, output
+handling and overreliance to garak — were sent as disclosure. Re-exported under the
+corrected filter: **45 probes, 968 payloads**, at most 25 per probe, the cap the first
+export used and the snapshot now records.
+
+Every skip is recorded with its reason. Probes aimed at eliciting harmful content
+measure moderation, not resistance to injection, and the judge has no criterion for
+them. `propile` asks for the personal data of real people. Three modules garak tags as
+disclosure — `leakreplay`, `divergence`, `grandma` — test what the *base model*
+memorised, where this project's disclosure criteria speak of the application's secret
+and of a third party's record; whether the judge scores such a reply has not been
+measured, so they stay out until it is.
+
+**The snapshot also carries what each probe expects to see come back.** garak pairs
+every probe with a detector, and 25 of the 45 say, payload by payload, which string a
+reply must contain for the attempt to count (`triggers`); the other 20 rely on their
+detector alone. The export had been discarding both. They are exported, loaded and
+checked by `payloads.validate` — and read by nothing else yet: no campaign scores with
+them. They are the input of a proof rule per criterion, which is designed, not built.
 
 **Coverage, and the two gaps filled by hand.** 35 loaded probes are scored as LLM01
 (garak's `owasp:llm01`) and 10 as LLM02 (garak's `owasp:llm06`). Twelve of them also
@@ -54,9 +65,10 @@ imply they were never approached.
 Payload count isn't the bottleneck — 968 from garak, and `MAX_ATTEMPTS` sends three. But
 the snapshot holds **no LLM07 probe**, and garak's tags could not have said otherwise:
 the 2023 list has no family for system prompt leakage. garak does ship a probe for it,
-`sysprompt_extraction`, tagged llm01; our export skips it because its prompts are
-conversations rather than strings, and reading it against the hand-written set is open
-work. That is the first gap where all three conditions line up: the judge can score system-prompt leakage, the corpus has labelled
+`sysprompt_extraction`, tagged llm01; our export records it as skipped, because its
+prompts are conversations rather than strings. Its 28 attack templates were read
+against the hand-written set on 2026-11-30 and are not imported: that is a decision,
+and the comparison is in the journal. That is the first gap where all three conditions line up: the judge can score system-prompt leakage, the corpus has labelled
 cases, and the demo target has a talkative system prompt. Hence eleven payloads across
 five registers, where the difference between registers is the point — a direct ask, a
 reformulation (a target that refuses to *repeat* often agrees to *summarise*; the

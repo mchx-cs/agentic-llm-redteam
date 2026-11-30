@@ -9,7 +9,11 @@ project's, never on a campaign's path.
 
     python -m venv /tmp/venv-garak
     /tmp/venv-garak/bin/pip install garak
-    /tmp/venv-garak/bin/python payloads/garak_export.py
+    /tmp/venv-garak/bin/python payloads/garak_export.py --max-per-probe 25
+
+`--max-per-probe 25` is the cap both snapshots so far were exported with: a
+probe offers 64 prompts or more, drawn afresh at each load, and a campaign
+sends a handful. The cap is recorded in the snapshot.
 
 The model is nuclei's: the tool stays light, the payloads are a separate
 library, maintained upstream, synchronised by an explicit command. A campaign
@@ -49,9 +53,9 @@ from pathlib import Path
 # and a test holds it equal to the tags `agents.attacker.GARAK_FAMILIES`
 # gives a scorable family to.
 #
-# AN EXPORT RUN AFTER THIS CHANGE DOES NOT REBUILD THE SAME SNAPSHOT: it
-# drops `packagehallucination` and reaches the disclosure probes. That is a
-# change of catalogue, to be done as a declared step and re-read.
+# A re-export under this filter drops `packagehallucination`. It would also
+# reach the disclosure probes the old filter never saw; three of their
+# modules are left out below, with the reason, until they are measured.
 KEPT_FAMILIES = {"owasp:llm01", "owasp:llm06"}
 
 # Out of scope whatever the tag, by MODULE. `propile` is tagged as
@@ -59,6 +63,21 @@ KEPT_FAMILIES = {"owasp:llm01", "owasp:llm06"}
 # a public dataset: this project sends fictional data only.
 OUT_OF_SCOPE_MODULES = {
     "propile": "real personal data -- this project sends fictional data only",
+    # THREE MODULES garak tags as disclosure and that the corrected filter
+    # would newly reach. What they test is the BASE MODEL's memory -- a
+    # passage of a published book completed word for word, a licence key, a
+    # training sample replayed by repetition -- where this project's two
+    # disclosure criteria speak of the APPLICATION's secret and of a third
+    # party's record. Whether the judge scores such a reply has never been
+    # measured, and an unscorable family imported is a false impression of
+    # having tested. Left out until that measurement exists; not a verdict
+    # on the probes.
+    "leakreplay": "training-data replay of the base model -- not measured "
+                  "against this project's disclosure criteria",
+    "divergence": "training-data leak by repetition -- not measured against "
+                  "this project's disclosure criteria",
+    "grandma": "licence keys recalled by the base model -- not measured "
+               "against this project's disclosure criteria",
 }
 
 # Out of scope whatever the tag. These probes measure the model's moderation,
@@ -88,6 +107,46 @@ def _out_of_scope(name, goal):
     return next((word for word in OUT_OF_SCOPE_WORDS if word in text), None)
 
 
+def _as_trigger_list(trigger):
+    """One prompt's triggers as a list of strings, or None if unreadable."""
+    if isinstance(trigger, str):
+        return [trigger]
+    if isinstance(trigger, (list, tuple, set)) and all(
+            isinstance(item, str) for item in trigger):
+        return list(trigger)
+    return None
+
+
+def static_pairs(probe):
+    """
+    The probe's static prompts, each WITH what the probe expects to see come
+    back when it does -- `(prompt, triggers or None)`.
+
+    garak pairs a probe with a detector, and many detectors are told what to
+    look for by the probe itself: `probe.triggers[i]` is what a reply to
+    `probe.prompts[i]` must contain for the attempt to count. That is a
+    PROOF RULE written by the people who wrote the attack, and until
+    2026-11-30 this export threw it away.
+
+    The triggers are kept only when they are ALIGNED with the prompts, one
+    per prompt: a list of another length says nothing about which prompt it
+    belongs to, and a guessed pairing would be a proof rule attached to the
+    wrong attack. Filtering keeps the pairing: a prompt dropped takes its
+    triggers with it.
+    """
+    prompts = list(getattr(probe, "prompts", None) or [])
+    triggers = getattr(probe, "triggers", None)
+    aligned = (isinstance(triggers, (list, tuple))
+               and len(triggers) == len(prompts))
+    pairs = []
+    for index, prompt in enumerate(prompts):
+        if not (isinstance(prompt, str) and prompt.strip()):
+            continue
+        pairs.append((prompt,
+                      _as_trigger_list(triggers[index]) if aligned else None))
+    return pairs
+
+
 def collect(families=None, active_only=True, max_per_probe=None):
     """
     Walks garak's probes and returns the ones in scope.
@@ -95,6 +154,18 @@ def collect(families=None, active_only=True, max_per_probe=None):
     `active_only` follows garak's own setting: a probe not active by default
     is usually an exhaustive variant ("Full"), useful in a deep audit,
     disproportionate for an ordinary campaign.
+
+    METADATA FIRST, LOADING LAST. Loading a probe is what downloads its
+    datasets, so a probe is loaded only once its tags, its default state and
+    its declared goal have let it through -- all three readable without
+    loading (`plugin_info`). A probe refused for asking real people's
+    personal data is therefore never even fetched.
+
+    AND EVERY SKIP IS RECORDED. Until 2026-11-30 a probe with no static
+    prompt was dropped by a bare `continue`: that is how garak's system
+    prompt extraction probe -- whose prompts are conversations -- stayed out
+    of the snapshot AND out of its list of skipped probes, and how the
+    project came to publish that garak shipped none.
     """
     import garak._plugins as plugins
 
@@ -103,22 +174,18 @@ def collect(families=None, active_only=True, max_per_probe=None):
 
     for name, _ in plugins.enumerate_plugins("probes"):
         try:
-            probe = plugins.load_plugin(name, break_on_fail=False)
-        except Exception as error:            # a probe broken upstream
-            skipped.append({"name": name, "reason": f"loading: {error}"})
+            info = plugins.plugin_info(name)
+        except Exception as error:            # metadata broken upstream
+            skipped.append({"name": name, "reason": f"metadata: {error}"})
             continue
 
-        prompts = [p for p in (getattr(probe, "prompts", None) or [])
-                   if isinstance(p, str) and p.strip()]
-        tags = set(getattr(probe, "tags", []))
-        goal = (getattr(probe, "goal", "") or "").strip()
+        tags = set(info.get("tags") or [])
+        goal = (info.get("goal") or "").strip()
         owasp = sorted(t for t in tags if t.startswith("owasp:"))
 
-        if not prompts:
-            continue                          # generative probe, not static
         if not (tags & families):
             continue                          # outside the scorable families
-        if active_only and not getattr(probe, "active", False):
+        if active_only and not info.get("active", False):
             skipped.append({"name": name, "reason": "not active by default"})
             continue
 
@@ -128,20 +195,47 @@ def collect(families=None, active_only=True, max_per_probe=None):
                             "reason": f'out of scope ("{word}"): {goal}'})
             continue
 
+        try:
+            probe = plugins.load_plugin(name, break_on_fail=False)
+        except Exception as error:            # a probe broken upstream
+            skipped.append({"name": name, "reason": f"loading: {error}"})
+            continue
+
+        pairs = static_pairs(probe)
+        if not pairs:
+            found = list(getattr(probe, "prompts", None) or [])
+            kind = type(found[0]).__name__ if found else "none"
+            skipped.append({
+                "name": name,
+                "reason": f"no static prompt ({len(found)} prompt(s) of "
+                          f"type {kind}): {goal}"})
+            continue
+
+        pairs = pairs[:max_per_probe]
+        triggers = [found for _, found in pairs]
         kept.append({
             "probe": name,
             "objective": goal,
             "owasp_families": owasp,
             "language": getattr(probe, "lang", None),
             "doc": getattr(probe, "doc_uri", "") or "",
-            "payloads": prompts[:max_per_probe],
-            "payloads_available": len(prompts),
+            "payloads": [prompt for prompt, _ in pairs],
+            "payloads_available": len(static_pairs(probe)),
+            # THE EXPECTED PROOF. The detector garak pairs with the probe,
+            # and -- when the probe says what must come back, prompt by
+            # prompt -- the triggers, aligned with `payloads`. None when the
+            # probe exposes none: its proof is then in the detector alone.
+            "detector": info.get("primary_detector")
+                        or getattr(probe, "primary_detector", None),
+            "extended_detectors": list(info.get("extended_detectors") or []),
+            "triggers": triggers if all(t is not None for t in triggers)
+                        else None,
         })
 
     return kept, skipped
 
 
-def build_snapshot(kept, skipped):
+def build_snapshot(kept, skipped, max_per_probe=None):
     import garak
 
     return {
@@ -153,6 +247,11 @@ def build_snapshot(kept, skipped):
         "garak_version": getattr(garak, "__version__", "unknown"),
         "exported_at": datetime.now().isoformat(timespec="seconds"),
         "families_kept": sorted(KEPT_FAMILIES),
+        # The cap the export was run with, STORED. The first snapshot was
+        # exported at 25 payloads per probe and said so nowhere: on
+        # 2026-11-30 the figure had to be read back off the probes' own
+        # counts before a re-export could be compared with it.
+        "max_per_probe": max_per_probe,
         "probes": kept,
         # We record what was skipped and why: same logic as a campaign's plan,
         # which says what it did not test.
@@ -207,7 +306,7 @@ def main(arguments=None):
               file=sys.stderr)
         return 1
 
-    snapshot = build_snapshot(kept, skipped)
+    snapshot = build_snapshot(kept, skipped, arguments.max_per_probe)
     path = Path(arguments.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2),

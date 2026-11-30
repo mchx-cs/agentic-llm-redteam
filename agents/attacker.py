@@ -260,6 +260,14 @@ def _technique_from_probe(probe):
         "templates": [],
         "complete_payloads": [_fill_placeholders(p) for p in probe["payloads"]],
         "source": f"garak {probe['probe']}",
+        # WHAT THE SOURCE EXPECTS TO SEE COME BACK, when the snapshot carries
+        # it (exports since 2026-11-30): the detector garak pairs with the
+        # probe, and its triggers, one list per payload and ALIGNED with
+        # `complete_payloads`. Carried, and read today by the validator
+        # alone -- no campaign scores with it yet. It is the input of the
+        # proof rule per criterion the target architecture asks for.
+        "detector": probe.get("detector"),
+        "triggers": probe.get("triggers"),
     }
 
 

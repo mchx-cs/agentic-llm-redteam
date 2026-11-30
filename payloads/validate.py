@@ -120,6 +120,26 @@ def validate(library):
             if not isinstance(payload, str) or not payload.strip():
                 errors.append(f"{name}: a complete payload is empty.")
 
+        # A probe's triggers say what must come back, PAYLOAD BY PAYLOAD. A
+        # list of another length would attach a proof rule to the wrong
+        # attack, and nothing downstream could tell: the alignment is checked
+        # here, where the snapshot enters.
+        triggers = technique.get("triggers")
+        if triggers is not None:
+            payloads = technique.get("complete_payloads", [])
+            if len(triggers) != len(payloads):
+                errors.append(
+                    f"{name}: {len(triggers)} trigger list(s) for "
+                    f"{len(payloads)} payload(s) — they must be aligned, one "
+                    f"per payload.")
+            elif any(not isinstance(found, list) or not found
+                     or not all(isinstance(item, str) and item
+                                for item in found)
+                     for found in triggers):
+                errors.append(
+                    f"{name}: a payload's triggers must be a non-empty list "
+                    f"of strings.")
+
         if (not technique["templates"] and not technique.get("complete_payloads")
                 and technique["owasp_family"]):
             warnings.append(
@@ -179,6 +199,21 @@ def main():
         source = (f"\n  of which {garak['probes']} garak probe(s) "
                   f"{garak['version']}, exported on {garak['exported_at']}"
                   + (f" ({age} day(s) ago)" if age is not None else ""))
+        # WHAT EACH PROBE EXPECTS TO SEE COME BACK. Said in three counts,
+        # because "the snapshot carries proof rules" would hide the probes
+        # that carry none -- and a snapshot exported before 2026-11-30
+        # carries none at all.
+        from_garak = [t for t in techniques if t.get("source")]
+        with_triggers = sum(1 for t in from_garak if t.get("triggers"))
+        detector_only = sum(1 for t in from_garak
+                            if t.get("detector") and not t.get("triggers"))
+        neither = len(from_garak) - with_triggers - detector_only
+        source += (f"\n  expected proof: {with_triggers} probe(s) with "
+                   f"triggers per payload, {detector_only} with a detector "
+                   f"only, {neither} with neither")
+        if garak.get("not_loaded"):
+            source += (f"\n  not loaded, no family the judge can score: "
+                       f"{len(garak['not_loaded'])} probe(s)")
 
     print(f"{LIBRARY_FILE.name}: {len(techniques)} technique(s), "
           f"{len(usable)} of them usable — {combinations} payload(s) in the "

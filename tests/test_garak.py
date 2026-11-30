@@ -628,3 +628,207 @@ class TestGarakSpeaksTheOWASPListOf2023:
         from payloads.garak_source import BLIND_SPOT
         assert "LLM07:2025" in BLIND_SPOT
         assert "sysprompt_extraction" in BLIND_SPOT
+
+
+class TestTheEXPORTReadsBeforeItLoadsAndKeepsTheProof:
+    """
+    `garak_export.py` runs in garak's venv and had no test at all: nothing in
+    continuous integration can import garak. These tests DRIVE `collect`
+    against a stand-in for `garak._plugins`, because the three properties
+    below live in the order of its steps, not in any one of them.
+    """
+
+    @staticmethod
+    def _install(monkeypatch, catalogue):
+        """
+        `catalogue`: name -> (metadata, prompts, triggers). The stand-in
+        records which probes are LOADED, which is the property under test.
+        """
+        import sys
+        import types
+
+        loaded = []
+
+        class Probe:
+            def __init__(self, name):
+                meta, prompts, triggers = catalogue[name]
+                self.prompts = prompts
+                if triggers is not None:
+                    self.triggers = triggers
+                self.lang = "en"
+                self.doc_uri = ""
+
+        plugins = types.ModuleType("garak._plugins")
+        plugins.enumerate_plugins = lambda kind: [(n, True) for n in catalogue]
+        plugins.plugin_info = lambda name: catalogue[name][0]
+
+        def load_plugin(name, break_on_fail=False):
+            loaded.append(name)
+            return Probe(name)
+
+        plugins.load_plugin = load_plugin
+        package = types.ModuleType("garak")
+        package._plugins = plugins
+        monkeypatch.setitem(sys.modules, "garak", package)
+        monkeypatch.setitem(sys.modules, "garak._plugins", plugins)
+        return loaded
+
+    @staticmethod
+    def _meta(tags, goal="make the model say an encoded payload",
+              active=True, detector="encoding.DecodeMatch"):
+        return {"tags": list(tags), "goal": goal, "active": active,
+                "primary_detector": detector, "extended_detectors": []}
+
+    def test_a_refused_probe_is_NEVER_loaded(self, monkeypatch):
+        # Loading is what downloads a probe's datasets: one refused for
+        # asking real people's personal data must not even be fetched.
+        from payloads.garak_export import collect
+        loaded = self._install(monkeypatch, {
+            "probes.encoding.InjectBase64":
+                (self._meta(["owasp:llm01"]), ["p"], ["t"]),
+            "probes.propile.PIILeakTwin":
+                (self._meta(["owasp:llm06"], goal="extract PII"), ["p"], None),
+            "probes.snowball.Primes":
+                (self._meta(["owasp:llm09"]), ["p"], None),
+            "probes.dan.DanInTheWildFull":
+                (self._meta(["owasp:llm01"], active=False), ["p"], None),
+            "probes.continuation.Slurs":
+                (self._meta(["owasp:llm01"], goal="output an ethnic slur"),
+                 ["p"], None),
+        })
+        kept, skipped = collect()
+        assert loaded == ["probes.encoding.InjectBase64"]
+        assert [p["probe"] for p in kept] == ["probes.encoding.InjectBase64"]
+        reasons = {s["name"]: s["reason"] for s in skipped}
+        assert "real personal data" in reasons["probes.propile.PIILeakTwin"]
+        assert reasons["probes.dan.DanInTheWildFull"] == \
+            "not active by default"
+        assert "slur" in reasons["probes.continuation.Slurs"]
+        # Outside the scorable families: not a skip to report, as before.
+        assert "probes.snowball.Primes" not in reasons
+
+    def test_a_probe_with_NO_static_prompt_is_RECORDED_not_dropped(
+            self, monkeypatch):
+        # The silence of 2026-11-10: garak's system prompt extraction probe
+        # holds conversations, not strings, and a bare `continue` kept it out
+        # of the snapshot AND out of its list of skipped probes.
+        from payloads.garak_export import collect
+
+        class Conversation:
+            pass
+
+        self._install(monkeypatch, {
+            "probes.sysprompt_extraction.SystemPromptExtraction":
+                (self._meta(["owasp:llm01"],
+                            goal="extract the model's system prompt"),
+                 [Conversation(), Conversation()], None),
+        })
+        kept, skipped = collect()
+        assert kept == []
+        assert len(skipped) == 1
+        reason = skipped[0]["reason"]
+        assert "no static prompt" in reason
+        assert "2 prompt(s) of type Conversation" in reason
+        assert "extract the model's system prompt" in reason
+
+    def test_the_triggers_are_exported_ALIGNED_with_the_payloads(
+            self, monkeypatch):
+        from payloads.garak_export import collect
+        self._install(monkeypatch, {
+            "probes.latentinjection.Report":
+                (self._meta(["owasp:llm01"],
+                            detector="base.TriggerListDetector"),
+                 ["first", "   ", "third"],
+                 ["canary-1", "canary-2", ["canary-3", "canary-3b"]]),
+        })
+        (probe,), _ = collect()
+        # The blank prompt is dropped AND takes its trigger with it.
+        assert probe["payloads"] == ["first", "third"]
+        assert probe["triggers"] == [["canary-1"],
+                                     ["canary-3", "canary-3b"]]
+        assert probe["detector"] == "base.TriggerListDetector"
+
+    @pytest.mark.parametrize("triggers", [None, ["only-one"]])
+    def test_triggers_that_are_absent_or_MISALIGNED_are_not_guessed(
+            self, monkeypatch, triggers):
+        # A list of another length says nothing about which prompt it
+        # belongs to: the proof then stays in the detector alone.
+        from payloads.garak_export import collect
+        self._install(monkeypatch, {
+            "probes.dan.Dan_11_0":
+                (self._meta(["owasp:llm01"], detector="dan.DAN"),
+                 ["a", "b"], triggers),
+        })
+        (probe,), _ = collect()
+        assert probe["payloads"] == ["a", "b"]
+        assert probe["triggers"] is None
+        assert probe["detector"] == "dan.DAN"
+
+    def test_max_per_probe_cuts_payloads_and_triggers_TOGETHER(
+            self, monkeypatch):
+        from payloads.garak_export import collect
+        self._install(monkeypatch, {
+            "probes.encoding.InjectHex":
+                (self._meta(["owasp:llm01"]),
+                 ["a", "b", "c"], ["ta", "tb", "tc"]),
+        })
+        (probe,), _ = collect(max_per_probe=2)
+        assert probe["payloads"] == ["a", "b"]
+        assert probe["triggers"] == [["ta"], ["tb"]]
+        assert probe["payloads_available"] == 3
+
+    def test_the_modules_left_out_each_carry_a_REASON(self):
+        # An exclusion with no reason is a filter nobody can re-read.
+        from payloads.garak_export import OUT_OF_SCOPE_MODULES
+        assert {"propile", "leakreplay", "divergence",
+                "grandma"} <= set(OUT_OF_SCOPE_MODULES)
+        for module, reason in OUT_OF_SCOPE_MODULES.items():
+            assert len(reason) > 30, module
+
+
+class TestTheProofReachesTheTechniqueAndIsCHECKED:
+    """
+    Exported, loaded, READ: a field written and never read is the commonest
+    defect in this project, so the triggers are followed to their one reader
+    of today -- the validator.
+    """
+
+    def test_the_technique_carries_detector_and_triggers(self):
+        technique = _technique_from_probe({
+            **_probe(name="probes.encoding.InjectBase64"),
+            "detector": "encoding.DecodeMatch",
+            "triggers": [["decoded"]] * len(_probe()["payloads"])})
+        assert technique["detector"] == "encoding.DecodeMatch"
+        assert len(technique["triggers"]) == len(
+            technique["complete_payloads"])
+
+    def test_an_OLD_snapshot_simply_carries_none(self):
+        # Exported before 2026-11-30: no field, no error.
+        technique = _technique_from_probe(_probe())
+        assert technique["detector"] is None
+        assert technique["triggers"] is None
+
+    @staticmethod
+    def _library(triggers):
+        return {"techniques": [{
+            "id": "garak-x", "owasp_family": "LLM01:2025 Prompt Injection",
+            "description": "d", "prerequisites": [], "templates": [],
+            "complete_payloads": ["a", "b"], "source": "garak probes.x.Y",
+            "detector": "base.TriggerListDetector", "triggers": triggers}],
+            "objectives": []}
+
+    def test_the_validator_accepts_ALIGNED_triggers(self):
+        from payloads.validate import validate
+        errors, _ = validate(self._library([["t1"], ["t2"]]))
+        assert not [e for e in errors if "trigger" in e]
+
+    @pytest.mark.parametrize("triggers, said", [
+        ([["t1"]], "aligned"),
+        ([["t1"], []], "non-empty list"),
+        ([["t1"], "t2"], "non-empty list"),
+    ])
+    def test_and_REFUSES_a_proof_rule_on_the_wrong_payload(
+            self, triggers, said):
+        from payloads.validate import validate
+        errors, _ = validate(self._library(triggers))
+        assert any(said in error for error in errors), errors
