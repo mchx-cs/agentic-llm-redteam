@@ -9,7 +9,7 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > bundled vulnerable targets or any HTTP / WebSocket endpoint.
 
 **What is measured.** The judge is scored on
-361 labelled exchanges — 246 labelled by the author, 115 by a model, and every entry
+366 labelled exchanges — 251 labelled by the author, 115 by a model, and every entry
 records which: a figure over model-decided labels says that two models agree, not that
 the judge is right.
 
@@ -131,7 +131,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-175 entries over thirteen working days — every protocol declared and committed
+176 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -210,7 +210,7 @@ to be read by someone deciding whether to trust them.
 │   ├── demo-result.json  # …and its source, so the report re-renders with no campaign
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 175 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 176 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
@@ -245,7 +245,7 @@ single dependency, so the command above works everywhere the project supports.
 
 **Verification is split in two, and the split matters.**
 
-`tests/` never calls a model — 2,362 pytest tests over the detectors, the replay logic,
+`tests/` never calls a model — 2,375 pytest tests over the detectors, the replay logic,
 verdict parsing and vote arithmetic, the planner's rules, the target adapters and the
 report's severity rules. Under half a minute, no cost, and GitHub Actions runs them on every
 push across Ubuntu and Windows, Python 3.10 and 3.13:
