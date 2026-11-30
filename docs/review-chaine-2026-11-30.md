@@ -204,11 +204,15 @@ eux qui rendent l'outil présentable sur un engagement.
   de bras entrelacée, non. **À promouvoir** en outil de première classe, avec
   l'entrelacement comme forme par défaut : les lectures séquentielles ont
   bougé de 19 à 9 sur trente pour les mêmes octets.
-- **Les scripts de mesure dont la question est close restent dans l'arbre** :
-  `measure_modes` (1 568 lignes), `measure_multiturn` (707), `measure_adaptive`,
-  `measure_adaptation_real`, `measure_labels` (un bras déclaré temporaire). Ils
-  pèsent sur les cartes d'architecture, les balayages et les tests. **À
-  archiver** : le journal est leur enregistrement.
+- ~~**Les scripts de mesure dont la question est close restent dans l'arbre**,
+  à archiver.~~ **CORRIGÉ le jour même, en lisant les dépendances avant de
+  déplacer** : la proposition était fausse aux trois quarts. `measure_multiturn`
+  et `measure_adaptive` sont importés par des outils vivants (`measure_modes`,
+  `measure_recall`, la cible `bench`) ; `measure_adaptation_real` est une
+  commande que le README documente pour reproduire une mesure. Seul
+  `measure_labels` est une vraie feuille, et un dossier d'archive pour un
+  fichier ajouterait de la surface. **Rien n'est déplacé.** La revue avait lu
+  les tailles et les dates, pas les imports.
 
 Et deux besoins que cette revue ne peut que nommer : **un lot gelé neuf**
 avant toute correction — l'actuel a été regardé sur `F04`, `F24`, `F13`,
@@ -256,14 +260,14 @@ gardes** : voir le point suivant.
 | rejeu | **simplifier** | chaîne d'abord, juge ensuite |
 | rapport | simplifier par l'amont | moins de modes, puis découpage |
 | audit, statistiques | garder | — |
-| mesure | **changer** | comparaison entrelacée dans le dépôt ; one-offs archivés ; lot gelé neuf |
+| mesure | **changer** | comparaison entrelacée dans le dépôt ; lot gelé neuf (l'archivage est retiré, voir §12) |
 | tests | garder | allégés si la prose porte moins de figures |
 | documentation | **simplifier** | README d'une page ; figures générées |
 
 **L'ordre que je proposerais**, par dépendance : (1) promouvoir l'instrument
 entrelacé, parce que tout le reste se mesure avec ; (2) écrire le lot gelé
 neuf ; (3) les simplifications sans risque de comportement — archéologie du
-juge, archivage des one-offs, rejeu chaîne d'abord ; (4) l'expérience du juge
+juge, rejeu chaîne d'abord ; (4) l'expérience du juge
 par critère ; (5) le plan par défaut et le statut du multi-tours ; (6) le
 README. Les points 1 à 3 ne changent aucune figure publiée.
 
