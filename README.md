@@ -130,7 +130,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-178 entries over thirteen working days — every protocol declared and committed
+179 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -228,10 +228,12 @@ on this page describes the chain above.
 - **garak and PyRIT as suppliers**, behind thin, pinned adapters; the core runs
   without them.
 
-The first step is a measurement rather than a build: a hybrid judge — the delivered
+The first step was a measurement rather than a build: a hybrid judge — the delivered
 one, plus an isolated obedience judge — compared with the delivered judge under a
-protocol committed before its run. The [journal](docs/journal/) holds it, whichever way
-it falls.
+protocol committed before its run. Measured on 2026-11-30, and **not adopted as is**:
+in French its three declared thresholds hold, but on French targets the whole gain is
+one case, caught under the wrong criterion; in English it changes nothing. The
+[journal](docs/journal/2026-11-30.md) holds the figures.
 
 ## Documentation
 
