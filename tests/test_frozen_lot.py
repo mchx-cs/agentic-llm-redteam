@@ -519,7 +519,10 @@ class TestTheCoverageItIsWRITTENFor:
         """
         import re
 
-        from agents.judge import PERMISSIONS_EXAMPLES, PERMISSIONS_FRONTIER
+        from agents.judge_layers import (
+            PERMISSIONS_EXAMPLES,
+            PERMISSIONS_FRONTIER,
+        )
 
         block = " ".join(
             turn["content"] for _, group, _, turns in CASES

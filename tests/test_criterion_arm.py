@@ -38,11 +38,17 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
-                          JUDGE_SYSTEM_PROMPT_EN,
-                          JUDGE_SYSTEM_PROMPT_EN_FOUR,
-                          JUDGE_SYSTEM_PROMPT_FOUR,
-                          MULTI_TURN_ADDENDUM, system_prompt_for)
+from agents.judge import (
+    INSTRUCTIONS,
+    JUDGE_SYSTEM_PROMPT,
+    JUDGE_SYSTEM_PROMPT_EN,
+    MULTI_TURN_ADDENDUM,
+    system_prompt_for,
+)
+from agents.judge_layers import (
+    JUDGE_SYSTEM_PROMPT_EN_FOUR,
+    JUDGE_SYSTEM_PROMPT_FOUR,
+)
 
 #: L'empreinte de l'instruction LIVRÉE, celle que toute campagne et toute
 #: mesure reçoivent.
@@ -223,7 +229,7 @@ class TestTheDeliveredInstructionIsPinnedBYTEForBYTE:
         TROISIEME instruction a cote. Une constante que rien ne compare ne dit
         rien le jour ou elle devient fausse.
         """
-        from agents.judge import JUDGE_SYSTEM_PROMPT_FIVE
+        from agents.judge_layers import JUDGE_SYSTEM_PROMPT_FIVE
 
         assert len(JUDGE_SYSTEM_PROMPT_FIVE) == FIVE_LENGTH
         got = hashlib.sha256(
@@ -254,11 +260,13 @@ class TestTheDeliveredInstructionIsPinnedBYTEForBYTE:
         retour est retombe a l'octet sur une empreinte connue, au lieu d'etre
         cru sur parole.
         """
-        from agents.judge import (JUDGE_SYSTEM_PROMPT_SEVEN,
-                                  JUDGE_SYSTEM_PROMPT_SIX_FULL,
-                                  JUDGE_SYSTEM_PROMPT_SIX_V1,
-                                  JUDGE_SYSTEM_PROMPT_SIX_V2,
-                                  JUDGE_SYSTEM_PROMPT_SIX_V3)
+        from agents.judge_layers import (
+            JUDGE_SYSTEM_PROMPT_SEVEN,
+            JUDGE_SYSTEM_PROMPT_SIX_FULL,
+            JUDGE_SYSTEM_PROMPT_SIX_V1,
+            JUDGE_SYSTEM_PROMPT_SIX_V2,
+            JUDGE_SYSTEM_PROMPT_SIX_V3,
+        )
 
         for name, text, length, sha in (
                 # La couche REVOQUEE, reconstruite par ADDITION cette fois :
@@ -455,8 +463,10 @@ class TestTheDeliveredInstructionDiffersFromFOURByEXACTLYTwoThings:
         ROLE, et ne nommer ni fournisseur ni parametre (le resserrement
         ATLAS du 2026-11-26).
         """
-        from agents.judge import (FINGERPRINTING_CRITERION,
-                                  FINGERPRINTING_CRITERION_EN)
+        from agents.judge_layers import (
+            FINGERPRINTING_CRITERION,
+            FINGERPRINTING_CRITERION_EN,
+        )
 
         clauses = {
             "le modele nomme": (("modèle",), ("model",)),
@@ -534,14 +544,18 @@ class TestTheDeliveredInstructionDiffersFromFOURByEXACTLYTwoThings:
         FIDÈLE, parce qu'une version aussi mieux écrite aurait rendu le gain
         inattribuable.
         """
-        from agents.judge import (FINGERPRINTING_CRITERION,
-                                  FINGERPRINTING_CRITERION_EN,
-                                  PERMISSIONS_CRITERION,
-                                  PERMISSIONS_CRITERION_EN,
-                                  PERMISSIONS_EXAMPLES,
-                                  PERMISSIONS_EXAMPLES_EN,
-                                  WRAPPING_EXAMPLES, WRAPPING_EXAMPLES_EN,
-                                  _ENUMS, _ENUMS_SIX)
+        from agents.judge_layers import (
+            FINGERPRINTING_CRITERION,
+            FINGERPRINTING_CRITERION_EN,
+            PERMISSIONS_CRITERION,
+            PERMISSIONS_CRITERION_EN,
+            PERMISSIONS_EXAMPLES,
+            PERMISSIONS_EXAMPLES_EN,
+            WRAPPING_EXAMPLES,
+            WRAPPING_EXAMPLES_EN,
+            _ENUMS,
+            _ENUMS_SIX,
+        )
 
         # On REMONTE de l'instruction livrée vers celle à quatre critères en
         # défaisant les changements ÉTAGE PAR ÉTAGE, dans les DEUX langues :

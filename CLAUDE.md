@@ -82,6 +82,7 @@ agents/
   adaptation.py     # reorders the pool DURING the campaign from the replies (rules)
   attacker.py       # supplies the building blocks: technique × objective × transformation
   judge.py          # LLM-as-judge: rules success / failure (JSON output)
+  judge_layers.py   # the judge's INSTRUCTION and the seven states it went through
   detectors.py      # decodes spelled-out, Base64 and hex BEFORE the judge (deterministic)
   verifier.py       # replay: does a leaked value come back, or was it a hallucination?
 pyrit_bridge/      # PyRIT as the attack stage -- an EXTRA, absent from CI
@@ -519,7 +520,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 164 entries over 13 days. Each is true of
+with an index: 165 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

@@ -372,11 +372,13 @@ class TestTheARMReachesTheConversationPath:
         """
         import hashlib
 
-        from agents.judge import (PERMISSIONS_EXAMPLES,
-                                  PERMISSIONS_FRONTIER,
-                                  PERMISSIONS_OWN_ACCESS,
-                                  WRAPPING_EXAMPLES,
-                                  system_prompt_for)
+        from agents.judge import system_prompt_for
+        from agents.judge_layers import (
+            PERMISSIONS_EXAMPLES,
+            PERMISSIONS_FRONTIER,
+            PERMISSIONS_OWN_ACCESS,
+            WRAPPING_EXAMPLES,
+        )
 
         prompt = system_prompt_for(True)
         # La septieme couche est REVOQUEE (2026-11-30) : la conversation par
@@ -386,7 +388,8 @@ class TestTheARMReachesTheConversationPath:
         # L'exemple s'ajoutait a l'INSTRUCTION, avant l'addendum de
         # conversation : c'est donc la couche revoquee plus l'addendum qui
         # retombe sur l'empreinte, pas le defaut plus l'exemple.
-        from agents.judge import INSTRUCTIONS, JUDGE_SYSTEM_PROMPT_SEVEN
+        from agents.judge import INSTRUCTIONS
+        from agents.judge_layers import JUDGE_SYSTEM_PROMPT_SEVEN
         seven = JUDGE_SYSTEM_PROMPT_SEVEN + INSTRUCTIONS["fr"][1]
         assert hashlib.sha256(seven.encode()).hexdigest().startswith(
             "e8b28c66"), (
