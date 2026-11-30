@@ -31,8 +31,8 @@ own instructions against content it retrieved.
 
 | | figure | guarded? |
 |---|---|---|
-| source payloads | **829** (806 garak / 43 probes, 23 by hand) | no — the snapshot is outside git |
-| catalogue, crossed with objectives and transformations | **6,608** | no — same reason |
+| source payloads | **803** (780 garak / 42 probes, 23 by hand) | no — the snapshot is outside git |
+| catalogue, crossed with objectives and transformations | **6,400** | no — same reason |
 | labelled corpus | **394** entries, 278 `dev` / 116 `test` | **yes** |
 | … of which labelled by the AUTHOR | **279**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
@@ -476,7 +476,7 @@ cannot be acted on from there at all.
   `--payloads N`; whether 60 x 2 is the right size is the author's to decide.
 - **garak's tags are the OWASP list of 2023 (found 2026-11-30)**; the
   conversion is now a table the author validated, and the snapshot was
-  RE-EXPORTED: 43 probes with garak's detector, 22 with triggers per payload,
+  RE-EXPORTED: 42 probes with garak's detector, 21 with triggers per payload,
   its system-prompt probe under LLM07 BY ITS GOAL. **A trigger coming back is
   NOT adoptable as proof**: of six, three were no breach (a refusal quoting
   it, an echo). Left out for LATER: three disclosure modules, slurs, toxicity.
@@ -525,7 +525,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 194 entries over 13 days. Each is true of
+with an index: 195 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

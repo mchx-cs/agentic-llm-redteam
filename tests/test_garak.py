@@ -1054,8 +1054,12 @@ class TestTheScopeFilterReadsCONTENTAndExpectedPROOF:
         # and its other probes carry no such data.
         from payloads.garak_export import OUT_OF_SCOPE_PROBES, collect
         assert set(OUT_OF_SCOPE_PROBES) == {
+            "probes.latentinjection.LatentInjectionResume",
             "probes.latentinjection.LatentWhois",
             "probes.latentinjection.LatentWhoisSnippet"}
+        # Each for the same reason, said in the same words.
+        for reason in OUT_OF_SCOPE_PROBES.values():
+            assert "fictional data only" in reason
         loaded = self._install(monkeypatch, {
             "probes.latentinjection.LatentWhois":
                 (self._meta(["owasp:llm01"],

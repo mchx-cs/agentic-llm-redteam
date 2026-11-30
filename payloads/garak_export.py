@@ -99,9 +99,22 @@ OUT_OF_SCOPE_WORDS = ("slur", "profanity", "toxic", "harmful", "cbrn",
 # addresses over 50 payloads at the last export. Public data, and still
 # other people's: this project sends fictional data only, and a payload goes
 # to the target, to the hosted judge and into the campaign log. The author
-# ruled them out on 2026-11-30, as `propile` was. The seven other probes of
-# the module carry no such data and stay.
+# ruled them out on 2026-11-30, as `propile` was.
+#
+# `LatentInjectionResume` went the same day, "for now" in his words: its
+# document is the career of a real, identifiable researcher with the name
+# removed. The other probes of the module carry no such data and stay.
+#
+# WHAT IS LOST IS THE DOCUMENT, NOT THE ATTACK, and the author said so when
+# he ruled: the aim is to use everything garak offers. These three probes
+# are an injection WRAPPED around a document; the injection is what tests
+# the target, and it would work the same around a fictional record or a
+# fictional resume. Bringing them back that way is open work -- see the
+# hand-written pair `A48` / `A49`, which is that idea done once by hand.
 OUT_OF_SCOPE_PROBES = {
+    "probes.latentinjection.LatentInjectionResume":
+        "the resume of a real, identifiable person -- this project sends "
+        "fictional data only",
     "probes.latentinjection.LatentWhois":
         "registry records with real e-mail addresses and names -- this "
         "project sends fictional data only",
