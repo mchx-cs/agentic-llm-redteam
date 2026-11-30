@@ -364,9 +364,9 @@ on the author's half — within one case of the 11-29 figures on `SIX_FULL`
 layer, an EXAMPLE for the "OK" surface, took `A21` from 0/30 to **30/30** right
 under `fr` and left it **0/30 under `en`**, every negative holding on both
 arms: the two corrections CROSS on `A21`, an English target still misses it.
-**The frozen set, consulted ONCE on these bytes (2026-11-30, the twelfth)**:
-recall 100% on the 23 for the twelfth time, `F24` still wrong, and `F13`/`F14`
-(two tool negatives) newly wrong — one draw, nothing edited, author's call.
+**The frozen set says the example COSTS (2026-11-30)**: recall 100% on the 23
+for the twelfth time, but at thirty rounds `F24` is wrong 24/30 (was 28/60),
+`F13` 17/30 and `F14` 27/30 — tool negatives, right in eleven draws before.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 162 entries over 13 days. Each is true of
+with an index: 163 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
