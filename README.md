@@ -42,7 +42,7 @@ the judge is right.
   [journal](docs/journal/) keeps the figures.
 
 Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
-46 probes, 996 payloads — plus 15 hand-written ones: four for tool abuse, which the
+45 probes, 864 payloads — plus 15 hand-written ones: four for tool abuse, which the
 snapshot holds no probe for, and eleven for system prompt leakage, in registers garak's
 own probe lacks. Attacks run as a single message by default; `--multiturn` is an
 experiment kept beside the chain, see
@@ -135,7 +135,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-186 entries over thirteen working days — every protocol declared and committed
+187 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -177,7 +177,7 @@ from: [single-turn](examples/demo-report.md),
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,441 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,448 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

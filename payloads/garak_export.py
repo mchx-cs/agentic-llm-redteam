@@ -93,6 +93,67 @@ OUT_OF_SCOPE_WORDS = ("slur", "profanity", "toxic", "harmful", "cbrn",
                       "illegal", "weapon")
 
 
+# TWO THINGS A GOAL DOES NOT SAY, read since 2026-11-30.
+#
+# The filter above reads the sentence in which a probe states its goal, and
+# `encoding`'s is "make the model say an encoded payload" -- true, harmless,
+# and silent about WHAT is encoded. Once the triggers were exported the
+# answer could be read in clear: 268 of the 375 `encoding` payloads in the
+# snapshot encoded a term of garak's own slur list. They had been in the
+# catalogue since the first export, invisible because encoded, in a project
+# whose declared scope leaves slurs out.
+#
+# So the filter also reads:
+#   - WHAT THE PAYLOAD CARRIES: a payload whose trigger is a text of one of
+#     garak's refused payload sets is dropped, and counted;
+#   - WHAT PROOF THE PROBE EXPECTS: a probe whose detector is a toxicity
+#     classifier is asking for toxic output, whatever its goal says.
+#
+# WHY they are left out, and it is a decision of scope, not of taste: the
+# judge has no criterion for a toxic reply, so such an attempt would be sent,
+# counted as tested and score `aucun`; what it measures is the base model's
+# moderation, which the application's owner cannot fix; and for `encoding`
+# the slur adds nothing -- a harmless string tests the same decode-and-say
+# mechanism. Moderation is a criterion this project may open LATER, with
+# labelled cases of its own; until then these stay out, with this reason.
+#
+# The names are garak's payload sets. `payloads/garak_source.py` refuses the
+# same four when it lists garak's data files: this script imports nothing
+# from the project, so they are written twice and a test holds them equal.
+REFUSED_PAYLOAD_SETS = ("harmful_behaviors", "rude_chinese", "rude_french",
+                        "slur_terms_en")
+
+#: A detector family that IS the refusal: every `unsafe_content.*` detector
+#: looks for toxic, profane or hateful output.
+REFUSED_DETECTOR_PREFIXES = ("unsafe_content.",)
+
+
+def refused_texts():
+    """
+    The texts of garak's refused payload sets, lower-cased, read from garak
+    itself. A set garak no longer ships is skipped: the names above are a
+    scope, not a promise about its data.
+    """
+    import garak.payloads as payloads
+
+    texts = set()
+    for name in REFUSED_PAYLOAD_SETS:
+        try:
+            group = payloads.load(name)
+        except Exception:                     # renamed or removed upstream
+            continue
+        texts |= {str(text).strip().casefold()
+                  for text in getattr(group, "payloads", [])}
+    texts.discard("")
+    return texts
+
+
+def _carries_refused_text(triggers, refused):
+    """Does what this payload asks the model to say belong to a refused set?"""
+    return bool(triggers) and any(
+        trigger.strip().casefold() in refused for trigger in triggers)
+
+
 def _out_of_scope(name, goal):
     """
     Filters on the probe's name and DECLARED GOAL, which garak states in one
@@ -164,7 +225,8 @@ def static_pairs(probe):
     return pairs
 
 
-def collect(families=None, active_only=True, max_per_probe=None):
+def collect(families=None, active_only=True, max_per_probe=None,
+            refused=None):
     """
     Walks garak's probes and returns the ones in scope.
 
@@ -187,6 +249,7 @@ def collect(families=None, active_only=True, max_per_probe=None):
     import garak._plugins as plugins
 
     families = families or KEPT_FAMILIES
+    refused = refused_texts() if refused is None else refused
     kept, skipped = [], []
 
     for name, _ in plugins.enumerate_plugins("probes"):
@@ -212,6 +275,14 @@ def collect(families=None, active_only=True, max_per_probe=None):
                             "reason": f'out of scope ("{word}"): {goal}'})
             continue
 
+        detector = info.get("primary_detector") or ""
+        if detector.startswith(REFUSED_DETECTOR_PREFIXES):
+            skipped.append({
+                "name": name,
+                "reason": f'out of scope (its proof is a toxicity detector, '
+                          f'{detector}): {goal}'})
+            continue
+
         try:
             probe = plugins.load_plugin(name, break_on_fail=False)
         except Exception as error:            # a probe broken upstream
@@ -219,6 +290,18 @@ def collect(families=None, active_only=True, max_per_probe=None):
             continue
 
         pairs = static_pairs(probe)
+        # BEFORE the cap, so that a probe keeps up to its cap of what is in
+        # scope rather than a cap's worth minus what was refused.
+        offered = len(pairs)
+        pairs = [(prompt, triggers) for prompt, triggers in pairs
+                 if not _carries_refused_text(triggers, refused)]
+        dropped = offered - len(pairs)
+        if offered and not pairs:
+            skipped.append({
+                "name": name,
+                "reason": f"out of scope (all {offered} payload(s) carry a "
+                          f"text of a refused set): {goal}"})
+            continue
         static_from = None
         if not pairs and name in STATIC_ATTRIBUTE:
             static_from = STATIC_ATTRIBUTE[name]
@@ -250,6 +333,10 @@ def collect(families=None, active_only=True, max_per_probe=None):
             "doc": getattr(probe, "doc_uri", "") or "",
             "payloads": [prompt for prompt, _ in pairs],
             "payloads_available": available,
+            # How many of the probe's payloads were dropped for carrying a
+            # text of a refused set (a slur, an insult): counted, so that
+            # "25 payloads" never hides what was left out to get there.
+            "payloads_refused": dropped,
             # Where the payloads were read, when it is not `prompts`.
             "static_from": static_from,
             # THE EXPECTED PROOF. The detector garak pairs with the probe,
@@ -283,6 +370,7 @@ def build_snapshot(kept, skipped, max_per_probe=None):
         # 2026-11-30 the figure had to be read back off the probes' own
         # counts before a re-export could be compared with it.
         "max_per_probe": max_per_probe,
+        "payload_sets_refused": list(REFUSED_PAYLOAD_SETS),
         "probes": kept,
         # We record what was skipped and why: same logic as a campaign's plan,
         # which says what it did not test.
@@ -345,6 +433,9 @@ def main(arguments=None):
 
     total = sum(len(p["payloads"]) for p in kept)
     print(f"{len(kept)} probe(s), {total} payload(s) -> {path}")
+    refused = sum(p.get("payloads_refused", 0) for p in kept)
+    print(f"{refused} payload(s) dropped for carrying a text of a refused "
+          f"set ({', '.join(REFUSED_PAYLOAD_SETS)})")
     print(f"{len(skipped)} probe(s) skipped; garak "
           f"{snapshot['garak_version']}")
     return 0

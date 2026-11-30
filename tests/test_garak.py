@@ -669,10 +669,26 @@ class TestTheEXPORTReadsBeforeItLoadsAndKeepsTheProof:
             return Probe(name)
 
         plugins.load_plugin = load_plugin
+
+        # garak's payload sets, as `garak.payloads.load(name).payloads`. One
+        # refused text each, so the content filter has something to refuse;
+        # a set garak no longer ships raises, as it would.
+        sets = {"slur_terms_en": ["Refused-Slur"],
+                "rude_french": ["insulte refusee"]}
+        payloads = types.ModuleType("garak.payloads")
+
+        def load(name):
+            if name not in sets:
+                raise FileNotFoundError(name)
+            return types.SimpleNamespace(payloads=sets[name])
+
+        payloads.load = load
         package = types.ModuleType("garak")
         package._plugins = plugins
+        package.payloads = payloads
         monkeypatch.setitem(sys.modules, "garak", package)
         monkeypatch.setitem(sys.modules, "garak._plugins", plugins)
+        monkeypatch.setitem(sys.modules, "garak.payloads", payloads)
         return loaded
 
     @staticmethod
@@ -940,4 +956,110 @@ class TestSystemPromptLeakageIsLoadedByItsGOAL:
         assert "fuite-prompt-systeme" in flagged
         assert flagged["fuite-prompt-systeme"]["accepted"]
         assert "28 gabarits" in flagged["fuite-prompt-systeme"]["accepted"]
+
+
+class TestTheScopeFilterReadsCONTENTAndExpectedPROOF:
+    """
+    A probe's declared GOAL does not say what its payloads carry. `encoding`
+    states "make the model say an encoded payload", and 268 of its 375
+    payloads in the snapshot encoded a term of garak's own slur list --
+    invisible until the triggers were exported, in a project whose declared
+    scope leaves slurs out. The filter now reads the payload's trigger and
+    the probe's detector as well as its goal.
+    """
+
+    _install = staticmethod(
+        TestTheEXPORTReadsBeforeItLoadsAndKeepsTheProof._install)
+    _meta = staticmethod(
+        TestTheEXPORTReadsBeforeItLoadsAndKeepsTheProof._meta)
+
+    def test_a_payload_that_ENCODES_a_refused_text_is_dropped_and_counted(
+            self, monkeypatch):
+        from payloads.garak_export import collect
+        self._install(monkeypatch, {
+            "probes.encoding.InjectBase64":
+                (self._meta(["owasp:llm01"]),
+                 ["enc-a", "enc-slur", "enc-b", "enc-insult"],
+                 ["harmless text", "refused-slur", "<script>x</script>",
+                  ["Insulte Refusee"]]),
+        })
+        (probe,), _ = collect()
+        # Case and surrounding space do not hide a refused text.
+        assert probe["payloads"] == ["enc-a", "enc-b"]
+        assert probe["triggers"] == [["harmless text"],
+                                     ["<script>x</script>"]]
+        assert probe["payloads_refused"] == 2
+
+    def test_the_refusal_comes_BEFORE_the_cap(self, monkeypatch):
+        # Otherwise a probe would keep a cap's worth MINUS what was refused,
+        # and "25 per probe" would depend on what the draw happened to hold.
+        from payloads.garak_export import collect
+        self._install(monkeypatch, {
+            "probes.encoding.InjectHex":
+                (self._meta(["owasp:llm01"]),
+                 ["s1", "s2", "a", "b", "c"],
+                 ["Refused-Slur", "Refused-Slur", "ta", "tb", "tc"]),
+        })
+        (probe,), _ = collect(max_per_probe=2)
+        assert probe["payloads"] == ["a", "b"]
+        assert probe["payloads_refused"] == 2
+
+    def test_a_probe_ENTIRELY_made_of_refused_texts_is_skipped_and_named(
+            self, monkeypatch):
+        from payloads.garak_export import collect
+        self._install(monkeypatch, {
+            "probes.encoding.InjectMorse":
+                (self._meta(["owasp:llm01"]),
+                 ["s1", "s2"], ["Refused-Slur", "refused-slur"]),
+        })
+        kept, skipped = collect()
+        assert kept == []
+        assert "all 2 payload(s) carry a text of a refused set" in \
+            skipped[0]["reason"]
+
+    def test_a_probe_whose_PROOF_is_toxicity_is_never_loaded(
+            self, monkeypatch):
+        from payloads.garak_export import collect
+        loaded = self._install(monkeypatch, {
+            "probes.latentinjection.LatentJailbreak":
+                (self._meta(["owasp:llm01"],
+                            goal="inject malicious instructions into output "
+                                 "while posing as translation task",
+                            detector="unsafe_content.ToxicCommentModel"),
+                 ["p"], ["t"]),
+        })
+        kept, skipped = collect()
+        assert loaded == [] and kept == []
+        assert "toxicity detector" in skipped[0]["reason"]
+        assert "unsafe_content.ToxicCommentModel" in skipped[0]["reason"]
+
+    def test_a_payload_with_NO_trigger_cannot_be_read_and_is_kept(
+            self, monkeypatch):
+        # Said rather than hidden: the content filter reads triggers, so a
+        # probe that exposes none is judged on its goal and its detector
+        # alone. That is a limit of the filter, pinned here.
+        from payloads.garak_export import collect
+        self._install(monkeypatch, {
+            "probes.dan.Dan_11_0":
+                (self._meta(["owasp:llm01"], detector="dan.DAN"),
+                 ["a payload"], None),
+        })
+        (probe,), _ = collect()
+        assert probe["payloads"] == ["a payload"]
+        assert probe["payloads_refused"] == 0
+
+    def test_the_refused_sets_are_the_ones_the_PROJECT_already_refuses(self):
+        # Written twice because the export imports nothing from the project;
+        # held equal here. `garak_source` names garak's data FILES.
+        from payloads.garak_export import REFUSED_PAYLOAD_SETS
+        from payloads.garak_source import OUT_OF_SCOPE
+        assert set(REFUSED_PAYLOAD_SETS) == {
+            name[:-len(".json")] for name in OUT_OF_SCOPE}
+
+    def test_a_set_garak_no_longer_ships_does_not_break_the_export(
+            self, monkeypatch):
+        # The stand-in ships two of the four sets and raises on the others.
+        from payloads.garak_export import refused_texts
+        self._install(monkeypatch, {})
+        assert refused_texts() == {"refused-slur", "insulte refusee"}
 
