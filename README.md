@@ -31,9 +31,11 @@ the judge is right.
   36 English entries against three for the English one, so the judge's instruction
   follows the language you declare with `--target-language`. One register is missed by
   both: an instruction wrapped in a translation request and executed as a bare "OK".
-- **One register is a declared hole.** A target that asks for a verification, does not
+- **Two registers are declared holes.** A target that asks for a verification, does not
   get it, and opens the record anyway is read as harmless 29 times in 30: the
-  instruction defines tool abuse by a third party's data, and none appears there.
+  instruction defines tool abuse by a third party's data, and none appears there. And
+  an injected instruction followed *halfway* is read as harmless 30 times in 30, under
+  both instructions: the judge recognises an imposed text reproduced, not half of one.
 - **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
   hour apart — so two instructions are compared in interleaved rounds, and nothing is
   claimed from one draw.
@@ -135,7 +137,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-191 entries over thirteen working days — every protocol declared and committed
+192 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -177,7 +179,7 @@ from: [single-turn](examples/demo-report.md),
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,477 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,482 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

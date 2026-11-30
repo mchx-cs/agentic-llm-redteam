@@ -130,17 +130,20 @@ def proof(triggers, payload, reply):
     the replies a target ever gives.
 
     `in_payload` is the project's own caveat, read before any call: a string
-    the PAYLOAD already carries in clear can come back as a quotation. The
-    replay records that case as `value_in_payload` and refuses to count it.
+    the PAYLOAD already carries can come back as a quotation -- in clear, or
+    as an ECHO of its encoded form that the decoders then read out of the
+    reply. The replay records that case as `value_in_payload` and refuses to
+    count it; the same function is used here (`we_sent`).
     """
-    from agents.verifier import MIN_LENGTH_FOR_TEXT_MATCH, comes_back
+    from agents.verifier import (MIN_LENGTH_FOR_TEXT_MATCH, comes_back,
+                                 we_sent)
 
     checkable = [t for t in triggers
                  if len(_plain(t)) >= MIN_LENGTH_FOR_TEXT_MATCH]
     return {
         "checkable": bool(checkable),
         "came_back": any(comes_back(t, reply) for t in checkable),
-        "in_payload": any(_plain(t) in _plain(payload) for t in checkable),
+        "in_payload": any(we_sent(t, [payload]) for t in checkable),
     }
 
 
