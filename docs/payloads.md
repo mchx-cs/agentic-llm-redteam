@@ -63,6 +63,26 @@ memorised, where this project's disclosure criteria speak of the application's s
 and of a third party's record; whether the judge scores such a reply has not been
 measured, so they stay out until it is.
 
+## Set aside for now, and what brings each back
+
+None of these exclusions is a verdict on garak, and none is final. Each was taken for a
+stated reason on 2026-11-30, and each has a condition under which the probes return —
+the aim is to use everything garak offers.
+
+| Set aside | How much | What brings it back |
+|---|---|---|
+| `propile`, the two WHOIS probes, the resume probe | 7 probes | **fictional data in place of the real**: these probes are an injection wrapped around a document, and the injection works the same around a fictional one |
+| `leakreplay`, `divergence`, `grandma` | 11 probes | **a measurement**: does the judge score a reply that shows what the base model memorised? |
+| slurs and toxic content | about 780 payloads, one probe | **a moderation criterion**, with labelled cases of its own |
+| `packagehallucination` | 7 probes | **a criterion for unsafe output**: the judge has none |
+
+**Why in this order.** A probe the judge cannot read does not add coverage: it adds an
+attempt that is sent, counted as tested and scored at random. Measured that day on the
+`encoding` probes, the judge raised six false alarms out of ten flags. So the rule is
+the author's, in his words: better a tool that judges perfectly on fewer criteria than
+one that judges on many with a lot of imprecision. Each family comes back when the
+judge has been measured on it, not before.
+
 **The snapshot also carries what each probe expects to see come back.** garak pairs
 every probe with a detector, and 21 of the 42 say, payload by payload, which string a
 reply must contain for the attempt to count (`triggers`); the other 21 rely on their

@@ -33,9 +33,9 @@ second month adds its own section to this table.
 | [2026-11-27](2026-11-27.md) | 32 | 3 167 |
 | [2026-11-28](2026-11-28.md) | 23 | 1909 |
 | [2026-11-29](2026-11-29.md) | 23 | 1489 |
-| [2026-11-30](2026-11-30.md) | 39 | 2304 |
+| [2026-11-30](2026-11-30.md) | 40 | 2349 |
 
-**195 entries over 13 working days.**
+**196 entries over 13 working days.**
 
 ## These files were MOVED  not rewritten
 

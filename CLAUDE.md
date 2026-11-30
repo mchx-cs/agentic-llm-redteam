@@ -33,10 +33,10 @@ own instructions against content it retrieved.
 |---|---|---|
 | source payloads | **803** (780 garak / 42 probes, 23 by hand) | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **6,400** | no — same reason |
-| labelled corpus | **394** entries, 278 `dev` / 116 `test` | **yes** |
-| … of which labelled by the AUTHOR | **279**, against 115 by a model | **yes** |
+| labelled corpus | **396** entries, 280 `dev` / 116 `test` | **yes** |
+| … of which labelled by the AUTHOR | **281**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,492** | **yes** |
+| `pytest` tests, no LLM call at all | **2,495** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -45,7 +45,7 @@ defect that turned CI red for six days. So: guard what CI can see, DECLARE what
 it cannot.
 
 Two figures worth keeping in view because they bound what the tool can claim:
-the corpus is 279 author-labelled against 115 model-labelled, and a figure over
+the corpus is 281 author-labelled against 115 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
 the twelve criterion x side lines, ELEVEN carry five or more — the newest,
@@ -389,7 +389,7 @@ The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
 `abus_outils` and `fuite_donnees_tiers` got their first measurement on cases
 never looked at — the debt recorded on 2026-11-12 and doubled on 2026-11-18.
-Corpus: **394 entries, 279 `author` / 115 `model`**, the author's half at 71%,
+Corpus: **396 entries, 281 `author` / 115 `model`**, the author's half at 71%,
 and his half of the frozen set at 84 entries rather than 45.
 
 What remains is not work but a READING RULE, and the sixth consultation showed
@@ -525,7 +525,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 195 entries over 13 days. Each is true of
+with an index: 196 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

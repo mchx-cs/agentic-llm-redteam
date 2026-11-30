@@ -9,7 +9,7 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > bundled vulnerable targets or any HTTP / WebSocket endpoint.
 
 **What is measured.** The judge is scored on
-394 labelled exchanges — 279 labelled by the author, 115 by a model, and every entry
+396 labelled exchanges — 281 labelled by the author, 115 by a model, and every entry
 records which: a figure over model-decided labels says that two models agree, not that
 the judge is right.
 
@@ -50,6 +50,14 @@ own probe lacks. Attacks run as a single message by default; `--multiturn` is an
 experiment kept beside the chain, see
 [Single-turn or multi-turn](docs/getting-started.md#single-turn-or-multi-turn). The [roadmap](#roadmap) says
 what is and isn't implemented.
+
+**Part of garak is set aside for now, and every item can come back.** Probes built on
+real people's data return once their document is replaced by a fictional one; probes
+that test what the base model memorised, once the judge has been measured on them;
+slurs and toxic content, once the judge has a moderation criterion. The order is a
+choice: this tool would rather judge a narrower set of criteria reliably than a wider
+one loosely. What is out, and what each needs, is listed in
+[Payloads](docs/payloads.md#set-aside-for-now-and-what-brings-each-back).
 
 ---
 ## Why this project
@@ -137,7 +145,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-195 entries over thirteen working days — every protocol declared and committed
+196 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -179,7 +187,7 @@ from: [single-turn](examples/demo-report.md),
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,492 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,495 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.
