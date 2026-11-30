@@ -53,6 +53,7 @@
 │   ├── frozen_lot.py                # the second lot, written to be HELD OUT and measured on
 │   ├── measure_adaptive.py          # the adaptive arm, and the confound that stopped it
 │   ├── measure_modes.py             # --multiturn against single-turn, at equal cost to the target
+│   ├── measure_triggers.py          # is a garak trigger coming back a breach by our criteria?
 │   ├── check_reconnaissance.py      # exercises profiling and planning, same way
 │   ├── measure_adaptation.py        # adaptive vs static plan at equal budget (no LLM)
 │   ├── measure_adaptation_real.py   # the same, against the real demo target
