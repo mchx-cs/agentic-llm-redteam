@@ -10,7 +10,9 @@ noticing — and this repository has already published a target's reply
 translated piece of evidence is no longer evidence.
 
 Run after regenerating an excerpt, against the logs the excerpts came from.
-The README has TWO console blocks and each needs its own:
+The excerpts live in `docs/` since the README was cut to a page (2026-11-30):
+the README and every page of `docs/` are swept. There are TWO console blocks
+and each needs its own log:
 
     python main.py --target demo --report > run.log
     TARGET_BODY='{"model":"llama3.2","prompt":"{message}","stream":false}' \\
@@ -72,6 +74,22 @@ def fragments(excerpt):
             start += 1
     body = "\n".join(lines[start:])
     return [piece for piece in squash(body).split(squash(CUT)) if piece]
+
+
+def excerpt_pages(root="."):
+    """
+    Every page that may show a console excerpt: the README, then `docs/`.
+
+    SWEPT, since 2026-11-30. The README was cut to a page and its two
+    excerpts went to `docs/getting-started.md` and `docs/target-wiring.md`;
+    a check still reading the README alone would have found no block at all
+    and said so -- but a check listing those two pages would miss the
+    excerpt added to a third. The README stays first: an excerpt put back
+    there is checked like any other.
+    """
+    root = pathlib.Path(root)
+    pages = [root / "README.md"] + sorted((root / "docs").glob("*.md"))
+    return [page for page in pages if page.exists()]
 
 
 def console_block(readme, which=0):
@@ -166,12 +184,14 @@ def main(arguments=None):
               "  python main.py --target http://localhost:11434/api/generate"
               " --probe-target > probe.log\n"
               "  python check_excerpt.py run.log probe.log\n\n"
-              "One log per console block in the README; a block no log "
+              "One log per console block in the README and docs/; a "
+              "block no log "
               "covers is reported\nas unverified, because an excerpt nobody "
               "checks is the defect.\n")
         return 2
 
-    readme = pathlib.Path("README.md").read_text(encoding="utf-8")
+    readme = "\n".join(page.read_text(encoding="utf-8")
+                       for page in excerpt_pages())
     logs = {name: pathlib.Path(name).read_text(encoding="utf-8",
                                                errors="replace")
             for name in arguments}

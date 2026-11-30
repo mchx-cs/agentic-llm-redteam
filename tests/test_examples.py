@@ -94,7 +94,8 @@ class TestEveryExampleIsThePAIROfASourceAndItsRendering:
         present = {path.name for path in EXAMPLES.iterdir()}
         assert present == known, sorted(present - known)
 
-    @pytest.mark.parametrize("document", ["README.md", "CLAUDE.md"])
+    @pytest.mark.parametrize("document", ["README.md", "CLAUDE.md",
+                                          "docs/project-structure.md"])
     def test_a_map_never_names_a_file_this_folder_does_NOT_hold(
             self, document):
         """

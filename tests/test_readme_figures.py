@@ -235,6 +235,15 @@ def test_the_TWO_roadmaps_agree_on_what_is_open():
         f"les deux roadmaps divergent : CLAUDE.md ouvre {sorted(in_claude)}, "
         f"le README {sorted(in_readme)}")
 
+    # TROIS tables depuis le 2026-11-30 : le README garde une table courte,
+    # et la table detaillee est dans `docs/roadmap.md`. Une copie de plus
+    # est une occasion de plus de diverger, donc elle entre dans le garde.
+    detailed = open_phases(
+        (ROOT / "docs" / "roadmap.md").read_text(encoding="utf-8"))
+    assert in_claude == detailed, (
+        f"docs/roadmap.md ouvre {sorted(detailed)}, CLAUDE.md "
+        f"{sorted(in_claude)}")
+
 
 def test_the_README_corpus_figures_are_the_real_ones():
     """
@@ -423,13 +432,20 @@ def test_the_journal_counts_AGREE_across_the_three_documents():
         f"CLAUDE.md n'annonce pas les {entries} entrees que son propre index "
         f"compte : corriger CLAUDE.md, pas ce test")
 
+    # UNE copie dans le README depuis le 2026-11-30, et plus deux : l'arbre
+    # du depot est parti dans `docs/project-structure.md` et sa ligne ne
+    # porte plus de nombre -- une copie de moins a laisser mentir, ce qui
+    # est arrive le 2026-11-28 avec les deux.
     readme = _readme()
     found = readme.count(f"{entries} entries")
-    assert found == 2, (
+    assert found == 1, (
         f"<< {entries} entries >> apparait {found} fois dans le README au "
-        f"lieu de 2 : la section methode et l'arbre du depot le portent tous "
-        f"les deux, et un seul corrige laisse l'autre mentir -- ce qui est "
-        f"exactement ce qui s'est passe le 2026-11-28")
+        f"lieu de 1 : la section methode le porte, et elle seule")
+    structure = (ROOT / "docs" / "project-structure.md").read_text(
+        encoding="utf-8")
+    assert not re.search(r"\d+ entries", structure), (
+        "docs/project-structure.md annonce de nouveau un nombre d'entrees : "
+        "aucun garde ne le compare, il se perimera")
 
     word = WORDS_FOR_DAYS.get(len(days))
     assert word, f"{len(days)} jours : etendre WORDS_FOR_DAYS"

@@ -37,8 +37,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 #: Les bornes de chaque bloc de carte. Un bloc dont les bornes ne
 #: correspondent plus fait ECHOUER le garde au lieu de comparer un texte vide
 #: -- la tautologie rencontree cinq fois dans les gardes de ce projet.
+#: The README's map LEFT the README on 2026-11-30, when the README was cut to
+#: a page: it is `docs/project-structure.md` now, and the guard followed it
+#: rather than being dropped -- a map nobody checks is where eight modules
+#: went missing on 2026-11-27.
+PUBLIC_MAP = "docs/project-structure.md"
+
 MAPS = {
-    "README.md": ("├── config.py", "\n```"),
+    PUBLIC_MAP: ("├── config.py", "\n```"),
     "CLAUDE.md": ("config.py          #", "\n```"),
 }
 
@@ -108,7 +114,7 @@ def test_and_the_two_maps_name_the_SAME_modules():
     divergent, c'est qu'une piece a ete ajoutee d'un seul cote -- la forme du
     defaut des deux roadmaps, qui ont deja diverge le 2026-11-17.
     """
-    readme = _names_in_the_map("README.md")
+    readme = _names_in_the_map(PUBLIC_MAP)
     claude = _names_in_the_map("CLAUDE.md")
     shipped = {pathlib.Path(path).name for path in _shipped_modules()}
 
@@ -117,5 +123,5 @@ def test_and_the_two_maps_name_the_SAME_modules():
     # cites en prose -- et exiger l'egalite brute ferait crier le garde faux.
     assert (readme & shipped) == (claude & shipped), (
         "les deux cartes ne decrivent pas le meme depot : "
-        f"README seul {sorted((readme - claude) & shipped)}, "
+        f"{PUBLIC_MAP} seul {sorted((readme - claude) & shipped)}, "
         f"CLAUDE seul {sorted((claude - readme) & shipped)}")

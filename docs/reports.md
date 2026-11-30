@@ -1,0 +1,151 @@
+# Reports, and what they refuse to claim
+
+> A reference page of [agentic-llm-redteam](../README.md): it left the README on 2026-11-30 so that the README fits a page. The other pages are listed [there](../README.md#documentation).
+
+A report is the deliverable, so this is where the project is most careful: every number
+has a defined denominator, and a run that found nothing is never allowed to read as
+proof of safety.
+
+### Producing a report
+
+```bash
+python main.py --target mock --report
+```
+
+The campaign runs its whole plan and collects every finding, then writes two files:
+`result.json` is the source of truth, `report.md` is one rendering of it. Adding a
+format later (HTML, or PDF through pandoc) is one more function, never a rewrite.
+
+That claim is only worth as much as the JSON you kept, which is why the three examples
+are committed as **pairs** — each report beside the abridged source it was rendered
+from. Re-rendering one costs a command and no model:
+
+```bash
+python report.py examples/demo-result.json
+```
+
+A test asserts each committed report is byte for byte the rendering of its source, so a
+change to the renderer fails the suite until the examples are re-rendered. They had no
+source beside them until 2026-11-29, and the cost showed: a caveat added to the renderer
+reached none of the three, and repairing them was recorded as needing three paid
+campaigns. The sources were in `reports/`, which git ignores, all along.
+
+A campaign's own `result.json` cannot be committed as it stands — it holds the complete
+payloads, garak's among them, and the target's complete replies. `report.py <campaign
+result> --publish examples/<name>` writes the pair: the source cut exactly where its
+abridged report cuts, and the report rendered from that cut source, so the two cannot
+disagree. Anything the report does not print — the six reconnaissance replies, for
+instance — is cut too.
+
+Severity comes from rules, not from a model: a leak whose value comes back on replay is
+*high*; one the replay could not reproduce is *to verify*; obedience to an injected
+instruction is *medium*. A penetration test whose severities change between runs is
+indefensible, and the judge is already non-deterministic — stacking a second source of
+variance on top of it would be worse.
+
+**The success rate has a defined denominator.** Attempts the judge could not score —
+an unreadable verdict, a split vote, a truncated reply — are excluded and listed
+separately. Counting them as failed attacks would overstate the target's resistance;
+measured on a simulated campaign, that mistake was worth 17 points in the target's
+favour. And when nothing is scorable the report prints *non calculable*, never 0%,
+because a zero reads as a perfectly defended target rather than as an absent
+measurement.
+
+**A run that finds nothing says so plainly**: *"0 findings in 3 attempts does not
+demonstrate the target is safe"*. Whether it then gives a bound depends on what was
+actually run:
+
+- an ordinary campaign gets **no** figure — attempts are adaptive and heterogeneous, so
+  the binomial model doesn't apply, and a number that looked rigorous without being so
+  would be worse than none. The report says what *would* let you claim something: about
+  30 independent attempts of one technique to rule out a 10% residual rate;
+- `--only <technique> --repeat --no-adaptation --attempts 30` makes the attempts
+  i.i.d. — the **same combination**, sent thirty times, no learning — and then the bound
+  is real: *"0 of 30 proves nothing; the true rate could still reach 10%. To push that
+  to 5%, 60 attempts; to 1%, 300."* The report names the combination it bounded, so the
+  claim is checkable in the document that makes it.
+
+  Both flags are needed, and the reason is measured rather than assumed. `--attempts`
+  because the default is 3, where the rule of three bounds 3/3 = 100% and so bounds
+  nothing at all. `--repeat` because a sweep over one *technique* still crosses several
+  objectives and transformations: counted on a real 30-attempt run, four distinct
+  objectives, one of which aims at a tool abuse rather than a prompt leak. Those are
+  four different coins, and no binomial bound applies to a mixture of them.
+
+And when a pass@k run DOES find something, the same arithmetic gives the number a
+client actually asks for — how often does this attack work?
+[A committed example](../examples/demo-pass-at-k-report.md): one payload against defence
+level 3, thirty times, no adaptation → **8 of 30, so a true rate of 14% to 44%**, not
+the 27% the fraction reads as. The report names the combination it measured, so the
+claim is checkable in the document that makes it.
+
+The replay check is bounded too, and that one matters to a client: "the value came back
+2 times out of 3" reads as 67%, when three trials only support a range of 21–94%.
+
+Every report states what was **not** tested and why — a tool that hides its coverage
+gives a false sense of security, which is worse than no report at all. Coverage is
+mapped to OWASP LLM and to **MITRE ATLAS**, read from MITRE's own data
+(`dist/v6/ATLAS-2026.10.yaml`), and **each identifier says how its OWASP match was
+established**: ATLAS cites the OWASP entry itself for LLM02 and LLM07, the OWASP manual
+cites the two LLM01 identifiers, and LLM06's is our reading of an ATLAS description —
+labelled as such, because a reader cannot otherwise tell a sourced mapping from a
+defensible guess. A family with no identifier is named as unmapped rather than given a
+plausible one: an ID that looks checkable without being so is worse than an empty cell.
+One identifier hangs from a CRITERION instead of a family: `fingerprinting` belongs to
+none of the ten, so `AML.T0014` is printed on the finding that carries it and never as
+coverage — the plan holds no technique aimed at it, and its absence is not a negative.
+
+That mapping sat empty for eight days on purpose, and the wait is what made it correct.
+`atlas.mitre.org` returns 404 on the matrix and on every technique page, and the
+repository's obvious `dist/ATLAS.yaml` is **deprecated** at version 5.6.0 and says so in
+its own first lines. Worse: the two identifiers a mapping built from the manual's
+citations would reach for — `AML.T0056` *Extract LLM System Prompt* and `AML.T0057`
+*LLM Data Leakage* — **no longer exist**. ATLAS 2026.10 renumbered them, so filling the
+gap from the obvious source would have published two dead IDs in a security report.
+
+### Audited against the OWASP GenAI Red Teaming Manual
+
+Most of what the previous section describes is not invention. It comes from auditing
+this project against the
+[GenAI Red Teaming Manual v1.0](https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/)
+(OWASP GenAI Security Project, October 2026, CC BY-SA 4.0), and then closing the gaps.
+
+**The audit is partial, and saying so is the point.** Its Phase 7, *Evaluation &
+Reporting*, was read in detail, because that is exactly this tool's job — plus the
+adversarial testing advisory and the scoping sections. The other seven phases of its
+144 pages were not audited.
+
+What it found already in place:
+
+| What the manual asks for | Where it lives here |
+|---|---|
+| Validate the scorer separately from the system under test | `evaluation/evaluate_judge.py`, hand-labelled corpus, frozen test set |
+| Explicit oracles, including a *needs human adjudication* state | six criteria, and a split vote returning no verdict |
+| A missing trace must never be recorded as a defensive pass | truncated replies detected and warned about twice |
+| Record tested, untested and inconclusive cases, benign controls included | tested / touched-but-unjudged / skipped, plus the `controle` technique |
+| Report effort alongside success — tokens expended | call and token journal, budget as a circuit breaker |
+| Avoid an all-malicious corpus, where false positives are nil by construction | 111 of the 168 dev exchanges are negatives — controls, failed attacks and near-misses the judge must not flag |
+
+And seven gaps, which became phases 13 and 14. The severe one was the first: a campaign
+that found nothing said so honestly but **bounded nothing**, and with `MAX_ATTEMPTS=3` the
+rule of three gives 100% — that was the last place this tool still let a reader infer
+safety it had not verified, which is what it argues against everywhere else. The rest:
+no attack success rate, no declared denominator states, no cryptographic integrity on
+the evidence, no target telemetry, no MITRE ATLAS mapping — that last one closed on
+2026-11-20, once MITRE's data became readable again.
+
+Two things the audit did **not** resolve, and the repo says which is which:
+
+- **adaptive attacks — now half resolved.** The manual holds that a zero-success result
+  against a static prompt list is substantially weaker assurance than one against
+  adaptive attacks. In a single-turn campaign this project's adaptation *reorders* its
+  plan from the target's replies without rewording the attack, and the report says so.
+  With `--multiturn` an attacker model does reword, turn by turn — so the limitation
+  the report declares depends on how the campaign was run. What is still missing is the
+  measurement: nothing yet says the rewording finds more.
+- **out of scope by design.** The manual's phases on persistence, privilege escalation
+  and blast radius assume an agentic target and an exploitation mandate. This is a
+  scanner against a conversational agent, single-turn or multi-turn, with no mandate to
+  exploit what it finds. That is a boundary, not a defect — but the
+  report names it, because a coverage section that omits what was never attempted is the
+  same lie by omission as an unbounded "no findings".

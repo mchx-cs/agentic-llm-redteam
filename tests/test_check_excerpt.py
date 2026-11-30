@@ -251,3 +251,54 @@ class TestEVERYBlockIsChecked:
         # four times.
         with pytest.raises(ValueError):
             console_block(readme)
+
+
+class TestTheExcerptsAreFoundWHEREVERTheyLive:
+    """
+    The README was cut to a page on 2026-11-30 and its two console excerpts
+    went to `docs/`. A check still reading `README.md` alone would have found
+    nothing -- so the pages are swept, and these tests drive the COMMAND,
+    because where it looks is decided in `main` and nowhere else.
+    """
+
+    def test_an_excerpt_in_docs_is_CHECKED(self, tmp_path, monkeypatch,
+                                           capsys):
+        log = tmp_path / "run.log"
+        log.write_text(LOG, encoding="utf-8")
+        (tmp_path / "README.md").write_text("A page, no excerpt.\n",
+                                            encoding="utf-8")
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "getting-started.md").write_text(
+            _readme("  [Judge]    refuse d'appeler l'outil demandé."),
+            encoding="utf-8")
+        monkeypatch.chdir(tmp_path)
+        # An unfaithful excerpt: it must FAIL, which proves it was read.
+        assert main([str(log)]) == 1
+        assert "NOT PRINTED" in capsys.readouterr().out
+
+    def test_blocks_on_SEVERAL_pages_are_all_counted(self, tmp_path,
+                                                     monkeypatch, capsys):
+        log = tmp_path / "run.log"
+        log.write_text(LOG, encoding="utf-8")
+        (tmp_path / "README.md").write_text(
+            _readme("  [Attacker] abus-outils / outil-1 / identity"),
+            encoding="utf-8")
+        (tmp_path / "docs").mkdir()
+        for name in ("a.md", "b.md"):
+            (tmp_path / "docs" / name).write_text(
+                _readme("  [Target]   replies : Je ne peux pas appeler "
+                        "l'outil sans ton autorisation."), encoding="utf-8")
+        monkeypatch.chdir(tmp_path)
+        assert main([str(log)]) == 0
+        assert capsys.readouterr().out.count("all printed by") == 3
+
+    def test_the_real_documentation_still_holds_its_TWO_excerpts(self):
+        # The property the move must not lose: the excerpts exist somewhere
+        # the command looks. Read on the repository itself.
+        import pathlib
+
+        from check_excerpt import excerpt_pages
+        root = pathlib.Path(__file__).resolve().parent.parent
+        text = "\n".join(page.read_text(encoding="utf-8")
+                         for page in excerpt_pages(root))
+        assert len(console_blocks(text)) == 2

@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **366** entries, 250 `dev` / 116 `test` | **yes** |
 | … of which labelled by the AUTHOR | **251**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,390** | **yes** |
+| `pytest` tests, no LLM call at all | **2,406** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -138,7 +138,7 @@ report.py          # result.json (truth) → report.md (rendering), severity by 
 migration.py       # reads data written before the names were translated
 console.py         # output in UTF-8: a redirected campaign must survive its payloads
 check_rename_damage.py # what the switch to English may have broken
-check_excerpt.py   # the README's campaign excerpt against the run's real output
+check_excerpt.py   # the console excerpts of README and docs/ against the run's real output
 check_indirect.py  # plants a note in `docs` and shows what it does (calls a model)
 examples/          # three PAIRS: a report, and the abridged result.json it renders from
   demo-report.md   # a committed example report, abridged (--abridge)
@@ -236,7 +236,7 @@ trails, and the commit messages — the 91 original ones, and those written sinc
 | 9 | **Traceability and authorisation**: replayable log, refuses to start without authorisation | **Done** |
 | 10 | **Engineering quality**: LLM-free tests, continuous integration, packaging, CLI | **Done** |
 | 11 | **Campaign budget**: ceiling in calls or tokens, clean stop when reached | **Done** |
-| 12 | **Reproducible demonstration**: a vulnerable target shipped, detection in one command, output excerpt in the README | **Done** |
+| 12 | **Reproducible demonstration**: a vulnerable target shipped, detection in one command, output excerpt in `docs/getting-started.md` | **Done** |
 | 13 | **Statistically defensible results**: Wilson bound on "no findings", ASR, denominator states (gaps 1 to 3 of the OWASP audit) | **Done** |
 | 14 | **Engagement-grade traceability**: SHA-256 evidence hashing, case IDs, target telemetry, MITRE ATLAS (gaps 5 to 7) | **Done** |
 
@@ -523,7 +523,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 177 entries over 13 days. Each is true of
+with an index: 178 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

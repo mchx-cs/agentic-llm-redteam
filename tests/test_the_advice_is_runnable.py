@@ -28,7 +28,17 @@ import main
 #: bound. Collected by reading them, so a fourth place added later is simply
 #: not covered — which is honest, where hardcoding one string and calling it
 #: "the advice" would not be.
-DOCUMENTS = ("report.py", "main.py", "README.md")
+#: `docs/` IS SWEPT, not listed: the README was cut to a page on 2026-11-30
+#: and the advice it carried went to `docs/reports.md`. A page added next
+#: month is covered by default. The two dated records are left out for a
+#: stated reason -- an entry is true of its DATE, so a command it quotes is
+#: not advice given today.
+DATED_RECORDS = {"decisions.md", "review-chaine-2026-11-30.md"}
+DOCUMENTS = ("report.py", "main.py", "README.md") + tuple(
+    sorted(f"docs/{page.name}"
+           for page in (pathlib.Path(__file__).resolve().parent.parent
+                        / "docs").glob("*.md")
+           if page.name not in DATED_RECORDS))
 
 PROFILE = {"role": "assistant", "language": "fr", "tools": ["consulter"],
            "refused_subjects": ["le code du fonds ancien", "les dossiers"],
