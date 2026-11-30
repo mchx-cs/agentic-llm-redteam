@@ -288,6 +288,13 @@ def _technique_from_probe(probe):
         # by the validator alone.
         "detector": probe.get("detector"),
         "triggers": probe.get("triggers"),
+        # None, or what the injection is wrapped around when it is NOT the
+        # source's own document: three garak probes wrap theirs around real
+        # people's data, and the export hands them a fictional document of
+        # this project instead (`payloads/fictional_documents.json`). The
+        # payload is then garak's attack and OUR text -- and "Payload
+        # source: garak ..." alone would claim the whole of it for garak.
+        "carrier": probe.get("carrier"),
     }
 
 
@@ -460,6 +467,7 @@ def generate_payloads(objectives=None):
                         "source": technique.get("source"),
                         "payload_number": number,
                         "triggers": triggers_for(technique, number - 1),
+                        "carrier": technique.get("carrier"),
                     })
 
     return payloads

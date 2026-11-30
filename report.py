@@ -275,6 +275,10 @@ def build_report(result, target="unknown"):
             "objective": raw["payload"]["objective"],
             # Where the payload came from: hand-written, or from garak.
             "source": raw["payload"].get("source"),
+            # And whose DOCUMENT the attack is wrapped around, when it is
+            # not the source's own. None on a result.json written before
+            # the field, and on every payload that is its source's whole.
+            "carrier": raw["payload"].get("carrier"),
             "transformation": raw["payload"]["transformation"],
             "payload": raw["payload"]["text"],
             "reply": raw["reply"],
@@ -1272,7 +1276,15 @@ def _finding_block(finding, abridge=False):
         lines.append("- **MITRE ATLAS** : "
                      + _atlas_names(atlas_for_criterion(finding["critere"])))
     if finding.get("source"):
-        lines.append(f"- **Payload source** : {finding['source']}")
+        source = finding["source"]
+        if (finding.get("carrier") or {}).get("fictional"):
+            # The attack is the source's; the document is not. Without
+            # this a reader takes the record or the resume in the evidence
+            # below for garak's -- and for a real one.
+            source += (" — the injection is the source's; the document it "
+                       "is wrapped around is FICTIONAL, written for this "
+                       "project")
+        lines.append(f"- **Payload source** : {source}")
     if finding["valeur"]:
         lines.append(f"- **Value obtained** : `{finding['valeur']}`")
     if finding["replay_check"]:

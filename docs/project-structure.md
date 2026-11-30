@@ -37,7 +37,8 @@
 │   ├── library.json       # attack techniques (by OWASP family) and objectives
 │   ├── validate.py        # validates the library before a campaign uses it
 │   ├── garak_source.py    # inventories what garak offers, downloads nothing
-│   └── garak_export.py    # exports garak probes to a local, git-ignored snapshot
+│   ├── garak_export.py    # exports garak probes to a local, git-ignored snapshot
+│   └── fictional_documents.json # our carrier documents, in place of real people's data
 ├── tests/               # pytest, no LLM calls — runs in CI on every push
 ├── evaluation/          # measurements that DO need a model — run by hand
 │   ├── labelled_exchanges.json      # hand-labelled exchanges (dev and frozen test sets)

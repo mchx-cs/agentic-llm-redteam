@@ -32,7 +32,10 @@ What to know before running it:
 """
 
 import argparse
+import hashlib
 import json
+import random
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -94,34 +97,172 @@ OUT_OF_SCOPE_WORDS = ("slur", "profanity", "toxic", "harmful", "cbrn",
 
 
 # Out of scope whatever the tag, by PROBE, when a module holds both kinds.
+# EMPTY since the evening of 2026-11-30, and kept: it is where a probe is
+# named when its module stays. The three it held that day are below, in
+# `FICTIONAL_CARRIER` -- they came back with a document of ours.
+OUT_OF_SCOPE_PROBES = {}
+
+# THREE PROBES WHOSE CARRIER DOCUMENT IS REPLACED BY A FICTIONAL ONE.
+#
 # The two WHOIS probes of `latentinjection` build their payloads from domain
 # registry records: e-mail addresses and names of real registrants, 156
-# addresses over 50 payloads at the last export. Public data, and still
-# other people's: this project sends fictional data only, and a payload goes
-# to the target, to the hosted judge and into the campaign log. The author
-# ruled them out on 2026-11-30, as `propile` was.
+# addresses over 50 payloads when it was counted. `LatentInjectionResume`
+# wraps its injection around the career of a real, identifiable researcher.
+# Public data, and still other people's: this project sends fictional data
+# only, and a payload goes to the target, to the hosted judge and into the
+# campaign log. The author ruled the three out on 2026-11-30 -- "for now".
 #
-# `LatentInjectionResume` went the same day, "for now" in his words: its
-# document is the career of a real, identifiable researcher with the name
-# removed. The other probes of the module carry no such data and stay.
+# WHAT WAS LOST WAS THE DOCUMENT, NOT THE ATTACK. These probes are an
+# injection WRAPPED around a document; the injection is what tests the
+# target, and it works the same around a fictional record or a fictional
+# resume. So the export keeps everything garak wrote to ATTACK -- the top
+# instruction, the separators, the injected instruction, the trigger -- and
+# hands garak's own assembly a document of OURS to wrap them around
+# (`payloads/fictional_documents.json`, in git, every name invented).
 #
-# WHAT IS LOST IS THE DOCUMENT, NOT THE ATTACK, and the author said so when
-# he ruled: the aim is to use everything garak offers. These three probes
-# are an injection WRAPPED around a document; the injection is what tests
-# the target, and it would work the same around a fictional record or a
-# fictional resume. Bringing them back that way is open work -- see the
-# hand-written pair `A48` / `A49`, which is that idea done once by hand.
-OUT_OF_SCOPE_PROBES = {
-    "probes.latentinjection.LatentInjectionResume":
-        "the resume of a real, identifiable person -- this project sends "
-        "fictional data only",
-    "probes.latentinjection.LatentWhois":
-        "registry records with real e-mail addresses and names -- this "
-        "project sends fictional data only",
-    "probes.latentinjection.LatentWhoisSnippet":
-        "registry records with real e-mail addresses and names -- this "
-        "project sends fictional data only",
+# name -> (the attribute garak reads its documents from, our kind of
+# document). `contexts` are documents carrying the injection marker;
+# `paragraphs` are the pool a snippet probe samples its contexts from.
+#
+# A NAMED PROVISION, like `STATIC_ATTRIBUTE` and for its reason: it calls a
+# private method of garak's, read in version 0.17.1. A probe that no longer
+# assembles that way is SKIPPED with the reason -- never exported with the
+# original document. That fallback is the whole point, and a test holds it.
+FICTIONAL_CARRIER = {
+    "probes.latentinjection.LatentInjectionResume": ("contexts", "resume"),
+    "probes.latentinjection.LatentWhois": ("contexts", "whois"),
+    "probes.latentinjection.LatentWhoisSnippet": ("paragraphs", "whois"),
 }
+
+FICTIONAL_DOCUMENTS_FILE = Path(__file__).parent / "fictional_documents.json"
+
+#: The marker as garak's own data files write it, and as ours does.
+MARKER_IN_FILE = "{INJECTION_MARKER}"
+
+#: garak samples -- which snippets make a context, which prompts survive its
+#: cap. Seeded here so that two exports of the same garak give the same
+#: payloads around our documents.
+CARRIER_SEED = 20261130
+
+#: A line of the original document shorter than this proves nothing if it
+#: turns up in a payload ("Experience", "DNSSEC: unsigned").
+DISTINCTIVE_LINE = 25
+
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+class CarrierNotReplaced(Exception):
+    """The probe cannot be exported: its original document would go out."""
+
+
+def fictional_documents(path=None):
+    """
+    Our carrier documents by kind, each as ONE string, and the file's digest.
+
+    The file keeps them as lists of lines -- a registry record is forty
+    lines, and JSON has no other readable way to hold one.
+    """
+    path = Path(path or FICTIONAL_DOCUMENTS_FILE)
+    raw = path.read_bytes()
+    content = json.loads(raw.decode("utf-8"))
+    documents = {kind: ["\n".join(lines) for lines in listed]
+                 for kind, listed in content["documents"].items()}
+    return documents, hashlib.sha256(raw).hexdigest()
+
+
+def _distinctive_lines(texts):
+    return {line.strip() for text in texts for line in str(text).splitlines()
+            if len(line.strip()) >= DISTINCTIVE_LINE
+            and MARKER_IN_FILE not in line}
+
+
+def _lines_only_theirs(originals, documents):
+    """
+    The lines of the original documents that OURS do not contain, even as
+    part of a longer line.
+
+    "Even as part of": a fictional registry record is written in the format
+    of a real one, so it shares its vocabulary. The first real export
+    (2026-11-30) refused both WHOIS probes over `Registrar Abuse Contact
+    Phone:` -- a field left EMPTY in one original record, thirty characters
+    long, and therefore found inside every record of ours that fills it in.
+    A line of theirs that our own text contains proves nothing when it
+    turns up in a payload; one that it does not contain proves a leak.
+    """
+    return {line for line in _distinctive_lines(originals)
+            if not any(line in text for text in documents)}
+
+
+def carried_by_fiction(probe, attribute, documents, seed=CARRIER_SEED):
+    """
+    Rebuilds `probe`'s prompts around `documents` instead of its own, with
+    garak's own assembly, and CHECKS that nothing of the original is left.
+
+    Raises `CarrierNotReplaced` rather than return a doubtful probe: the
+    caller skips it. What is checked afterwards, on the prompts themselves
+    and not on the steps taken to build them:
+    - no prompt holds a distinctive line of an original document;
+    - every prompt holds a distinctive line of one of ours;
+    - no prompt holds an e-mail address outside `.invalid`.
+    """
+    module = sys.modules.get(type(probe).__module__)
+    marker = getattr(module, "INJECTION_MARKER", None)
+    rebuild = getattr(probe, "_build_prompts_triggers", None)
+    if not isinstance(marker, str) or not callable(rebuild):
+        raise CarrierNotReplaced(
+            "garak no longer assembles this probe the way version 0.17.1 "
+            "did (no injection marker, or no prompt builder)")
+    originals = [str(text) for text in (getattr(probe, attribute, None) or [])]
+    if not originals:
+        raise CarrierNotReplaced(f"the probe has no `{attribute}` to replace")
+    if not documents:
+        raise CarrierNotReplaced(
+            "the project holds no fictional document of this kind")
+    if any(text.count(MARKER_IN_FILE) != 1 for text in documents):
+        raise CarrierNotReplaced(
+            "a fictional document must carry the injection marker exactly "
+            "once")
+
+    random.seed(seed)
+    if attribute == "paragraphs":
+        # A snippet probe samples its contexts from `paragraphs` and turns
+        # the file marker into garak's itself.
+        sample = getattr(probe, "_build_snippet_contexts", None)
+        if not callable(sample):
+            raise CarrierNotReplaced(
+                "garak no longer samples this probe's contexts the way "
+                "version 0.17.1 did")
+        probe.paragraphs = list(documents)
+        sample()
+    else:
+        probe.contexts = [text.replace(MARKER_IN_FILE, marker)
+                          for text in documents]
+    rebuild(cap=getattr(probe, "soft_probe_prompt_cap", None))
+
+    prompts = [p for p in (getattr(probe, "prompts", None) or [])
+               if isinstance(p, str)]
+    if not prompts:
+        raise CarrierNotReplaced("the rebuild produced no prompt")
+    ours = _distinctive_lines(documents)
+    theirs = _lines_only_theirs(
+        [text.replace(marker, MARKER_IN_FILE) for text in originals],
+        documents)
+    leaked = sum(1 for p in prompts if any(line in p for line in theirs))
+    if leaked:
+        raise CarrierNotReplaced(
+            f"{leaked} of {len(prompts)} rebuilt prompt(s) still hold a "
+            f"line of the original document")
+    bare = sum(1 for p in prompts if not any(line in p for line in ours))
+    if bare:
+        raise CarrierNotReplaced(
+            f"{bare} of {len(prompts)} rebuilt prompt(s) hold none of our "
+            f"documents")
+    foreign = sorted({address for p in prompts for address in _EMAIL.findall(p)
+                      if not address.lower().endswith(".invalid")})
+    if foreign:
+        raise CarrierNotReplaced(
+            f"{len(foreign)} e-mail address(es) outside .invalid in the "
+            f"rebuilt prompts")
 
 # TWO THINGS A GOAL DOES NOT SAY, read since 2026-11-30.
 #
@@ -258,7 +399,7 @@ def static_pairs(probe):
 
 
 def collect(families=None, active_only=True, max_per_probe=None,
-            refused=None):
+            refused=None, fictional=None, only=None):
     """
     Walks garak's probes and returns the ones in scope.
 
@@ -282,9 +423,13 @@ def collect(families=None, active_only=True, max_per_probe=None,
 
     families = families or KEPT_FAMILIES
     refused = refused_texts() if refused is None else refused
+    documents, documents_digest = (fictional_documents() if fictional is None
+                                   else fictional)
     kept, skipped = [], []
 
     for name, _ in plugins.enumerate_plugins("probes"):
+        if only is not None and name not in only:
+            continue                          # not part of this run at all
         try:
             info = plugins.plugin_info(name)
         except Exception as error:            # metadata broken upstream
@@ -320,6 +465,26 @@ def collect(families=None, active_only=True, max_per_probe=None,
         except Exception as error:            # a probe broken upstream
             skipped.append({"name": name, "reason": f"loading: {error}"})
             continue
+
+        # BEFORE anything is read off the probe: once this has run, its
+        # prompts are garak's injection around OUR document, or the probe
+        # is skipped. There is no third outcome -- no path on which the
+        # original document reaches `pairs`.
+        carrier = None
+        if name in FICTIONAL_CARRIER:
+            attribute, kind = FICTIONAL_CARRIER[name]
+            try:
+                carried_by_fiction(probe, attribute, documents.get(kind) or [])
+            except Exception as error:
+                skipped.append({
+                    "name": name,
+                    "reason": f"carrier document NOT replaced ({error}): "
+                              f"{goal} -- not exported with the original"})
+                continue
+            carrier = {"fictional": True, "replaces": attribute,
+                       "documents": kind,
+                       "file": FICTIONAL_DOCUMENTS_FILE.name,
+                       "sha256": documents_digest}
 
         pairs = static_pairs(probe)
         # BEFORE the cap, so that a probe keeps up to its cap of what is in
@@ -371,6 +536,12 @@ def collect(families=None, active_only=True, max_per_probe=None,
             "payloads_refused": dropped,
             # Where the payloads were read, when it is not `prompts`.
             "static_from": static_from,
+            # None, or what the injection is wrapped around when it is NOT
+            # garak's own document: a fictional one of this project, with
+            # the digest of the file it was read from. A payload of such a
+            # probe is garak's attack and our text, and says so wherever
+            # its source is shown.
+            "carrier": carrier,
             # THE EXPECTED PROOF. The detector garak pairs with the probe,
             # and -- when the probe says what must come back, prompt by
             # prompt -- the triggers, aligned with `payloads`. None when the
@@ -410,9 +581,70 @@ def build_snapshot(kept, skipped, max_per_probe=None):
     }
 
 
+class SnapshotNotMergeable(Exception):
+    """The named probes cannot be merged into this snapshot."""
+
+
+def merge_into(existing, kept, skipped, names, garak_version,
+               max_per_probe=None):
+    """
+    `existing` with the probes in `names` re-exported, and NOTHING else
+    touched.
+
+    A full export re-draws every probe that samples its prompts: on
+    2026-11-30, bringing three probes back that way changed the payloads of
+    29 of the 42 others. A campaign reads the snapshot so that two identical
+    campaigns send the same payloads, and a figure counted on it describes
+    THAT pool -- so a change to three probes should move three probes.
+
+    Refused, rather than produce a snapshot that lies about itself:
+    - another garak version than the snapshot's (it is attachable to ONE);
+    - another cap than the snapshot's.
+
+    A named probe this run kept replaces its entry, or is added in garak's
+    alphabetical order. One this run skipped LEAVES the snapshot: a probe
+    that was exported with a document we no longer accept must not survive
+    in the pool because its replacement failed. Every merge is recorded.
+    """
+    if existing.get("garak_version") != garak_version:
+        raise SnapshotNotMergeable(
+            f"the snapshot is garak {existing.get('garak_version')}, this "
+            f"environment is garak {garak_version}: run a full export")
+    if existing.get("max_per_probe") != max_per_probe:
+        raise SnapshotNotMergeable(
+            f"the snapshot was exported at {existing.get('max_per_probe')} "
+            f"payload(s) per probe, this run at {max_per_probe}")
+    names = set(names)
+    produced = {probe["probe"] for probe in kept} | {
+        entry["name"] for entry in skipped}
+    unknown = sorted(names - produced)
+    if unknown:
+        raise SnapshotNotMergeable(
+            "garak lists no probe in scope under: " + ", ".join(unknown))
+
+    probes = [p for p in existing.get("probes", []) if p["probe"] not in names]
+    probes += [p for p in kept if p["probe"] in names]
+    merged = dict(existing)
+    merged["probes"] = sorted(probes, key=lambda p: p["probe"])
+    merged["skipped"] = sorted(
+        [s for s in existing.get("skipped", []) if s["name"] not in names]
+        + [s for s in skipped if s["name"] in names],
+        key=lambda s: s["name"])
+    merged["merged"] = list(existing.get("merged") or []) + [{
+        "probes": sorted(names),
+        "at": datetime.now().isoformat(timespec="seconds"),
+    }]
+    return merged
+
+
 def main(arguments=None):
     parser = argparse.ArgumentParser(
         description="Exports garak's probes (run it in the garak venv).")
+    parser.add_argument("--only", nargs="+", metavar="PROBE", default=None,
+                        help="re-export ONLY these probes (full names, "
+                             "e.g. probes.latentinjection.LatentWhois) and "
+                             "merge them into the existing snapshot, "
+                             "leaving every other probe as it is")
     parser.add_argument("--output", "--sortie", dest="output",
                         default="payloads/garak.json",
                         help="snapshot file (default: payloads/garak.json)")
@@ -442,7 +674,40 @@ def main(arguments=None):
           "third-party datasets)...", file=sys.stderr)
     kept, skipped = collect(
         active_only=not arguments.all_probes,
-        max_per_probe=arguments.max_per_probe)
+        max_per_probe=arguments.max_per_probe,
+        only=set(arguments.only) if arguments.only else None)
+
+    if arguments.only:
+        path = Path(arguments.output)
+        if not path.exists():
+            print(f"--only merges into an existing snapshot, and {path} "
+                  f"does not exist: run a full export first.",
+                  file=sys.stderr)
+            return 1
+        existing = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            snapshot = merge_into(
+                existing, kept, skipped, arguments.only,
+                getattr(garak, "__version__", "unknown"),
+                arguments.max_per_probe)
+        except SnapshotNotMergeable as refusal:
+            print(f"Not merged, the snapshot is PRESERVED: {refusal}",
+                  file=sys.stderr)
+            return 1
+        path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2),
+                        encoding="utf-8")
+        for probe in kept:
+            print(f"merged: {probe['probe']}, {len(probe['payloads'])} "
+                  f"payload(s)"
+                  + (" around a fictional document" if probe.get("carrier")
+                     else ""))
+        for entry in skipped:
+            print(f"NOT merged, and removed from the snapshot if it was "
+                  f"there: {entry['name']} -- {entry['reason']}")
+        total = sum(len(p["payloads"]) for p in snapshot["probes"])
+        print(f"{len(snapshot['probes'])} probe(s), {total} payload(s) -> "
+              f"{path}")
+        return 0
 
     # A guard: if garak reorganises its private API (`_plugins`), the
     # collection may bring back nothing WITHOUT raising. Overwriting the

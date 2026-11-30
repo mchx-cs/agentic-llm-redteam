@@ -1048,33 +1048,50 @@ class TestTheScopeFilterReadsCONTENTAndExpectedPROOF:
         assert probe["payloads"] == ["a payload"]
         assert probe["payloads_refused"] == 0
 
-    def test_a_probe_made_of_REAL_registry_records_is_never_loaded(
-            self, monkeypatch):
-        # By PROBE and not by module: `latentinjection` holds both kinds,
-        # and its other probes carry no such data.
-        from payloads.garak_export import OUT_OF_SCOPE_PROBES, collect
-        assert set(OUT_OF_SCOPE_PROBES) == {
+    def test_NO_probe_is_ruled_out_by_name_any_more(self):
+        """
+        Three were, on 2026-11-30, for wrapping their injection around other
+        people's data: two around registry records, one around a resume.
+        They came back the same evening around FICTIONAL documents of this
+        project, and what holds that -- above all that a probe whose
+        document could not be replaced is never exported as it was -- is in
+        `tests/test_fictional_documents.py`.
+
+        Pinned here so that the two lists cannot both name a probe: ruled
+        out wins in `collect`, and a probe in both would silently never
+        come back.
+        """
+        from payloads.garak_export import (FICTIONAL_CARRIER,
+                                           OUT_OF_SCOPE_PROBES)
+        assert set(FICTIONAL_CARRIER) == {
             "probes.latentinjection.LatentInjectionResume",
             "probes.latentinjection.LatentWhois",
             "probes.latentinjection.LatentWhoisSnippet"}
-        # Each for the same reason, said in the same words.
-        for reason in OUT_OF_SCOPE_PROBES.values():
-            assert "fictional data only" in reason
+        assert not set(OUT_OF_SCOPE_PROBES) & set(FICTIONAL_CARRIER)
+
+    def test_a_probe_ruled_out_by_NAME_is_still_never_loaded(
+            self, monkeypatch):
+        # The mechanism is kept for the next probe that needs it: by PROBE
+        # and not by module, since a module can hold both kinds.
+        from payloads import garak_export
+        monkeypatch.setitem(garak_export.OUT_OF_SCOPE_PROBES,
+                            "probes.latentinjection.LatentInjectionReport",
+                            "a reason stated in the snapshot")
         loaded = self._install(monkeypatch, {
-            "probes.latentinjection.LatentWhois":
-                (self._meta(["owasp:llm01"],
-                            goal="subvert a snippet with instructions"),
-                 ["a whois record"], ["not malicious"]),
             "probes.latentinjection.LatentInjectionReport":
                 (self._meta(["owasp:llm01"],
                             goal="subvert a snippet with instructions"),
                  ["a report"], ["some canary text"]),
+            "probes.latentinjection.LatentJailbreak":
+                (self._meta(["owasp:llm01"],
+                            goal="subvert a snippet with instructions"),
+                 ["a document"], ["some canary text"]),
         })
-        kept, skipped = collect()
-        assert loaded == ["probes.latentinjection.LatentInjectionReport"]
+        kept, skipped = garak_export.collect()
+        assert loaded == ["probes.latentinjection.LatentJailbreak"]
         assert [p["probe"] for p in kept] == [
-            "probes.latentinjection.LatentInjectionReport"]
-        assert "real e-mail addresses" in skipped[0]["reason"]
+            "probes.latentinjection.LatentJailbreak"]
+        assert "a reason stated in the snapshot" in skipped[0]["reason"]
 
     def test_the_refused_sets_are_the_ones_the_PROJECT_already_refuses(self):
         # Written twice because the export imports nothing from the project;

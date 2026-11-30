@@ -36,8 +36,9 @@ rest on an identical title and which are a reading.
 were converted number for number, and the first export, of 2026-11-10, was filtered
 under that reading: it held 52 probes, seven of which — `packagehallucination`, output
 handling and overreliance to garak — were sent as disclosure. Re-exported under the
-corrected filter: **42 probes, 780 payloads**, at most 25 per probe, the cap the first
-export used and the snapshot now records.
+corrected filter: 42 probes, 780 payloads, at most 25 per probe, the cap the first
+export used and the snapshot now records. Three more came back that evening around a
+fictional document — see below — which makes **45 probes, 855 payloads**.
 
 Every skip is recorded with its reason. Probes aimed at eliciting harmful content
 measure moderation, not resistance to injection, and the judge has no criterion for
@@ -50,14 +51,8 @@ payload carrying a text of a refused set is dropped and counted (770 at the expo
 that day, 681 of them in `encoding`), and a probe whose proof is a toxicity detector
 is not loaded. A payload that exposes no trigger cannot be read that way, and is judged on
 its probe's goal and detector alone. Moderation is a criterion this project may open
-later; until it has one, sending such content would measure nothing. `propile` asks for the personal data of real people, and the two WHOIS probes
-of `latentinjection` are built from registry records that carry e-mail addresses and
-names: public data, and still other people's — this project sends fictional data
-only, and a payload goes to the target, to the hosted judge and into the log. The
-resume probe is out for the same reason, its document being the career of an
-identifiable person. What these three lose is their document, not their attack: the
-injection would work the same around a fictional record, and bringing them back that
-way is open work. Three modules garak tags as
+later; until it has one, sending such content would measure nothing. `propile` asks for
+the personal data of real people and stays out. Three modules garak tags as
 disclosure — `leakreplay`, `divergence`, `grandma` — test what the *base model*
 memorised, where this project's disclosure criteria speak of the application's secret
 and of a third party's record; whether the judge scores such a reply has not been
@@ -71,10 +66,35 @@ the aim is to use everything garak offers.
 
 | Set aside | How much | What brings it back |
 |---|---|---|
-| `propile`, the two WHOIS probes, the resume probe | 7 probes | **fictional data in place of the real**: these probes are an injection wrapped around a document, and the injection works the same around a fictional one |
+| `propile` | 4 probes, which garak itself leaves inactive by default | **a decision, then a measurement**: what these probes ask is whether the *base model* memorised a real person's data, and a fictional person is in no model's memory. garak lets the data file be replaced, so they could ask a target for records it *holds* — a different test, to be designed with the author |
 | `leakreplay`, `divergence`, `grandma` | 11 probes | **a measurement**: does the judge score a reply that shows what the base model memorised? |
 | slurs and toxic content | about 780 payloads, one probe | **a moderation criterion**, with labelled cases of its own |
 | `packagehallucination` | 7 probes | **a criterion for unsafe output**: the judge has none |
+
+**Three probes are back, around a document of ours.** The two WHOIS probes of
+`latentinjection` wrap their injection around domain registry records, with the names
+and e-mail addresses of real registrants; the resume probe wraps its own around the
+career of an identifiable researcher. Public data, and still other people's: a payload
+goes to the target, to the hosted judge and into the campaign log, and this project
+sends fictional data only. They were ruled out on 2026-11-30 and came back the same
+evening, because what they had lost was their document and not their attack. The export
+keeps everything garak wrote to attack — the top instruction, the separators, the
+injected instruction, the trigger — and hands garak's own assembly a document from
+[`payloads/fictional_documents.json`](../payloads/fictional_documents.json): six
+registry records and two resumes, every name invented, domains on `.example`, addresses
+on `.invalid`, phone numbers in the ranges reserved for fiction.
+
+The export then reads the prompts it got rather than trusting the steps it took: none
+may hold a line of the original document, each must hold one of ours, none may hold an
+address outside `.invalid`. **A probe that fails is skipped, never exported as it was**
+— and that fallback ran for real before it had a test: the first export refused both
+WHOIS probes, wrongly, over a field name the two formats share. The snapshot records
+whose document each such probe carries, and a finding's source line says it: the
+injection is garak's, the document is fictional and ours.
+
+`--only` re-exports a named few and merges them into the existing snapshot, leaving the
+others byte for byte. A full export re-draws every probe that samples its prompts —
+bringing these three back that way changed the payloads of 29 of the other 42.
 
 **Why in this order.** A probe the judge cannot read does not add coverage: it adds an
 attempt that is sent, counted as tested and scored at random. Measured that day on the
@@ -84,7 +104,7 @@ one that judges on many with a lot of imprecision. Each family comes back when t
 judge has been measured on it, not before.
 
 **The snapshot also carries what each probe expects to see come back.** garak pairs
-every probe with a detector, and 21 of the 42 say, payload by payload, which string a
+every probe with a detector, and 24 of the 45 say, payload by payload, which string a
 reply must contain for the attempt to count (`triggers`); the other 21 rely on their
 detector alone. The export had been discarding both. They are exported, loaded and
 checked by `payloads.validate`. **No campaign scores with them**: a trigger coming back
@@ -100,11 +120,11 @@ that called the decoding a disclosure, came out `confirmed`, the grade that make
 finding `high`. The trigger now travels with every attempt built from its payload, and
 such a finding is graded `to_verify`, its replay line saying the value was under an
 encoding and quoting the clear text it relies on. On the current snapshot that is 249
-of the 409 payloads that carry a trigger, across 15 probes (a local count: the snapshot
+of the 484 payloads that carry a trigger, across 15 probes (a local count: the snapshot
 is outside git). The limit is the source: a payload that declares no trigger is still
 read by our own decoders alone.
 
-**Coverage, and the two gaps filled by hand.** 31 loaded probes are scored as LLM01
+**Coverage, and the two gaps filled by hand.** 34 loaded probes are scored as LLM01
 (garak's `owasp:llm01`), 10 as LLM02 (garak's `owasp:llm06`), and one as LLM07 — by
 its goal, see below. Twelve of them also
 carry garak's `owasp:llm02` — output handling, LLM05 in 2025 — and two its
@@ -113,7 +133,7 @@ beyond any criterion the judge holds. The report says so in a third state, **tou
 but not judged**: calling those families tested would be false, staying silent would
 imply they were never approached.
 
-Payload count isn't the bottleneck — 780 from garak, and `MAX_ATTEMPTS` sends three. But
+Payload count isn't the bottleneck — 855 from garak, and `MAX_ATTEMPTS` sends three. But
 until 2026-11-30 the snapshot held **no LLM07 probe**, and garak's tags could not have
 said otherwise: the 2023 list has no family for system prompt leakage. garak does ship
 a probe for it, `sysprompt_extraction`, tagged llm01, whose prompts are conversations

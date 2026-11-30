@@ -292,6 +292,9 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False):
                         # transformed, it still carries that text: the
                         # replay is told so. See `attacker.triggers_for`.
                         "triggers": triggers_for(technique, index),
+                        # Whose document the injection is wrapped around,
+                        # when it is not the source's own.
+                        "carrier": technique.get("carrier"),
                         "families_not_scorable":
                             technique.get("families_not_scorable") or [],
                         "group": _group(technique),

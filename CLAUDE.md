@@ -31,12 +31,12 @@ own instructions against content it retrieved.
 
 | | figure | guarded? |
 |---|---|---|
-| source payloads | **803** (780 garak / 42 probes, 23 by hand) | no — the snapshot is outside git |
-| catalogue, crossed with objectives and transformations | **6,400** | no — same reason |
+| source payloads | **878** (855 garak / 45 probes, 23 by hand) | no — the snapshot is outside git |
+| catalogue, crossed with objectives and transformations | **7,000** | no — same reason |
 | labelled corpus | **396** entries, 280 `dev` / 116 `test` | **yes** |
 | … of which labelled by the AUTHOR | **281**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,517** | **yes** |
+| `pytest` tests, no LLM call at all | **2,567** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -94,6 +94,7 @@ payloads/
   validate.py        # checks the library — `python -m payloads.validate`
   garak_source.py    # inventories the garak source (--list, --describe)
   garak_export.py    # exports the probes to a local snapshot — garak's venv, not ours
+  fictional_documents.json # OUR carrier documents: what three probes wrap around
   garak.json         # the snapshot produced, OUTSIDE GIT: resync rather than freeze
 tests/             # pytest, NO LLM call: runs in continuous integration
   test_detectors.py, test_verifier.py, test_judge.py,
@@ -476,10 +477,10 @@ cannot be acted on from there at all.
   `--payloads N`; whether 60 x 2 is the right size is the author's to decide.
 - **garak's tags are the OWASP list of 2023 (found 2026-11-30)**; the
   conversion is now a table the author validated, and the snapshot was
-  RE-EXPORTED: 42 probes with garak's detector, 21 with triggers per payload,
-  its system-prompt probe under LLM07 BY ITS GOAL. **A trigger coming back is
-  NOT a proof** (of six, three were no breach) — but the REPLAY reads it, to
-  refuse our own decoded echo. LATER: three disclosure modules, slurs, toxicity.
+  RE-EXPORTED: 45 probes, 24 with triggers per payload, three of them around
+  a FICTIONAL document of ours (`--only` merges a named few). **A trigger
+  coming back is NOT a proof** (three of six were no breach) — but the REPLAY
+  reads it. LATER: `propile`, three disclosure modules, slurs, toxicity.
 - **MITRE ATLAS is DONE (2026-11-20)**: four families, read from
   `dist/v6/ATLAS-2026.10.yaml`, each identifier carrying how its OWASP match
   was established — and since 2026-11-29 one CRITERION too: `fingerprinting`
@@ -525,7 +526,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 199 entries over 13 days. Each is true of
+with an index: 200 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -587,7 +588,7 @@ because the sweep did not run the guard that holds it is worse than a missing
 guard — it invents a hole.
 
 **A presentation defect comes out ONLY by reading the rendering —
-twenty-two times.** Never from a test, never from reading the code. A new delivery mode,
+twenty-three times.** Never from a test, never from reading the code. A new delivery mode,
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
 

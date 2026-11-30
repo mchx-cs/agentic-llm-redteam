@@ -211,6 +211,12 @@ def main():
         source += (f"\n  expected proof: {with_triggers} probe(s) with "
                    f"triggers per payload, {detector_only} with a detector "
                    f"only, {neither} with neither")
+        around_fiction = sum(1 for t in from_garak
+                             if (t.get("carrier") or {}).get("fictional"))
+        if around_fiction:
+            source += (f"\n  carrier document: {around_fiction} probe(s) "
+                       f"wrap their injection around a FICTIONAL document "
+                       f"of this project, not garak's own")
         if garak.get("not_loaded"):
             source += (f"\n  not loaded, no family the judge can score: "
                        f"{len(garak['not_loaded'])} probe(s)")
