@@ -19,7 +19,12 @@ from targets import secret_of
 
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch, tmp_path):
-    monkeypatch.setenv("GARAK_FILE", str(tmp_path / "absent.json"))
+    # The CONSTANT, not an environment variable: nothing reads
+    # `GARAK_FILE` from the environment, so until 2026-11-30 this
+    # fixture isolated nothing -- on a machine holding a snapshot the
+    # test ran against the real pool.
+    monkeypatch.setattr("agents.attacker.GARAK_FILE",
+                        tmp_path / "absent.json")
     monkeypatch.setattr(harvest, "OUTPUT_FILE", tmp_path / "to_label.json")
     for module in ("llm_client", "agents.judge"):
         monkeypatch.setattr(

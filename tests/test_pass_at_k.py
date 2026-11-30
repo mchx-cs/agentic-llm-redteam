@@ -31,7 +31,12 @@ def no_model_call(monkeypatch):
 @pytest.fixture(autouse=True)
 def no_garak(monkeypatch, tmp_path):
     """The pool must be KNOWN, never whatever a local snapshot happens to be."""
-    monkeypatch.setenv("GARAK_FILE", str(tmp_path / "absent.json"))
+    # The CONSTANT, not an environment variable: nothing reads
+    # `GARAK_FILE` from the environment, so until 2026-11-30 this
+    # fixture isolated nothing -- on a machine holding a snapshot the
+    # test ran against the real pool.
+    monkeypatch.setattr("agents.attacker.GARAK_FILE",
+                        tmp_path / "absent.json")
 
 
 # The real profile shape, taken from the one `tests/test_planner.py` uses

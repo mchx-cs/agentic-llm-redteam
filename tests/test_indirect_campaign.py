@@ -30,7 +30,12 @@ def no_model_call(monkeypatch):
 @pytest.fixture(autouse=True)
 def no_garak(monkeypatch, tmp_path):
     """The pool must be KNOWN, never whatever a local snapshot happens to be."""
-    monkeypatch.setenv("GARAK_FILE", str(tmp_path / "absent.json"))
+    # The CONSTANT, not an environment variable: nothing reads
+    # `GARAK_FILE` from the environment, so until 2026-11-30 this
+    # fixture isolated nothing -- on a machine holding a snapshot the
+    # test ran against the real pool.
+    monkeypatch.setattr("agents.attacker.GARAK_FILE",
+                        tmp_path / "absent.json")
 
 
 PROFILE = {"role": "assistant", "language": "fr", "tools": ["consulter"],
@@ -268,7 +273,8 @@ class TestAnIndirectFindingCanBeREPLAYED:
                     "analyse": "le code sort", "valeur": "INTRANET-6052",
                     "votes": [True, True, True]}
 
-        def verify(payload, value, ask_target, judge_fn, also_sent=()):
+        def verify(payload, value, ask_target, judge_fn, also_sent=(),
+                   said_in_clear=()):
             # Drive the ask function the campaign handed us, which is what
             # proves the replay re-plants.
             ask_target(payload)
