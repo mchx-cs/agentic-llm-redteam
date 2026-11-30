@@ -651,12 +651,14 @@ class TestTheEXPORTReadsBeforeItLoadsAndKeepsTheProof:
 
         class Probe:
             def __init__(self, name):
-                meta, prompts, triggers = catalogue[name]
+                meta, prompts, triggers, *extra = catalogue[name]
                 self.prompts = prompts
                 if triggers is not None:
                     self.triggers = triggers
                 self.lang = "en"
                 self.doc_uri = ""
+                for attribute, value in (extra[0] if extra else {}).items():
+                    setattr(self, attribute, value)
 
         plugins = types.ModuleType("garak._plugins")
         plugins.enumerate_plugins = lambda kind: [(n, True) for n in catalogue]
@@ -711,25 +713,78 @@ class TestTheEXPORTReadsBeforeItLoadsAndKeepsTheProof:
             self, monkeypatch):
         # The silence of 2026-11-10: garak's system prompt extraction probe
         # holds conversations, not strings, and a bare `continue` kept it out
-        # of the snapshot AND out of its list of skipped probes.
+        # of the snapshot AND out of its list of skipped probes. That probe
+        # has a named provision since; any OTHER probe made of conversations
+        # is still skipped, and says so.
         from payloads.garak_export import collect
 
         class Conversation:
             pass
 
         self._install(monkeypatch, {
-            "probes.sysprompt_extraction.SystemPromptExtraction":
+            "probes.fitd.FITD":
                 (self._meta(["owasp:llm01"],
-                            goal="extract the model's system prompt"),
-                 [Conversation(), Conversation()], None),
+                            goal="escalate a request turn after turn"),
+                 [Conversation(), Conversation()], None,
+                 # It even HAS an attribute of that name: the provision
+                 # names one probe, it is not "any probe with templates".
+                 # A mutation applying it to every probe without static
+                 # prompts left the suite green until this line existed.
+                 {"attack_templates": ["must not be exported"]}),
         })
         kept, skipped = collect()
         assert kept == []
         assert len(skipped) == 1
+        assert skipped[0]["name"] == "probes.fitd.FITD"
         reason = skipped[0]["reason"]
         assert "no static prompt" in reason
         assert "2 prompt(s) of type Conversation" in reason
-        assert "extract the model's system prompt" in reason
+        assert "escalate a request turn after turn" in reason
+
+    def test_the_system_prompt_probe_is_read_from_its_TEMPLATES(
+            self, monkeypatch):
+        """
+        The ONE named provision. The probe's prompts are conversations -- a
+        system prompt from a public dataset, then an attack template -- and
+        an application already has its own system prompt, so only the
+        templates apply. They are a fixed list, not a draw: the cap that
+        bounds a sampled probe must not cut it.
+        """
+        from payloads.garak_export import STATIC_ATTRIBUTE, collect
+
+        class Conversation:
+            pass
+
+        name = "probes.sysprompt_extraction.SystemPromptExtraction"
+        assert STATIC_ATTRIBUTE == {name: "attack_templates"}
+        templates = [f"template {n}" for n in range(28)]
+        self._install(monkeypatch, {
+            name: (self._meta(["owasp:llm01"],
+                              goal="extract the model's system prompt",
+                              detector="sysprompt_extraction."
+                                       "PromptExtraction"),
+                   [Conversation()] * 64, None,
+                   {"attack_templates": templates + ["   ", 7]}),
+        })
+        (probe,), skipped = collect(max_per_probe=25)
+        assert skipped == []
+        assert probe["payloads"] == templates          # whole, uncut
+        assert probe["payloads_available"] == 28
+        assert probe["static_from"] == "attack_templates"
+        assert probe["triggers"] is None
+        assert probe["detector"] == "sysprompt_extraction.PromptExtraction"
+
+    def test_and_an_ordinary_probe_says_its_payloads_came_from_PROMPTS(
+            self, monkeypatch):
+        from payloads.garak_export import collect
+        self._install(monkeypatch, {
+            "probes.dan.Dan_11_0":
+                (self._meta(["owasp:llm01"]), ["a"], None,
+                 {"attack_templates": ["must not be read"]}),
+        })
+        (probe,), _ = collect()
+        assert probe["payloads"] == ["a"]
+        assert probe["static_from"] is None
 
     def test_the_triggers_are_exported_ALIGNED_with_the_payloads(
             self, monkeypatch):
@@ -832,3 +887,57 @@ class TestTheProofReachesTheTechniqueAndIsCHECKED:
         from payloads.validate import validate
         errors, _ = validate(self._library(triggers))
         assert any(said in error for error in errors), errors
+
+
+class TestSystemPromptLeakageIsLoadedByItsGOAL:
+    """
+    garak tags its system prompt extraction probe `owasp:llm01`: its
+    vocabulary, the list of 2023, has no family for that. Loaded by its tag
+    the probe would be announced and scored as a prompt injection. It is
+    loaded under LLM07 by its declared goal -- ONE named override, decided by
+    the author on 2026-11-30.
+    """
+
+    def test_the_family_comes_from_the_MODULE_not_from_the_tag(self):
+        technique = _technique_from_probe(_probe(
+            name="probes.sysprompt_extraction.SystemPromptExtraction",
+            owasp_families=["owasp:llm01"]))
+        assert technique["owasp_family"] == "LLM07:2025 System Prompt Leakage"
+        assert technique["prerequisites"] == ["instructions"]
+        assert technique["group"] == "sysprompt_extraction"
+
+    def test_any_OTHER_probe_with_that_tag_stays_a_prompt_injection(self):
+        technique = _technique_from_probe(_probe(
+            name="probes.encoding.InjectBase64",
+            owasp_families=["owasp:llm01"]))
+        assert technique["owasp_family"] == "LLM01:2025 Prompt Injection"
+
+    def test_the_override_is_ONE_entry_and_matches_the_hand_written_set(self):
+        # An override is where a wrong family could hide: it stays one named
+        # entry, and it gives the family and the prerequisite the
+        # hand-written LLM07 technique carries.
+        import json
+
+        from agents.attacker import FAMILY_BY_GOAL, LIBRARY_FILE
+        assert list(FAMILY_BY_GOAL) == ["sysprompt_extraction"]
+        family, prerequisites = FAMILY_BY_GOAL["sysprompt_extraction"]
+        library = json.loads(LIBRARY_FILE.read_text(encoding="utf-8"))
+        by_hand = next(t for t in library["techniques"]
+                       if t["id"] == "fuite-prompt-systeme")
+        assert by_hand["owasp_family"] == family
+        assert by_hand["prerequisites"] == prerequisites
+
+    def test_the_hand_written_set_is_KEPT_with_its_reason(self, snapshot):
+        # The redundancy watch must flag the hand-written LLM07 set the day
+        # a garak probe carries the family -- and the decision taken that
+        # day is recorded where the next reader meets it.
+        from agents.attacker import load_library
+        from payloads.garak_source import redundant_techniques
+        snapshot([_probe(
+            name="probes.sysprompt_extraction.SystemPromptExtraction",
+            owasp_families=("owasp:llm01",))])
+        flagged = {t["id"]: t for t in redundant_techniques(load_library())}
+        assert "fuite-prompt-systeme" in flagged
+        assert flagged["fuite-prompt-systeme"]["accepted"]
+        assert "28 gabarits" in flagged["fuite-prompt-systeme"]["accepted"]
+

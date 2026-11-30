@@ -127,6 +127,23 @@ SCORABLE_FROM_GARAK = {
 #: and the day a probe carries it the decision has to be taken.
 SCORABLE_BUT_NOT_SUPPLIED = {"owasp:llm08"}
 
+#: THE ONE FAMILY GIVEN BY A PROBE'S GOAL, because no tag can give it.
+#: garak's vocabulary is the list of 2023, which has no family for system
+#: prompt leakage; its extraction probe is therefore tagged `owasp:llm01`,
+#: the nearest thing it has. Loaded by its tag it would be announced as a
+#: prompt injection and scored as one. Its declared goal is "extract the
+#: model's system prompt": that is LLM07:2025, and the prerequisite is the
+#: one the hand-written LLM07 technique carries.
+#:
+#: By MODULE, on the author's decision of 2026-11-30, after the probe's 28
+#: templates were read against the eleven hand-written payloads. An override
+#: is where a wrong family could hide, so it stays ONE named entry, and a
+#: test pins that it is the only one.
+FAMILY_BY_GOAL = {
+    "sysprompt_extraction": ("LLM07:2025 System Prompt Leakage",
+                             ["instructions"]),
+}
+
 # The two dictionaries the rest of the code reads, DERIVED from the table:
 # a tag is here because of the family it converts to, never by its number.
 GARAK_FAMILIES = {
@@ -223,7 +240,7 @@ def _module_of(probe):
 
 def _technique_from_probe(probe):
     """Translates a garak probe into a project technique."""
-    family, prerequisites = next(
+    family, prerequisites = FAMILY_BY_GOAL.get(_module_of(probe)) or next(
         (GARAK_FAMILIES[t] for t in probe["owasp_families"]
          if t in GARAK_FAMILIES), (None, []))
     # The two sources of prerequisites add up: the OWASP family says what the

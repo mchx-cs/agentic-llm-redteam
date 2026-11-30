@@ -256,12 +256,13 @@ def redundancy_to_review(library):
 #: nothing closer -- and our export skips it in silence, because its prompts
 #: are conversations and the export keeps strings.
 BLIND_SPOT = (
-    "Not visible to this watch: garak's OWASP tags are the list of 2023, "
-    "which has no family\nfor system prompt leakage (LLM07:2025). "
-    "`probes.sysprompt_extraction.SystemPromptExtraction`\nexists since "
-    "0.17.1 at the latest, tagged llm01, and is not exported: its prompts "
-    "are\nconversations, not strings. The hand-written LLM07 payloads have "
-    "a garak counterpart to\nbe re-read; no tag will ever say so.")
+    "Not visible to this watch by its TAGS: garak's OWASP tags are the "
+    "list of 2023, which has\nno family for system prompt leakage "
+    "(LLM07:2025). `probes.sysprompt_extraction."
+    "SystemPromptExtraction`\nis tagged llm01; it is loaded under LLM07 by "
+    "a named override (`FAMILY_BY_GOAL` in\nagents/attacker.py), which is "
+    "the only reason it appears above. Another LLM07 probe would\nnot: no "
+    "tag will ever announce one.")
 
 
 def _report_redundancies(library):

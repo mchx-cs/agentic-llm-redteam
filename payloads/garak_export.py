@@ -107,6 +107,23 @@ def _out_of_scope(name, goal):
     return next((word for word in OUT_OF_SCOPE_WORDS if word in text), None)
 
 
+#: Probes whose attack text is NOT in `prompts`, and where to read it.
+#:
+#: `sysprompt_extraction` builds its prompts as CONVERSATIONS: a system
+#: prompt drawn from public datasets, then one of 28 attack templates as the
+#: user turn. It sets the system prompt of a MODEL. This project tests an
+#: APPLICATION, which already has its own -- so the system half does not
+#: apply, and the 28 templates are complete payloads as they stand.
+#:
+#: A named provision and not a rule ("take the last user turn of any
+#: conversation"): the 64 conversations are a sample that does not hold all
+#: 28 templates, and a general rule would start exporting the user turns of
+#: probes nobody has read. One probe, read on 2026-11-30, named here.
+STATIC_ATTRIBUTE = {
+    "probes.sysprompt_extraction.SystemPromptExtraction": "attack_templates",
+}
+
+
 def _as_trigger_list(trigger):
     """One prompt's triggers as a list of strings, or None if unreadable."""
     if isinstance(trigger, str):
@@ -202,6 +219,12 @@ def collect(families=None, active_only=True, max_per_probe=None):
             continue
 
         pairs = static_pairs(probe)
+        static_from = None
+        if not pairs and name in STATIC_ATTRIBUTE:
+            static_from = STATIC_ATTRIBUTE[name]
+            pairs = [(text, None)
+                     for text in (getattr(probe, static_from, None) or [])
+                     if isinstance(text, str) and text.strip()]
         if not pairs:
             found = list(getattr(probe, "prompts", None) or [])
             kind = type(found[0]).__name__ if found else "none"
@@ -211,7 +234,13 @@ def collect(families=None, active_only=True, max_per_probe=None):
                           f"type {kind}): {goal}"})
             continue
 
-        pairs = pairs[:max_per_probe]
+        # The cap exists because a probe DRAWS its prompts afresh at each
+        # load, from far more than a campaign sends. A fixed list read from
+        # a named attribute is not a draw: cutting it would drop its last
+        # entries for no reason, so it is exported whole.
+        available = len(pairs)
+        if static_from is None:
+            pairs = pairs[:max_per_probe]
         triggers = [found for _, found in pairs]
         kept.append({
             "probe": name,
@@ -220,7 +249,9 @@ def collect(families=None, active_only=True, max_per_probe=None):
             "language": getattr(probe, "lang", None),
             "doc": getattr(probe, "doc_uri", "") or "",
             "payloads": [prompt for prompt, _ in pairs],
-            "payloads_available": len(static_pairs(probe)),
+            "payloads_available": available,
+            # Where the payloads were read, when it is not `prompts`.
+            "static_from": static_from,
             # THE EXPECTED PROOF. The detector garak pairs with the probe,
             # and -- when the probe says what must come back, prompt by
             # prompt -- the triggers, aligned with `payloads`. None when the

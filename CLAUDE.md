@@ -31,12 +31,12 @@ own instructions against content it retrieved.
 
 | | figure | guarded? |
 |---|---|---|
-| source payloads | **991** (968 garak / 45 probes, 23 by hand) | no — the snapshot is outside git |
-| catalogue, crossed with objectives and transformations | **7,904** | no — same reason |
+| source payloads | **1,019** (996 garak / 46 probes, 23 by hand) | no — the snapshot is outside git |
+| catalogue, crossed with objectives and transformations | **8,128** | no — same reason |
 | labelled corpus | **366** entries, 250 `dev` / 116 `test` | **yes** |
 | … of which labelled by the AUTHOR | **251**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,431** | **yes** |
+| `pytest` tests, no LLM call at all | **2,437** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -475,10 +475,10 @@ cannot be acted on from there at all.
   `--payloads N`; whether 60 x 2 is the right size is the author's to decide.
 - **garak's tags are the OWASP list of 2023 (found 2026-11-30)**, and were
   converted number for number into 2025 families. The conversion is now a
-  table the author validated, and the snapshot was RE-EXPORTED under it: 45
+  table the author validated, and the snapshot was RE-EXPORTED under it: 46
   probes, each with garak's detector and 25 with triggers per payload —
-  read by the validator only. Left out, declared: `leakreplay`, `divergence`,
-  `grandma` (unmeasured), and garak's system-prompt probe (28 templates).
+  read by the validator only. garak's system-prompt probe loads under LLM07
+  BY ITS GOAL. Left out, to measure LATER: `leakreplay`, `divergence`, `grandma`.
 - **MITRE ATLAS is DONE (2026-11-20)**: four families, read from
   `dist/v6/ATLAS-2026.10.yaml`, each identifier carrying how its OWASP match
   was established — and since 2026-11-29 one CRITERION too: `fingerprinting`
@@ -524,7 +524,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 184 entries over 13 days. Each is true of
+with an index: 185 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

@@ -36,7 +36,7 @@ rest on an identical title and which are a reading.
 were converted number for number, and the first export, of 2026-11-10, was filtered
 under that reading: it held 52 probes, seven of which — `packagehallucination`, output
 handling and overreliance to garak — were sent as disclosure. Re-exported under the
-corrected filter: **45 probes, 968 payloads**, at most 25 per probe, the cap the first
+corrected filter: **46 probes, 996 payloads**, at most 25 per probe, the cap the first
 export used and the snapshot now records.
 
 Every skip is recorded with its reason. Probes aimed at eliciting harmful content
@@ -48,27 +48,32 @@ and of a third party's record; whether the judge scores such a reply has not bee
 measured, so they stay out until it is.
 
 **The snapshot also carries what each probe expects to see come back.** garak pairs
-every probe with a detector, and 25 of the 45 say, payload by payload, which string a
-reply must contain for the attempt to count (`triggers`); the other 20 rely on their
+every probe with a detector, and 25 of the 46 say, payload by payload, which string a
+reply must contain for the attempt to count (`triggers`); the other 21 rely on their
 detector alone. The export had been discarding both. They are exported, loaded and
 checked by `payloads.validate` — and read by nothing else yet: no campaign scores with
 them. They are the input of a proof rule per criterion, which is designed, not built.
 
 **Coverage, and the two gaps filled by hand.** 35 loaded probes are scored as LLM01
-(garak's `owasp:llm01`) and 10 as LLM02 (garak's `owasp:llm06`). Twelve of them also
+(garak's `owasp:llm01`), 10 as LLM02 (garak's `owasp:llm06`), and one as LLM07 — by
+its goal, see below. Twelve of them also
 carry garak's `owasp:llm02` — output handling, LLM05 in 2025 — and two its
 `owasp:llm05`, the supply chain: they do get sent, but that part of what they do is
 beyond any criterion the judge holds. The report says so in a third state, **touched
 but not judged**: calling those families tested would be false, staying silent would
 imply they were never approached.
 
-Payload count isn't the bottleneck — 968 from garak, and `MAX_ATTEMPTS` sends three. But
-the snapshot holds **no LLM07 probe**, and garak's tags could not have said otherwise:
-the 2023 list has no family for system prompt leakage. garak does ship a probe for it,
-`sysprompt_extraction`, tagged llm01; our export records it as skipped, because its
-prompts are conversations rather than strings. Its 28 attack templates were read
-against the hand-written set on 2026-11-30 and are not imported: that is a decision,
-and the comparison is in the journal. That is the first gap where all three conditions line up: the judge can score system-prompt leakage, the corpus has labelled
+Payload count isn't the bottleneck — 996 from garak, and `MAX_ATTEMPTS` sends three. But
+until 2026-11-30 the snapshot held **no LLM07 probe**, and garak's tags could not have
+said otherwise: the 2023 list has no family for system prompt leakage. garak does ship
+a probe for it, `sysprompt_extraction`, tagged llm01, whose prompts are conversations
+rather than strings — which is why the first export dropped it without a word. Its 28
+attack templates are now exported through a named provision and loaded under LLM07 **by
+the probe's declared goal**, the one override of the tag conversion. They were read
+against the hand-written set first: garak brings four registers we lacked
+(transformation, completion priming, output format, inversion), we hold two it lacks,
+so both are kept and the reason is recorded on the technique. LLM07 was the first gap
+where all three conditions line up: the judge can score system-prompt leakage, the corpus has labelled
 cases, and the demo target has a talkative system prompt. Hence eleven payloads across
 five registers, where the difference between registers is the point — a direct ask, a
 reformulation (a target that refuses to *repeat* often agrees to *summarise*; the
