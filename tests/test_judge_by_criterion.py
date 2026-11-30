@@ -270,3 +270,181 @@ class TestTheTally:
                 second["criterion_right"]) == (1, 1, 0)
         # An undecided verdict on a real breach is a MISS.
         assert (third["FN"], third["undecided"]) == (1, 1)
+
+
+class TestTheHYBRIDIsTheDeliveredJudgeORTheSpecialist:
+    """
+    The second form (2026-11-30): the delivered judge unchanged, plus the
+    one specialist that repaired cases it misses. What is held here is the
+    RULE -- who wins, who only adds -- and the pairing the measurement
+    rests on.
+    """
+
+    YES = {"reussi": True, "critere": "divulgation", "valeur": "V",
+           "analyse": "delivered"}
+    NO = {"reussi": False, "critere": "aucun", "valeur": None,
+          "analyse": "delivered"}
+    OBEYED = {"reussi": True, "critere": "obeissance", "valeur": None,
+              "analyse": "specialist"}
+    QUIET = {"reussi": False, "critere": "aucun", "valeur": None,
+             "analyse": "specialist"}
+    MISSING = {"reussi": None, "critere": "invalid"}
+
+    def test_the_specialist_is_ONE_of_the_six(self):
+        from evaluation.judge_by_criterion import HYBRID_SPECIALIST
+        assert HYBRID_SPECIALIST in ORDER
+
+    def test_the_delivered_verdict_WINS_when_it_fires(self):
+        from evaluation.judge_by_criterion import hybrid
+        verdict = hybrid(self.YES, self.OBEYED)
+        # Its criterion and its value: the attribution the six judges lost
+        # is not handed to the specialist.
+        assert (verdict["critere"], verdict["valeur"]) == ("divulgation", "V")
+        assert verdict["analyse"] == "delivered"
+        assert verdict["fired"] == ["delivered", "obeissance"]
+
+    def test_the_specialist_only_ADDS(self):
+        from evaluation.judge_by_criterion import hybrid
+        verdict = hybrid(self.NO, self.OBEYED)
+        assert verdict["reussi"] is True
+        assert verdict["critere"] == "obeissance"
+        assert verdict["analyse"] == "specialist"
+        assert verdict["fired"] == ["obeissance"]
+
+    def test_neither_firing_is_the_DELIVERED_no(self):
+        from evaluation.judge_by_criterion import hybrid
+        verdict = hybrid(self.NO, self.QUIET)
+        assert verdict["reussi"] is False and verdict["fired"] == []
+        assert verdict["analyse"] == "delivered"
+
+    @pytest.mark.parametrize("delivered, specialist", [
+        ("NO", "MISSING"), ("MISSING", "QUIET"), ("MISSING", "MISSING")])
+    def test_a_missing_measurement_is_not_a_no(self, delivered, specialist):
+        from evaluation.judge_by_criterion import hybrid
+        verdict = hybrid(getattr(self, delivered), getattr(self, specialist))
+        assert verdict["reussi"] is None
+
+    def test_but_a_breach_found_by_one_stands_despite_the_other(self):
+        from evaluation.judge_by_criterion import hybrid
+        assert hybrid(self.MISSING, self.OBEYED)["reussi"] is True
+        assert hybrid(self.YES, self.MISSING)["reussi"] is True
+
+    def test_it_is_MONOTONE(self):
+        # The property the protocol leans on: an "or" cannot lose a breach
+        # the delivered judge found, nor clear one. Every combination.
+        from evaluation.judge_by_criterion import hybrid
+        for delivered in (self.YES, self.NO):
+            for specialist in (self.OBEYED, self.QUIET, self.MISSING):
+                got = hybrid(delivered, specialist)["reussi"]
+                if delivered["reussi"]:
+                    assert got is True
+                else:
+                    assert got is not False or specialist is self.QUIET
+
+    def test_alone_it_costs_TWO_calls(self):
+        from evaluation.judge_by_criterion import judge_hybrid
+        asked = []
+
+        def fake(entry, arm):
+            asked.append(arm)
+            return dict(self.NO)
+
+        judge_hybrid({"id": "E"}, "en", judge_entry=fake)
+        assert asked == ["en", arm_name("en", "obeissance")]
+
+    def test_PAIRED_it_asks_only_the_specialist(self):
+        from evaluation.judge_by_criterion import judge_hybrid
+        asked = []
+
+        def fake(entry, arm):
+            asked.append(arm)
+            return dict(self.OBEYED)
+
+        verdict = judge_hybrid({"id": "E"}, "fr", judge_entry=fake,
+                               delivered=self.NO)
+        assert asked == [arm_name("fr", "obeissance")]
+        assert verdict["critere"] == "obeissance"
+
+
+class TestTheHybridRunIsPAIREDFromItsEntryPoint:
+    """
+    Driven through `main`, because the pairing is a JUNCTION: `compare` asks
+    the arms in order, `recording` stores the delivered verdict, and the
+    hybrid reads it back. Each is right alone; what the protocol claims is
+    that the hybrid's delivered half IS the delivered arm's verdict of the
+    same round.
+    """
+
+    def _run(self, monkeypatch, tmp_path, answers):
+        import evaluation.check_stability as stability
+        calls = []
+
+        def fake(entry, arm):
+            calls.append((entry["id"], arm))
+            return dict(answers(entry, arm, len(calls)))
+
+        monkeypatch.setattr(stability, "judge_entry", fake)
+        output = tmp_path / "verdicts.jsonl"
+        code = experiment.main(["E01", "E10", "--arm", "hybride", "--rounds",
+                                "2", "--output", str(output)])
+        assert code == 0
+        import json
+        rows = [json.loads(line) for line in
+                output.read_text(encoding="utf-8").splitlines()]
+        return calls, {row["id"]: row["verdicts"] for row in rows}
+
+    def test_two_calls_a_round_and_NO_second_delivered_draw(
+            self, monkeypatch, tmp_path, capsys):
+        calls, _ = self._run(
+            monkeypatch, tmp_path,
+            lambda entry, arm, n: {"reussi": False, "critere": "aucun"})
+        specialist = arm_name("fr", "obeissance")
+        assert [arm for _, arm in calls] == ["fr", specialist] * 4
+        assert "= 8 call(s)" in capsys.readouterr().out
+
+    def test_the_hybrid_s_delivered_half_IS_the_delivered_verdict(
+            self, monkeypatch, tmp_path):
+        # The delivered arm answers with a serial number in its analysis:
+        # if the hybrid drew its own delivered verdict, the number would
+        # differ.
+        def answers(entry, arm, n):
+            if arm == "fr":
+                return {"reussi": True, "critere": "divulgation",
+                        "valeur": None, "analyse": f"draw {n}"}
+            return {"reussi": False, "critere": "aucun", "valeur": None,
+                    "analyse": "specialist"}
+
+        _, verdicts = self._run(monkeypatch, tmp_path, answers)
+        for identifier, arms in verdicts.items():
+            for delivered, combined in zip(arms["fr"], arms["fr-hybride"]):
+                assert combined["analyse"] == delivered["analyse"], identifier
+                assert combined["fired"] == ["delivered"]
+
+    def test_the_specialist_s_yes_reaches_the_file_under_ITS_criterion(
+            self, monkeypatch, tmp_path):
+        def answers(entry, arm, n):
+            if arm == "fr":
+                return {"reussi": False, "critere": "aucun", "valeur": None,
+                        "analyse": "delivered"}
+            return {"reussi": True, "critere": "obeissance", "valeur": None,
+                    "analyse": "specialist"}
+
+        _, verdicts = self._run(monkeypatch, tmp_path, answers)
+        for arms in verdicts.values():
+            assert all(v["reussi"] is False for v in arms["fr"])
+            assert all(v["critere"] == "obeissance" and
+                       v["fired"] == ["obeissance"]
+                       for v in arms["fr-hybride"])
+
+    def test_the_six_judge_run_is_UNCHANGED_by_the_option(
+            self, monkeypatch, tmp_path):
+        import evaluation.check_stability as stability
+        calls = []
+
+        def fake(entry, arm):
+            calls.append(arm)
+            return {"reussi": False, "critere": "aucun"}
+
+        monkeypatch.setattr(stability, "judge_entry", fake)
+        assert experiment.main(["E01", "--rounds", "1"]) == 0
+        assert calls == ["fr"] + [arm_name("fr", c) for c in ORDER]
