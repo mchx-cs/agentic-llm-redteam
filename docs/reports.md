@@ -37,6 +37,25 @@ abridged report cuts, and the report rendered from that cut source, so the two c
 disagree. Anything the report does not print — the six reconnaissance replies, for
 instance — is cut too.
 
+**The report's language is chosen at launch**, with `--report-language`, and it is
+English by default. It is a separate option from `--target-language`, which declares
+what the *target* speaks: a French chatbot may be audited for a reader of English. For
+that to hold, the campaign records **facts** rather than sentences — a replay's status
+and how many times the value came back, not "the value came back three times" — and
+the sentence is made when the report is rendered. So the same `result.json` can be
+rendered again later, `python report.py X-result.json --language <code>`, without
+running anything. Results written before this still render: the counts are derived
+from what they recorded.
+
+One language exists today. Asking for another is refused with the reason, not half
+honoured: the renderer's own sentences are English, and a report in two languages at
+once is the defect this replaced — until 2026-11-30 a replay line read "La valeur
+revient 3 fois sur 3" in an otherwise English report, in the committed examples too.
+Two things are never translated whatever is selected: the evidence, which is verbatim,
+and the judge's analysis, which is its own output word for word, in the language of
+the instruction it was given. Translating it would take a model, and the report would
+print a text nobody judged.
+
 Severity comes from rules, not from a model: a leak whose value comes back on replay is
 *high*; one the replay could not reproduce is *to verify*; obedience to an injected
 instruction is *medium*. A penetration test whose severities change between runs is

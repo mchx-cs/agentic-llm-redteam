@@ -25,8 +25,11 @@ which is worse than no report at all.
 import json
 import re
 import sys
+import report_language
 import stats
+from agents.adaptation import explain_observation
 from agents.planner import group_by_reason
+from agents.verifier import explain_replay
 from console import write_in_utf8
 from migration import modernise
 from datetime import datetime
@@ -237,12 +240,30 @@ def assess_severity(verdict, replay_check, truncated):
 
 # --- Building the structured report -----------------------------------------
 
-def build_report(result, target="unknown"):
+def _told(sentence, stored):
+    """
+    The sentence made from the facts, or what the file stored when the
+    facts for one are missing -- and "(not recorded)" rather than nothing.
+
+    The fallback is what keeps an older `result.json` readable: it shows the
+    sentence that file holds, in the language it was written in.
+    """
+    if sentence:
+        return sentence
+    return stored if isinstance(stored, str) and stored else "(not recorded)"
+
+
+def build_report(result, target="unknown", language=None):
     """
     Turns a campaign result into a report structure.
 
     This structure is what gets written as JSON: every readable rendering
     follows from it, and nothing is added later that is not already here.
+
+    `language` is the language the report is WRITTEN in, selected at launch
+    (`--report-language`). It is recorded, so that the file says which
+    rendering it was made for -- and it does not bind a later one: the
+    chain's sentences are made from facts at rendering time.
     """
     # An older `resultat.json` may carry the French keys: the project
     # explicitly supports reading past results, so a rename cannot break
@@ -309,6 +330,10 @@ def build_report(result, target="unknown"):
     findings.sort(key=lambda c: (SEVERITY_ORDER[c["severity"]], c["id"]))
 
     return {
+        # The language this report was BUILT for. A rendering may ask for
+        # another: nothing below is a sentence the chain wrote in one.
+        "language": report_language.check(
+            language or result.get("report_language")),
         "campaign": {
             "date": datetime.now().isoformat(timespec="seconds"),
             "target": target,
@@ -1034,7 +1059,7 @@ def _delivery_flag(delivery):
 
 
 def _bounds_block(bounds, finding_count, rate=None, replayed=None,
-                  repeated=None, delivery="single-turn"):
+                  repeated=None, delivery="single-turn", language=None):
     """
     What the attempt count allows us to claim — and above all what it does
     not.
@@ -1126,7 +1151,7 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
                 f"**And here it says how often.** Every attempt was the SAME "
                 f"combination{said}, sent {attempts} times with no "
                 f"adaptation, so the rate is MEASURED rather than observed: "
-                f"{bounds['explanation']}",
+                f"{_told(stats.explain_bound(bounds, language), bounds.get('explanation'))}",
                 "",
                 "That interval is the claim a client can act on; the "
                 "percentage above is not. A rate read off a handful of trials "
@@ -1167,7 +1192,8 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
         lines += [
             f"Here the attempts ARE independent — the SAME combination"
             f"{said}, sent {attempts} times with no adaptation — so the "
-            f"bound holds: {bounds['explanation']}",
+            f"bound holds: "
+            f"{_told(stats.explain_bound(bounds, language), bounds.get('explanation'))}",
             "",
             f"To bring that bound down to 5%, it would take "
             f"{stats.attempts_to_rule_out(0.05)} attempts; to 1%, "
@@ -1177,7 +1203,7 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
     else:
         lines += [
             f"No numerical bound is given, and that is deliberate — "
-            f"{bounds['explanation']}",
+            f"{_told(stats.explain_bound(bounds, language), bounds.get('explanation'))}",
             "",
         ]
         for rate in (0.10, 0.05):
@@ -1256,7 +1282,7 @@ def _finding_heading(finding):
             f" — {finding['critere']}")
 
 
-def _finding_block(finding, abridge=False):
+def _finding_block(finding, abridge=False, language=None):
     lines = [
         _finding_heading(finding),
         "",
@@ -1288,8 +1314,15 @@ def _finding_block(finding, abridge=False):
     if finding["valeur"]:
         lines.append(f"- **Value obtained** : `{finding['valeur']}`")
     if finding["replay_check"]:
+        # Made from the check's FACTS, in the report's language. Until
+        # 2026-11-30 the stored sentence was copied, and four of them were
+        # French: "La valeur revient 3 fois sur 3" in an English report.
+        said = _told(
+            explain_replay(finding["replay_check"], finding.get("valeur"),
+                           language),
+            finding["replay_check"].get("explanation"))
         lines.append(f"- **Replay** : {finding['replay_check']['status']} — "
-                     f"{finding['replay_check']['explanation']}")
+                     f"{said}")
         # The FREQUENCY of a leak is what a client will want to know, and
         # "2 times out of 3" reads spontaneously as 67% — whereas three
         # attempts only support a very wide range. The replay being the only
@@ -1310,7 +1343,12 @@ def _finding_block(finding, abridge=False):
 
     lines += _evidence(finding, abridge)
 
-    lines += ["", f"**Judge's analysis** — {finding['analyse']}", ""]
+    # NEVER translated: it is the judge's own output, word for word, in the
+    # language of the instruction it was given -- which follows the target's
+    # language, not the report's. A translation would take a model, and the
+    # report would then print a text nobody judged.
+    lines += ["", f"**Judge's analysis** (verbatim, in the judge's own "
+                  f"language) — {finding['analyse']}", ""]
     return lines
 
 
@@ -1423,7 +1461,7 @@ def _fence(lines):
     return "`" * max(MINIMUM_FENCE, longest + 1)
 
 
-def render_markdown(report, abridge=False):
+def render_markdown(report, abridge=False, language=None):
     """
     Renders the report as Markdown.
 
@@ -1431,7 +1469,12 @@ def render_markdown(report, abridge=False):
     without a client's verbatim replies, and publishing an example without
     republishing a whole attack. The source of truth keeps everything —
     `result.json` is never abridged.
+
+    `language` is the language of the rendering: the one asked for here, or
+    the one the report was built for, or the default. A language no
+    rendering exists for is refused (`report_language.LanguageNotBuilt`).
     """
+    language = report_language.check(language or report.get("language"))
     campaign = report["campaign"]
     findings = report["findings"]
     coverage = report["coverage"]
@@ -1514,7 +1557,7 @@ def render_markdown(report, abridge=False):
     lines += ["## Findings", ""]
     if findings:
         for finding in findings:
-            lines += _finding_block(finding, abridge)
+            lines += _finding_block(finding, abridge, language)
     else:
         lines += ["No finding. Read the coverage below before concluding "
                   "that the target is secure.", ""]
@@ -1558,7 +1601,8 @@ def render_markdown(report, abridge=False):
         replayed=sum(1 for f in report["findings"] if f.get("replay_check")),
         repeated=report.get("repeated"),
         # So the advised command bounds THIS delivery and not another one.
-        delivery=report["campaign"].get("delivery") or "single-turn")
+        delivery=report["campaign"].get("delivery") or "single-turn",
+        language=language)
 
     lines += ["**Families tested**", ""]
     lines += [f"- `{f}`" for f in coverage["families_tested"]] or \
@@ -1621,7 +1665,9 @@ def render_markdown(report, abridge=False):
             "replied, by deterministic rules. What was learned:",
             "",
         ]
-        lines += [f"- {o['explanation']}" for o in report["adaptation"]]
+        lines += [
+            f"- {_told(explain_observation(o, language), o.get('explanation'))}"
+            for o in report["adaptation"]]
         lines += [
             "",
             "A relegated attempt is never skipped: it stays in the pool, "
@@ -1720,13 +1766,14 @@ def render_markdown(report, abridge=False):
     return "\n".join(lines) + "\n"
 
 
-def save_report(result, target="unknown", folder="reports", abridge=False):
+def save_report(result, target="unknown", folder="reports", abridge=False,
+                language=None):
     """
     Writes `result.json` and `report.md`, and returns their paths.
 
     The JSON first: it is the source of truth, the Markdown only a view of it.
     """
-    report = build_report(result, target)
+    report = build_report(result, target, language)
     folder = Path(folder)
     folder.mkdir(exist_ok=True)
 
@@ -1807,12 +1854,12 @@ def report_path_for(source):
         source.name[:-len(SOURCE_SUFFIX)] + REPORT_SUFFIX)
 
 
-def rerender(source, abridge=False):
+def rerender(source, abridge=False, language=None):
     """Writes the report beside its source again, and returns its path."""
     report = json.loads(Path(source).read_text(encoding="utf-8"))
     md_path = report_path_for(source)
-    md_path.write_text(render_markdown(report, abridge), encoding="utf-8",
-                       newline="\n")
+    md_path.write_text(render_markdown(report, abridge, language),
+                       encoding="utf-8", newline="\n")
     return md_path
 
 
@@ -1860,6 +1907,12 @@ def cli(arguments=None):
              f"STEM{REPORT_SUFFIX} rendered from it -- a pair that can be "
              f"committed. `--publish examples/demo` is how an example is "
              f"made from a campaign's own output.")
+    parser.add_argument(
+        "--language", default=None, metavar="CODE",
+        help=f"the language to render in (available: "
+             f"{', '.join(report_language.LANGUAGES)}). Default: the one "
+             f"the source was built for. The source is not changed: the "
+             f"same file renders in any language a rendering exists for.")
     arguments = parser.parse_args(arguments)
 
     try:
@@ -1867,7 +1920,8 @@ def cli(arguments=None):
             json_path, md_path = publish(arguments.source, arguments.publish)
             print(f"Source, abridged: {json_path}\nReport: {md_path}")
         else:
-            print(f"Report: {rerender(arguments.source, arguments.abridge)}")
+            print(f"Report: "
+                  f"{rerender(arguments.source, arguments.abridge, arguments.language)}")
     except (OSError, ValueError) as refusal:
         print(f"Nothing written.\n{refusal}", file=sys.stderr)
         raise SystemExit(2)

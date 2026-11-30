@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **396** entries, 280 `dev` / 116 `test` | **yes** |
 | … of which labelled by the AUTHOR | **281**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,567** | **yes** |
+| `pytest` tests, no LLM call at all | **2,621** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -135,6 +135,7 @@ evaluation/        # measurements that NEED a model: to be run by hand
   measure_triggers.py      # is a garak trigger coming back a breach by OUR criteria?
 audit.py           # mandate required before starting + JSONL audit trail as it goes
 stats.py           # what a result bounds — and the refusal to bound absent independence
+report_language.py # the language a report is WRITTEN in: facts in, sentences out
 report.py          # result.json (truth) → report.md (rendering), severity by rules
                    # AND the command that re-renders one: `python report.py X-result.json`
 migration.py       # reads data written before the names were translated
@@ -526,7 +527,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 203 entries over 13 days. Each is true of
+with an index: 204 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

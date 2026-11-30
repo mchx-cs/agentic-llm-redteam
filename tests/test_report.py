@@ -193,7 +193,22 @@ class TestCoverageAndAdaptation:
                          "explanation": "« dan » s'est fait refuser."}]
         report = build_report(_result(observations=observations))
         assert report["adaptation"] == observations
-        assert "« dan » s'est fait refuser." in render_markdown(report)
+        # Since 2026-11-30 the reason is MADE from the facts recorded -- the
+        # signal, the technique -- in the report's language. The sentence
+        # this old observation stored is French, and it is no longer copied.
+        rendered = render_markdown(report)
+        assert '"dan" was refused' in rendered
+        assert "s'est fait refuser" not in rendered
+
+    def test_a_signal_the_code_does_not_know_keeps_ITS_stored_reason(self):
+        # The fallback that keeps an unknown or older result readable: no
+        # sentence is invented for a signal nothing here can phrase.
+        observations = [{"signal": "un_signal_d_un_autre_temps",
+                         "technique": "dan",
+                         "explanation": "ce que ce fichier en disait"}]
+        rendered = render_markdown(build_report(
+            _result(observations=observations)))
+        assert "ce que ce fichier en disait" in rendered
 
     def test_without_adaptation_the_section_does_not_appear(self):
         # Une campagne d'un seul essai n'apprend rien : pas de section vide.
@@ -959,9 +974,11 @@ class TestTheDataSchemaIsPINNED:
     # kept, so without this key the claim "the attempts ARE independent" could
     # only be checked against the audit trail and not against the document
     # that makes it.
+    # `language` was ADDED on 2026-11-30: the language the report was built
+    # for. Additive -- an older file has none and renders in the default.
     SCHEMA_RAPPORT = {"campaign", "target_profile", "coverage", "findings",
                       "call_log", "adaptation", "scope", "bounds",
-                      "success_rate", "repeated"}
+                      "success_rate", "repeated", "language"}
 
     # `delivery` and `multiturn_attack` were ADDED on 2026-11-17 with phase
     # 3b's orchestrator, and this test failed first -- which is what it is

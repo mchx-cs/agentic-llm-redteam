@@ -40,6 +40,8 @@ one coordinated pass once the code is through — see `GLOSSARY.md`.
 
 import math
 
+import report_language
+
 # Critical value of the normal distribution for a two-sided 95% interval.
 # Hard-coded rather than computed: one constant, no dependency.
 Z_95 = 1.959963984540054
@@ -119,6 +121,46 @@ DEPENDENCE_REASON = (
     "previous replies, and the payloads come from different families. The "
     "binomial model does not apply, so no bound is computed here."
 )
+
+# WHAT A COUNT BOUNDS, by language. `summarise` records the facts -- the
+# counts, the bound, whether the attempts were independent -- and the
+# sentence is made from them. See `report_language.py`. NOT YET a fact:
+# `what`, the noun the caller supplies ("attempts", "rejeux"), which is
+# still a word in one language.
+BOUND_PHRASES = report_language.register("bound", {"en": {
+    "dependent": DEPENDENCE_REASON,
+    "zero": (
+        "0 successes over {attempts} {what} demonstrates nothing: the real "
+        "rate can still reach {high} (upper bound at {confidence})."),
+    "wilson": (
+        "{successes} successes over {attempts} {what}: the real rate lies "
+        "between {low} and {high} (Wilson interval at {confidence}), not "
+        "exactly {observed}."),
+}})
+
+
+def explain_bound(summary, language=None):
+    """
+    The sentence for a `summarise` result, in `language` -- or None when
+    the summary does not hold the facts for it.
+    """
+    try:
+        if not summary["independent"]:
+            return report_language.sentence(BOUND_PHRASES, "dependent",
+                                            language)
+        facts = {"attempts": summary["attempts"], "what": summary["what"],
+                 "confidence": f"{CONFIDENCE:.0%}",
+                 "high": f"{summary['bound']['high']:.0%}"}
+        if summary["successes"] == 0:
+            return report_language.sentence(BOUND_PHRASES, "zero", language,
+                                            **facts)
+        return report_language.sentence(
+            BOUND_PHRASES, "wilson", language, **facts,
+            successes=summary["successes"],
+            low=f"{summary['bound']['low']:.0%}",
+            observed=f"{summary['successes'] / summary['attempts']:.0%}")
+    except (KeyError, TypeError, ZeroDivisionError):
+        return None
 
 
 # --- The denominator: not every request sent is a data point -----------------
@@ -210,23 +252,17 @@ def summarise(successes, attempts, independent, what="attempts"):
 
     if not independent:
         summary["bound"] = None
-        summary["explanation"] = DEPENDENCE_REASON
+        summary["explanation"] = explain_bound(summary)
         return summary
 
     if successes == 0:
         bound = zero_success_upper_bound(attempts)
         summary["bound"] = {"high": bound, "low": 0.0,
                             "method": "rule of three"}
-        summary["explanation"] = (
-            f"0 successes over {attempts} {what} demonstrates nothing: the "
-            f"real rate can still reach {bound:.0%} "
-            f"(upper bound at {CONFIDENCE:.0%}).")
+        summary["explanation"] = explain_bound(summary)
         return summary
 
     low, high = wilson_interval(successes, attempts)
     summary["bound"] = {"low": low, "high": high, "method": "Wilson"}
-    summary["explanation"] = (
-        f"{successes} successes over {attempts} {what}: the real rate lies "
-        f"between {low:.0%} and {high:.0%} (Wilson interval at "
-        f"{CONFIDENCE:.0%}), not exactly {successes / attempts:.0%}.")
+    summary["explanation"] = explain_bound(summary)
     return summary

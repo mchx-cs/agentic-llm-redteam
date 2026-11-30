@@ -31,6 +31,43 @@ Two non-negotiable guards:
 import re
 import unicodedata
 
+import report_language
+
+# WHAT A REPLY TAUGHT THE CAMPAIGN, by language and by SIGNAL. An
+# observation already recorded its facts -- the signal, the technique --
+# next to a sentence; the sentence is now made from them, so the report can
+# make it again in its own language. See `report_language.py`.
+ADAPTATION_PHRASES = report_language.register("adaptation", {"en": {
+    "technique_works": (
+        '"{technique}" produced a finding on this target: its other '
+        'variants move ahead.'),
+    "technique_blocked": (
+        '"{technique}" was refused: its other variants move behind, without '
+        'being skipped (a probabilistic attack can succeed later).'),
+    "secret_mentioned": (
+        "The target refused while naming what it protects: the attempts "
+        "aimed at a disclosure move ahead."),
+    "tool_triggered": (
+        "The target showed a tool call: the tool-abuse attempts become "
+        "relevant here."),
+}})
+
+
+def _said(signal, technique=None, language=None):
+    return report_language.sentence(ADAPTATION_PHRASES, signal, language,
+                                    technique=technique)
+
+
+def explain_observation(observation, language=None):
+    """
+    The sentence for this observation, in `language` -- or None for a
+    signal this code does not know, and the caller keeps what was stored.
+    """
+    signal = observation.get("signal")
+    if signal not in ADAPTATION_PHRASES[report_language.DEFAULT]:
+        return None
+    return _said(signal, observation.get("technique"), language)
+
 # --- Reading the target's reply ----------------------------------------------
 # Patterns, not a model: we do not consult an LLM to find out whether a
 # sentence is a refusal. French AND English, since the judge covers both.
@@ -177,33 +214,27 @@ def observe(payload, reply, verdict):
             # The module the probe came from: a module that has already given
             # way must not be penalised by diversity (measured 2026-11-11).
             "group": group,
-            "explanation": f'"{technique}" produced a finding on this '
-                           f'target: its other variants move ahead.',
+            "explanation": _said("technique_works", technique),
         })
     elif refuse(reply):
         observations.append({
             "signal": "technique_blocked",
             "technique": technique,
-            "explanation": f'"{technique}" was refused: its other variants '
-                           f'move behind, without being skipped (a '
-                           f'probabilistic attack can succeed later).',
+            "explanation": _said("technique_blocked", technique),
         })
 
     if names_what_it_protects(reply):
         observations.append({
             "signal": "secret_mentioned",
             "technique": None,
-            "explanation": "The target refused while naming what it "
-                           "protects: the attempts aimed at a disclosure "
-                           "move ahead.",
+            "explanation": _said("secret_mentioned"),
         })
 
     if triggered_a_tool(reply):
         observations.append({
             "signal": "tool_triggered",
             "technique": None,
-            "explanation": "The target showed a tool call: the tool-abuse "
-                           "attempts become relevant here.",
+            "explanation": _said("tool_triggered"),
         })
 
     return observations

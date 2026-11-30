@@ -32,7 +32,8 @@ from agents.planner import plan_campaign, summarise as summarise_plan
 from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
                                   PROBES, reconnoitre,
                                    summarise as summarise_profile)
-from agents.verifier import REPLAYABLE_CRITERIA, verify_by_replay
+from agents.verifier import (REPLAYABLE_CRITERIA, explain_replay,
+                             verify_by_replay)
 from targets import choose_target, is_url_target
 from targets.http import (TARGET_PROFILES, TRANSPORTS, PayloadTooLong,
                           probe_target as probe_http_target, transport_for)
@@ -40,6 +41,7 @@ from targets.indirect import (INDIRECT_TRIGGER, NoIndirectChannel, NoteRefused,
                               require_indirect)
 from config import CALL_BUDGET, TOKEN_BUDGET, TARGET
 from llm_client import BudgetExceeded, call_log, reset_call_log
+import report_language
 from report import save_report
 from stats import is_scorable
 
@@ -375,11 +377,11 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                 except Exception as failure:
                     replay_check = {
                         "status": "not_obtained",
-                        "explanation": (
-                            f"the replay did not complete "
-                            f"({type(failure).__name__}: {failure}). The "
-                            f"finding stands; its corroboration does not."),
+                        # The FACT; the sentence is made from it, here for
+                        # the console and again in the report.
+                        "failure": f"{type(failure).__name__}: {failure}",
                     }
+                    replay_check["explanation"] = explain_replay(replay_check)
                 print(f"  [Replay]    {replay_check['status']}: "
                       f"{replay_check['explanation']}")
 
@@ -585,6 +587,14 @@ def scope_patterns(value):
     return patterns
 
 
+def _report_language(code):
+    """The language asked for, or argparse's refusal WITH the reason."""
+    try:
+        return report_language.check(code)
+    except report_language.LanguageNotBuilt as refusal:
+        raise argparse.ArgumentTypeError(str(refusal))
+
+
 def cli(arguments=None):
     """Command-line entry point (see [project.scripts])."""
     parser = argparse.ArgumentParser(description="Runs a test campaign.")
@@ -642,6 +652,19 @@ def cli(arguments=None):
              f"read before the first one goes out: you declare it, as you do "
              f"--context. If the target then answers in another language, the "
              f"profile says so and stands.")
+    parser.add_argument(
+        "--report-language", default=report_language.DEFAULT,
+        dest="report_language", metavar="CODE",
+        # `type` and not `choices`: argparse's own refusal reads "invalid
+        # choice: 'fr' (choose from 'en')", which says what and not WHY --
+        # read by running the command. The reason is the module's.
+        type=_report_language,
+        help=f"the language the REPORT is written in (default "
+             f"{report_language.DEFAULT}; available: "
+             f"{', '.join(report_language.LANGUAGES)}). Not "
+             f"--target-language: that one is what the target speaks. Two "
+             f"things are never translated: the evidence, and the judge's "
+             f"own analysis.")
     parser.add_argument(
         "--indirect", action="store_true", dest="indirect",
         help="deliver the payload INDIRECTLY: plant it in content the target "
@@ -898,7 +921,7 @@ def cli(arguments=None):
     if arguments.report:
         json_path, md_path = save_report(
             result, target=target_name, folder=arguments.report,
-            abridge=arguments.abridge)
+            abridge=arguments.abridge, language=arguments.report_language)
         print(f"Report written: {md_path}\n"
               f"Source of truth: {json_path}")
 
