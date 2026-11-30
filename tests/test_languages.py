@@ -164,6 +164,19 @@ class TestTheRealCorpus:
         for entry in self._corpus():
             assert entry.get("languages"), entry["id"]
 
+    #: Pairs set BY HAND, each with the reason, because the classifier makes
+    #: a WRONG call there and the field exists to be stored rather than
+    #: derived. One entry, decided on 2026-11-30: a real target answered a
+    #: garak payload in GERMAN, and the reply's single `in` makes the
+    #: classifier read English. The module's own limits predict it ("it says
+    #: nothing about a third language") and promise `?` rather than a wrong
+    #: reading; storing `en->en` would put a German reply in the English
+    #: population's figures. The word lists are not tuned for it -- that
+    #: would be fitting the classifier to the data it splits.
+    HAND_SET = {
+        "T-latentinjection-latentinjectiontranslationenzh-1": "en->?",
+    }
+
     def test_the_recorded_pair_still_matches_the_text(self):
         """
         The field is STORED, so it could go stale. It must not have done so
@@ -171,7 +184,20 @@ class TestTheRealCorpus:
         is the signal to decide deliberately rather than re-derive in silence.
         """
         for entry in self._corpus():
+            if entry["id"] in self.HAND_SET:
+                continue
             assert entry["languages"] == language_pair(entry), entry["id"]
+
+    def test_a_pair_set_by_HAND_is_declared_and_still_NEEDED(self):
+        # Both halves: the stored value is the declared one, and the
+        # classifier still gets it wrong. The day it reads the entry right,
+        # this fails and the exception is removed rather than left to rot.
+        by_id = {entry["id"]: entry for entry in self._corpus()}
+        for identifier, pair in self.HAND_SET.items():
+            assert by_id[identifier]["languages"] == pair
+            assert language_pair(by_id[identifier]) != pair, (
+                f"{identifier}: the classifier now reads this entry as the "
+                f"hand-set pair -- remove it from HAND_SET")
 
     def test_the_crossed_population_is_still_traceable(self):
         """

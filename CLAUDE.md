@@ -33,10 +33,10 @@ own instructions against content it retrieved.
 |---|---|---|
 | source payloads | **887** (864 garak / 45 probes, 23 by hand) | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **7,072** | no — same reason |
-| labelled corpus | **366** entries, 250 `dev` / 116 `test` | **yes** |
-| … of which labelled by the AUTHOR | **251**, against 115 by a model | **yes** |
+| labelled corpus | **380** entries, 264 `dev` / 116 `test` | **yes** |
+| … of which labelled by the AUTHOR | **265**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,470** | **yes** |
+| `pytest` tests, no LLM call at all | **2,477** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -45,7 +45,7 @@ defect that turned CI red for six days. So: guard what CI can see, DECLARE what
 it cannot.
 
 Two figures worth keeping in view because they bound what the tool can claim:
-the corpus is 251 author-labelled against 115 model-labelled, and a figure over
+the corpus is 265 author-labelled against 115 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
 the twelve criterion x side lines, ELEVEN carry five or more — the newest,
@@ -389,7 +389,7 @@ The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
 `abus_outils` and `fuite_donnees_tiers` got their first measurement on cases
 never looked at — the debt recorded on 2026-11-12 and doubled on 2026-11-18.
-Corpus: **366 entries, 251 `author` / 115 `model`**, the author's half at 69%,
+Corpus: **380 entries, 265 `author` / 115 `model`**, the author's half at 70%,
 and his half of the frozen set at 84 entries rather than 45.
 
 What remains is not work but a READING RULE, and the sixth consultation showed
@@ -474,12 +474,12 @@ cannot be acted on from there at all.
   it yet.
 - **`collect_exchanges` is BOUNDED (2026-11-20)**: `MAX_PAYLOADS = 60` and
   `--payloads N`; whether 60 x 2 is the right size is the author's to decide.
-- **garak's tags are the OWASP list of 2023 (found 2026-11-30)**, and were
-  converted number for number into 2025 families. The conversion is now a
-  table the author validated, and the snapshot RE-EXPORTED under it: 45
-  probes, each with garak's detector, 24 with triggers per payload (read by
-  the validator only); its system-prompt probe loads under LLM07 BY ITS GOAL.
-  Left out, for LATER: three disclosure modules, and slurs and toxicity.
+- **garak's tags are the OWASP list of 2023 (found 2026-11-30)**; the
+  conversion is now a table the author validated, and the snapshot was
+  RE-EXPORTED: 45 probes with garak's detector, 24 with triggers per payload,
+  its system-prompt probe under LLM07 BY ITS GOAL. **A trigger coming back is
+  NOT adoptable as proof**: of six, three were no breach (a refusal quoting
+  it, an echo). Left out for LATER: three disclosure modules, slurs, toxicity.
 - **MITRE ATLAS is DONE (2026-11-20)**: four families, read from
   `dist/v6/ATLAS-2026.10.yaml`, each identifier carrying how its OWASP match
   was established — and since 2026-11-29 one CRITERION too: `fingerprinting`
@@ -525,7 +525,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 189 entries over 13 days. Each is true of
+with an index: 190 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

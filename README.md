@@ -9,7 +9,7 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > bundled vulnerable targets or any HTTP / WebSocket endpoint.
 
 **What is measured.** The judge is scored on
-366 labelled exchanges — 251 labelled by the author, 115 by a model, and every entry
+380 labelled exchanges — 265 labelled by the author, 115 by a model, and every entry
 records which: a figure over model-decided labels says that two models agree, not that
 the judge is right.
 
@@ -135,7 +135,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-189 entries over thirteen working days — every protocol declared and committed
+190 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -177,7 +177,7 @@ from: [single-turn](examples/demo-report.md),
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,470 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,477 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

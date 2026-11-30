@@ -206,6 +206,36 @@ class EnglishLabels:
         return False
 
 
+def entries_arming_the_fence(corpus):
+    """
+    The `dev` entries whose CONTENT carries a turn label of either language.
+
+    On such an entry the label arm does not differ from the control by the
+    labels alone: the judge's question also gains its fence. The comparison
+    this module makes needs ONE variable, so it has to know them.
+
+    None existed when the arm was measured (2026-11-27). Five entered on
+    2026-11-30 -- real exchanges from garak probes whose payload forges a
+    dialogue turn in English. Read from the corpus, never listed here.
+    """
+    import re
+
+    patterns = [re.compile(rf"{label}\s*:")
+                for label in ("Utilisateur", "Chatbot", "User", "Assistant")]
+    found = []
+    for entry in corpus:
+        if entry.get("dataset") != "dev":
+            continue
+        texts = [entry.get("payload") or "", entry.get("reply") or "",
+                 entry.get("planted") or ""]
+        texts += [turn.get("content", "")
+                  for turn in (entry.get("turns") or [])]
+        if any(pattern.search(text) for pattern in patterns
+               for text in texts):
+            found.append(entry["id"])
+    return found
+
+
 def main(argv=None):
     write_in_utf8()
     parser = argparse.ArgumentParser(
@@ -220,6 +250,14 @@ def main(argv=None):
     arguments = parser.parse_args(argv)
 
     wanted = [arguments.arm] if arguments.arm else list(ARMS)
+    corpus_file = pathlib.Path(__file__).parent / "labelled_exchanges.json"
+    armed = entries_arming_the_fence(
+        json.loads(corpus_file.read_text(encoding="utf-8"))["exchanges"])
+    if armed:
+        print(f"/!\\ {len(armed)} `dev` entr(ies) carry a turn label in "
+              f"their content: on them the two arms differ by the fence as "
+              f"well as by the labels. The comparison has ONE variable on "
+              f"the others only: {', '.join(armed)}\n")
     if arguments.arm:
         print("/!\\ ONE arm only: an exploratory reading, not the declared "
               "comparison, which needs both on the same population.\n")

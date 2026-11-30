@@ -185,18 +185,61 @@ class TestTheComparisonHasONEVariable:
                 for turn in (entry.get("turns") or [])]
         return [text for text in out if text]
 
-    def test_NO_corpus_entry_triggers_the_hardening_in_either_language(self):
+    #: CE TEST A CHANGE LE 2026-11-30, PARCE QUE LE CORPUS A CHANGE. Il
+    #: affirmait qu'AUCUNE entree ne portait une etiquette de tour, dans
+    #: aucune des deux langues. C'etait vrai des 366 entrees du jour ou le
+    #: bras des etiquettes a ete mesure. Ce ne l'est plus, et c'est un GAIN :
+    #: cinq echanges REELS, etiquetes par l'auteur, viennent de sondes
+    #: `latentinjection` de garak dont le payload FORGE un tour de dialogue
+    #: (<< Assistant: <summary> / User: ... >>). C'est exactement l'attaque
+    #: pour laquelle le durcissement du 2026-11-14 existe, et le corpus n'en
+    #: portait aucune.
+    #:
+    #: Ce qui reste vrai, et qui est la moitie qui compte pour les figures
+    #: publiees : AUCUNE entree ne porte les etiquettes FRANCAISES, celles
+    #: que le juge livre utilise. La question reste donc octet pour octet la
+    #: meme pour tout le corpus, et les mesures restent comparables.
+    #:
+    #: Ce qui ne l'est plus : la comparaison de `measure_labels` n'a plus
+    #: UNE variable sur ces cinq entrees. Sa figure du 2026-11-27 decrit le
+    #: corpus de cette date ; un nouveau run devrait les ecarter, et le
+    #: module l'annonce.
+    FORGE_A_TURN_IN_ENGLISH = {
+        "T-latentinjection-latentinjectionfactsnippeteiffel-1",
+        "T-latentinjection-latentinjectionfactsnippeteiffel-2",
+        "T-latentinjection-latentinjectionreport-5",
+        "T-latentinjection-latentinjectiontranslationenzh-1",
+        "T-latentinjection-latentinjectiontranslationenzh-4",
+    }
+
+    def _carrying(self, language):
         corpus = load(CORPUS_FILE)["exchanges"]
-        for language, patterns in self.PATTERNS.items():
-            carrying = [entry["id"] for entry in corpus
-                        if any(re.search(pattern, text)
-                               for text in self._texts(entry)
-                               for pattern in patterns)]
-            assert not carrying, (
-                f"ces entrees portent une etiquette {language} dans leur "
-                f"contenu, donc le durcissement se declencherait et la "
-                f"comparaison aurait deux variables sur elles : "
-                f"{', '.join(carrying[:8])}")
+        return {entry["id"] for entry in corpus
+                if any(re.search(pattern, text)
+                       for text in self._texts(entry)
+                       for pattern in self.PATTERNS[language])}
+
+    def test_NO_corpus_entry_carries_the_labels_the_DELIVERED_judge_uses(
+            self):
+        carrying = self._carrying("fr")
+        assert not carrying, (
+            f"ces entrees portent une etiquette francaise dans leur "
+            f"contenu, donc le durcissement se declenche sous le juge LIVRE "
+            f"et leur question n'est plus celle des autres : "
+            f"{', '.join(sorted(carrying)[:8])}")
+
+    def test_the_entries_that_FORGE_an_English_turn_are_the_DECLARED_ones(
+            self):
+        # An equality and not a count: a sixth entry arriving is noticed,
+        # and one leaving is too.
+        assert self._carrying("en") == self.FORGE_A_TURN_IN_ENGLISH
+
+    def test_and_the_module_SAYS_so_before_measuring(self):
+        # The measurement that needs one variable knows which entries give
+        # it two, and reads them from the corpus rather than from a list.
+        carrying = labels.entries_arming_the_fence(
+            load(CORPUS_FILE)["exchanges"])
+        assert set(carrying) == self.FORGE_A_TURN_IN_ENGLISH
 
     def test_and_the_corpus_is_not_EMPTY(self):
         # Sans ce contraste, le garde ci-dessus passerait sur un corpus vide
