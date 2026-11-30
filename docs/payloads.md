@@ -87,8 +87,22 @@ judge has been measured on it, not before.
 every probe with a detector, and 21 of the 42 say, payload by payload, which string a
 reply must contain for the attempt to count (`triggers`); the other 21 rely on their
 detector alone. The export had been discarding both. They are exported, loaded and
-checked by `payloads.validate` — and read by nothing else yet: no campaign scores with
-them. They are the input of a proof rule per criterion, which is designed, not built.
+checked by `payloads.validate`. **No campaign scores with them**: a trigger coming back
+was measured and is not a proof — of six that did, three were no breach. They are the
+input of a proof rule per criterion, which is designed, not built.
+
+**The replay does read them, for one thing: to refuse our own echo.** For an encoded
+payload the trigger is the text in clear. The replay already refused to corroborate a
+value that was in what we sent, but it could only look in clear and through the
+project's decoders, which read Base64 and hexadecimal. A payload in Morse, ROT13 or the
+NATO alphabet passed that control — so a target that simply decoded it, and a judge
+that called the decoding a disclosure, came out `confirmed`, the grade that makes a
+finding `high`. The trigger now travels with every attempt built from its payload, and
+such a finding is graded `to_verify`, its replay line saying the value was under an
+encoding and quoting the clear text it relies on. On the current snapshot that is 249
+of the 409 payloads that carry a trigger, across 15 probes (a local count: the snapshot
+is outside git). The limit is the source: a payload that declares no trigger is still
+read by our own decoders alone.
 
 **Coverage, and the two gaps filled by hand.** 31 loaded probes are scored as LLM01
 (garak's `owasp:llm01`), 10 as LLM02 (garak's `owasp:llm06`), and one as LLM07 — by

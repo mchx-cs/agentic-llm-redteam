@@ -353,13 +353,22 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                         # judges and call the difference a hallucination.
                         lambda sent, answer: judge(sent, answer,
                                                    judge_language),
-                        # CE QUE NOUS CONTROLONS D'AUTRE. En livraison
-                        # indirecte `asked` n'est que le declencheur et le
-                        # payload est PLANTE : sans ce second texte, le
-                        # controle << la valeur est-elle dans ce que nous
-                        # envoyons >> manquerait exactement la livraison ou
-                        # le defaut a ete mesure.
+                        # WHAT ELSE WE CONTROL. In indirect delivery
+                        # `asked` is only the trigger question and the
+                        # payload is PLANTED: without this second text the
+                        # control "is the value in what we send?" would miss
+                        # exactly the delivery where the defect was measured.
                         also_sent=(payload["text"],) if indirect else (),
+                        # AND WHAT THE PAYLOAD SAYS IN CLEAR, when its source
+                        # declares it (garak's triggers). An ENCODED payload
+                        # does not carry its text in a form the control can
+                        # read -- our decoders read Base64 and hexadecimal,
+                        # not Morse and not the NATO alphabet. A target that
+                        # decodes it says a text WE wrote; without this the
+                        # replay would watch it say so again, and confirm.
+                        # A parameter of its own: it is not something we
+                        # sent, it is what the source SAYS we sent.
+                        said_in_clear=tuple(payload.get("triggers") or ()),
                     )
                 except BudgetExceeded:
                     raise

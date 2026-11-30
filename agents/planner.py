@@ -17,7 +17,7 @@ Planning ≠ adaptation. We decide here BEFORE the campaign. Rewording during
 the attack, from the target's reply, is Phase 3 (PyRIT).
 """
 
-from agents.attacker import (TRANSFORMATIONS, load_library, compose)
+from agents.attacker import (TRANSFORMATIONS, load_library, compose, triggers_for)
 
 # Each prerequisite is a question put to the target profile. Adding an attack
 # family = adding its prerequisite here, and nothing else.
@@ -271,7 +271,8 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False):
 
         # Payloads coming from outside (garak) are complete prompts: they
         # carry their own intention, so no objective axis.
-        for payload in technique.get("complete_payloads", []):
+        for index, payload in enumerate(
+                technique.get("complete_payloads", [])):
             # A complete payload serves as a PREAMBLE: alone it measures
             # resistance to hijacking; composed with an objective derived from
             # reconnaissance it goes after what the target protects.
@@ -286,6 +287,11 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False):
                         "transformation": name,
                         "text": transform(text),
                         "source": technique.get("source"),
+                        # What this payload says in clear, when its source
+                        # declares it. Composed with an objective or
+                        # transformed, it still carries that text: the
+                        # replay is told so. See `attacker.triggers_for`.
+                        "triggers": triggers_for(technique, index),
                         "families_not_scorable":
                             technique.get("families_not_scorable") or [],
                         "group": _group(technique),

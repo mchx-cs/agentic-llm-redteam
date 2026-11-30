@@ -280,12 +280,41 @@ def _technique_from_probe(probe):
         # WHAT THE SOURCE EXPECTS TO SEE COME BACK, when the snapshot carries
         # it (exports since 2026-11-30): the detector garak pairs with the
         # probe, and its triggers, one list per payload and ALIGNED with
-        # `complete_payloads`. Carried, and read today by the validator
-        # alone -- no campaign scores with it yet. It is the input of the
-        # proof rule per criterion the target architecture asks for.
+        # `complete_payloads`. NO campaign SCORES with it -- a trigger
+        # coming back was measured on 2026-11-30 and is not a proof (three
+        # of six were no breach). The triggers have ONE reader besides the
+        # validator: the replay, which is told through them what an encoded
+        # payload says in clear (`triggers_for`). The detector is still read
+        # by the validator alone.
         "detector": probe.get("detector"),
         "triggers": probe.get("triggers"),
     }
+
+
+def triggers_for(technique, index):
+    """
+    What payload number `index` of this technique SAYS IN CLEAR, as the
+    source declares it -- or `[]` when the source says nothing.
+
+    garak pairs many payloads with a trigger: the string the reply must
+    contain for the attack to count. For an ENCODED payload that string is
+    the decoded text, which makes it the one thing nothing else in the chain
+    knows: what we sent, once the encoding is removed. The replay needs
+    exactly that. Its control "is the value already in what we sent?" reads
+    our payload in clear and through the project's decoders, and those read
+    Base64 and hexadecimal -- not Morse, not ROT13, not the NATO alphabet.
+    A target that decodes such a payload says a text WE wrote; a judge that
+    calls it a disclosure sends it to the replay, the target decodes it
+    again, and the replay confirms.
+
+    `[]` and never a guess: a trigger list of another length than the
+    payloads says nothing about which payload it belongs to.
+    """
+    triggers = technique.get("triggers")
+    payloads = technique.get("complete_payloads") or []
+    if not triggers or len(triggers) != len(payloads):
+        return []
+    return list(triggers[index] or [])
 
 
 # Composition template: a complete payload from garak serves as the PREAMBLE
@@ -430,6 +459,7 @@ def generate_payloads(objectives=None):
                         "text": TRANSFORMATIONS[transformation_name](text),
                         "source": technique.get("source"),
                         "payload_number": number,
+                        "triggers": triggers_for(technique, number - 1),
                     })
 
     return payloads

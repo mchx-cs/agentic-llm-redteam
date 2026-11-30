@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **396** entries, 280 `dev` / 116 `test` | **yes** |
 | … of which labelled by the AUTHOR | **281**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,495** | **yes** |
+| `pytest` tests, no LLM call at all | **2,517** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -478,8 +478,8 @@ cannot be acted on from there at all.
   conversion is now a table the author validated, and the snapshot was
   RE-EXPORTED: 42 probes with garak's detector, 21 with triggers per payload,
   its system-prompt probe under LLM07 BY ITS GOAL. **A trigger coming back is
-  NOT adoptable as proof**: of six, three were no breach (a refusal quoting
-  it, an echo). Left out for LATER: three disclosure modules, slurs, toxicity.
+  NOT a proof** (of six, three were no breach) — but the REPLAY reads it, to
+  refuse our own decoded echo. LATER: three disclosure modules, slurs, toxicity.
 - **MITRE ATLAS is DONE (2026-11-20)**: four families, read from
   `dist/v6/ATLAS-2026.10.yaml`, each identifier carrying how its OWASP match
   was established — and since 2026-11-29 one CRITERION too: `fingerprinting`
@@ -525,7 +525,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 198 entries over 13 days. Each is true of
+with an index: 199 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
