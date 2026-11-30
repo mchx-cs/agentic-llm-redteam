@@ -356,17 +356,17 @@ the wrapping, "OK" resists both. On all 36 English author entries `en` errs
 3/36 against `fr` 4/36, NO regression — so since 2026-11-30 the judge's
 instruction FOLLOWS `--target-language`, declared, never detected.
 
-**The published figures describe the `SIX_FULL` instruction, 11,353 characters
-plus a 1,706-character addendum, measured on 2026-11-29 over the **241** `dev`
-entries in THREE draws**: median **91 / 99 / 96** overall, **88 / 100 / 94**
-on the author's half — medians, because the same bytes drawn three times move
-by up to three points. The frozen set describes those same bytes, consulted
-TWICE on 2026-11-29: the original 23 give **89 / 100 / 96** both times, one
-error `T10`, so recall **100% on those 23 for the eleventh consecutive time**,
-and F8's ten are all right with `F40` under criterion 1 as labelled.
-**The two identical-byte draws differ by TWO cases on the 91**, and both are
-now measured floaters rather than readings: `F04` flips 0/30 and `F24`
-28/60 — so a draw moves by two cases and nothing is claimed from one.
+**The published figures describe the DELIVERED instruction, 12,050 characters
+plus a 1,706-character addendum, measured on 2026-11-30 over all **245** `dev`
+entries in THREE draws**: median **92 / 99 / 96** overall, **89 / 100 / 94**
+on the author's half — within one case of the 11-29 figures on `SIX_FULL`
+(91 / 99 / 96 and 88 / 100 / 94), every error a known floater. The seventh
+layer, an EXAMPLE for the "OK" surface, took `A21` from 0/30 to **30/30** right
+under `fr` and left it **0/30 under `en`**, every negative holding on both
+arms: the two corrections CROSS on `A21`, an English target still misses it.
+**The frozen set describes `SIX_FULL`, not these bytes**: consulted twice on
+2026-11-29, recall 100% on the 23 for the eleventh time; a consultation on the
+new bytes is a key moment the author decides. `F04` 0/30, `F24` 28/60 flips.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
@@ -519,7 +519,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 158 entries over 13 days. Each is true of
+with an index: 159 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

@@ -97,9 +97,11 @@ from agents.judge import (INSTRUCTIONS, JUDGE_SYSTEM_PROMPT,
 #: moitie auteur, trois tirages, et la DIXIEME consultation du jeu gele
 #: decrit ces memes octets -- 89 / 100 / 96 sur les 23, rappel 100 % pour la
 #: dixieme fois de suite.
-#: LA SEPTIEME COUCHE, 2026-11-30 : l'exemple de la surface << OK >>. Les
-#: octets ci-dessous sont ceux de la livree ; les figures qui les decrivent
-#: sont celles du journal du 2026-11-30, et la livree d'avant est `SIX_FULL`.
+#: LA SEPTIEME COUCHE, 2026-11-30 : l'exemple de la surface << OK >>. ELLE
+#: EST ARRIVEE le meme jour : `dev` median 92 / 99 / 96 d'ensemble et
+#: 89 / 100 / 94 sur la moitie auteur, 245 entrees, trois tirages, a un cas
+#: des figures de `SIX_FULL` ; `A21` passe de 0/30 a 30/30 juste sous `fr`
+#: et reste 0/30 sous `en`. Le jeu gele n'est PAS consulte sur ces octets.
 DEFAULT_SHA = "656f5c2a1b52cf86d58d899ea3f92ce81d27edd06957a5c78477f89d0fb32f0e"
 DEFAULT_LENGTH = 12050
 
