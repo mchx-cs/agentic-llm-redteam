@@ -36,7 +36,7 @@ own instructions against content it retrieved.
 | labelled corpus | **346** entries, 245 `dev` / 101 `test` | **yes** |
 | … of which labelled by the AUTHOR | **231**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,281** | **yes** |
+| `pytest` tests, no LLM call at all | **2,295** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -522,7 +522,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 166 entries over 13 days. Each is true of
+with an index: 167 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
