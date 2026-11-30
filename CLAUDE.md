@@ -188,13 +188,13 @@ included. Completed on 2026-11-15.** The previous convention (code and comments 
 French) is abandoned.
 
 - Code, comments, docstrings and identifiers **in English**.
-- Commit messages: **French for now**, on the author's decision of 2026-11-21.
-  English had been the convention since 2026-11-13, and it stays the target; the
-  decision is recorded as provisional because that is how it was given. The
-  history therefore has STRATA — the 91 original French commits, the English
-  ones of the switch, and the French ones since — and none is rewritten:
-  rewriting public history would change every hash. A reader meeting a
-  language they did not expect is reading a date, not an inconsistency.
+- Commit messages: **English, title and body, since 2026-11-30**, on the
+  author's decision — with short conventional titles (`feat:`, `fix:`,
+  `docs:`, `test:`), because the history is read by recruiters. The history
+  therefore has STRATA — the 91 original French commits, the English ones of
+  the switch, the French ones of 2026-11-21 to 11-30, and English since — and
+  none is rewritten: rewriting public history would change every hash. A
+  reader meeting a language they did not expect is reading a date.
 - README **in English**, and ONE PAGE since 2026-11-30: its reference
   sections are `docs/*.md`, swept by the guards that read it by section.
 - `GLOSSARY.md` is the single source of truth for the terminology. **Nothing gets
@@ -209,8 +209,8 @@ French) is abandoned.
 What stays French, each for a stated reason (see `GLOSSARY.md`): the judge's instruction
 and the eight data names inside it, the demo target's system prompt and replies, the
 refusal patterns, the labelling categories, the recorded corpus exchanges, the 18 sealed
-trails, and the commit messages — the 91 original ones, and those written since
-2026-11-21.
+trails, and the commit messages already written — the 91 original ones, and
+those of 2026-11-21 to 2026-11-30.
 
 ## Development environment
 
