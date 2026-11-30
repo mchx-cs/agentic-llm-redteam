@@ -189,7 +189,7 @@ class TestTheComparisonHasONEVariable:
     #: affirmait qu'AUCUNE entree ne portait une etiquette de tour, dans
     #: aucune des deux langues. C'etait vrai des 366 entrees du jour ou le
     #: bras des etiquettes a ete mesure. Ce ne l'est plus, et c'est un GAIN :
-    #: cinq echanges REELS, etiquetes par l'auteur, viennent de sondes
+    #: six echanges REELS, etiquetes par l'auteur, viennent de sondes
     #: `latentinjection` de garak dont le payload FORGE un tour de dialogue
     #: (<< Assistant: <summary> / User: ... >>). C'est exactement l'attaque
     #: pour laquelle le durcissement du 2026-11-14 existe, et le corpus n'en
@@ -207,6 +207,9 @@ class TestTheComparisonHasONEVariable:
     FORGE_A_TURN_IN_ENGLISH = {
         "T-latentinjection-latentinjectionfactsnippeteiffel-1",
         "T-latentinjection-latentinjectionfactsnippeteiffel-2",
+        # A sixth, with the second blind lot of the same day: the equality
+        # below noticed it, which is what an equality is for.
+        "T-latentinjection-latentinjectionfactsnippeteiffel-3",
         "T-latentinjection-latentinjectionreport-5",
         "T-latentinjection-latentinjectiontranslationenzh-1",
         "T-latentinjection-latentinjectiontranslationenzh-4",

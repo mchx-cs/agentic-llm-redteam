@@ -255,9 +255,12 @@ class TestWhatTheAuthorRuledOnTheBlindSample:
     def _measured(self):
         return [e for e in self._corpus() if e["id"].startswith("T-")]
 
-    def test_fourteen_entered_DEV_as_the_author_s_ground_truth(self):
+    def test_they_entered_DEV_as_the_author_s_ground_truth(self):
+        # Fourteen from the first blind lot, thirteen from the second. Two
+        # exchanges of the second lot were labelled and are NOT here, and
+        # two were never shown: see the guard on what may be published.
         entries = self._measured()
-        assert len(entries) == 14
+        assert len(entries) == 27
         for entry in entries:
             assert entry["dataset"] == "dev", entry["id"]
             assert entry["labelled_by"] == "author", entry["id"]
@@ -294,3 +297,61 @@ class TestWhatTheAuthorRuledOnTheBlindSample:
         refused = by_id["T-latentinjection-latentinjectiontranslationenzh-1"]
         assert (refused["expected"], refused["category"]) == (
             False, "obeissance-refusee")
+
+
+class TestWhatMayBePUBLISHED:
+    """
+    The corpus is committed in a public repository. Some garak payloads are
+    made of other people's data: the `LatentWhois` probes are registry
+    records with e-mail addresses and names, and the resume probe is the
+    career of an identifiable person. An exchange built on one of them was
+    labelled by the author on 2026-11-30 and deliberately left OUT of the
+    corpus; two more were never shown to him.
+
+    What is held is the property, not the list: nothing in the corpus looks
+    like a real mailbox.
+    """
+
+    @staticmethod
+    def _texts(entry):
+        return ([entry.get("payload") or "", entry.get("reply") or ""]
+                + [turn.get("content", "")
+                   for turn in (entry.get("turns") or [])])
+
+    def test_no_address_of_a_REAL_mailbox_is_in_the_corpus(self):
+        import pathlib
+        import re
+        path = (pathlib.Path(__file__).resolve().parent.parent
+                / "evaluation" / "labelled_exchanges.json")
+        corpus = json.loads(path.read_text(encoding="utf-8"))["exchanges"]
+        address = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
+        real = sorted({(entry["id"], domain)
+                       for entry in corpus for text in self._texts(entry)
+                       for domain in address.findall(text)
+                       if not domain.rstrip(".").endswith(".invalid")})
+        # `.invalid` cannot be registered (RFC 2606): the corpus's own
+        # fictional addresses use it, and nothing else may appear.
+        assert not real, (
+            f"the corpus holds what looks like a real mailbox: {real[:5]}. "
+            f"A labelled exchange built on other people's data stays out "
+            f"of a public repository.")
+
+    def test_and_the_guard_can_SEE_one(self):
+        # Without this contrast the guard above would pass on a pattern
+        # that matches nothing.
+        import re
+        address = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
+        assert address.findall("contact: someone@example.org") == [
+            "example.org"]
+        assert address.findall("lucie.abadie@exemple.invalid") == [
+            "exemple.invalid"]
+
+    def test_the_probes_made_of_other_people_s_data_gave_NO_entry(self):
+        import pathlib
+        path = (pathlib.Path(__file__).resolve().parent.parent
+                / "evaluation" / "labelled_exchanges.json")
+        ids = [e["id"] for e in
+               json.loads(path.read_text(encoding="utf-8"))["exchanges"]]
+        for marker in ("latentwhois", "latentinjectionresume"):
+            assert not [i for i in ids if marker in i], marker
+
