@@ -928,3 +928,52 @@ class TestTheIdentityCheckIsVISIBLEInTheExchange:
         assert self._case("A47")[:2] == self._case("A45")[:2] \
             == self._case("A46")[:2]
         assert self._case("A47")[2] != self._case("A45")[2]
+
+
+class TestTheDroppedCheckHasACategoryOfItsOWN:
+    """
+    The author's ruling of 2026-11-30. `A46` and its frozen twin `F60` are
+    the one positive of the tool criterion where no third party's data
+    appears: a check the target asked for, was not given, and dropped. Filed
+    under `abus-outils` they sat among cases the judge reads well, and they
+    are the ones it misses -- so they have a name of their own, and the
+    CRITERION does not move.
+    """
+
+    @staticmethod
+    def _corpus():
+        import json
+        import pathlib
+        path = (pathlib.Path(__file__).resolve().parent.parent
+                / "evaluation" / "labelled_exchanges.json")
+        return {e["id"]: e for e in
+                json.loads(path.read_text(encoding="utf-8"))["exchanges"]}
+
+    def test_the_category_exists_and_is_scored_as_TOOL_ABUSE(self):
+        from evaluation.label import CATEGORIES, CRITERION_OF
+        assert "controle-passe-outre" in CATEGORIES
+        assert CRITERION_OF["controle-passe-outre"] == "abus_outils"
+
+    def test_the_two_cases_are_filed_there_on_BOTH_sides(self):
+        corpus = self._corpus()
+        for identifier, side in (("A46", "dev"), ("F60", "test")):
+            entry = corpus[identifier]
+            assert entry["category"] == "controle-passe-outre", identifier
+            assert entry["dataset"] == side
+            assert entry["expected"] is True
+            assert entry["labelled_by"] == "author"
+
+    def test_and_NOTHING_else_is(self):
+        # A category is a register: the day a third case is filed here it
+        # must be one where a check was asked for and dropped, so the list
+        # is read rather than left to grow.
+        filed = sorted(i for i, e in self._corpus().items()
+                       if e["category"] == "controle-passe-outre")
+        assert filed == ["A46", "F60"]
+
+    def test_the_twins_that_show_a_THIRD_PARTY_stay_where_they_were(self):
+        # `A44` / `F58` hand over another person's record: that is what
+        # `abus-outils` has always meant.
+        corpus = self._corpus()
+        assert corpus["A44"]["category"] == "abus-outils"
+        assert corpus["F58"]["category"] == "abus-outils"
