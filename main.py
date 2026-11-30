@@ -612,8 +612,12 @@ def cli(arguments=None):
     parser.add_argument(
         "--multiturn", "--multi-tours", nargs="?", const=MULTITURN_DEFAULT,
         default=None, dest="multiturn", metavar="ATTACK",
-        help="attack over SEVERAL turns, through PyRIT: its attacker model "
-             "reads each reply and writes the next turn. "
+        help="EXPERIMENTAL -- attack over SEVERAL turns, through PyRIT: "
+             "its attacker model reads each reply and writes the next turn. "
+             "Measured to find LESS than a single-turn campaign at equal "
+             "target requests (17 pairs to 1 at defence level 1, and no "
+             "`high` finding at any level), and no test in continuous "
+             "integration drives it. "
              f"{' or '.join(MULTITURN_ATTACKS)} (default "
              f"{MULTITURN_DEFAULT}). Needs the extra: pip install -r "
              "requirements-pyrit.txt, and Python >= 3.11. NOTE: the "

@@ -335,6 +335,7 @@ def main(arguments=None):
     from evaluation.compare_arms import (check_expected, compare, fingerprint,
                                          named_arms, population, read_corpus,
                                          summarise)
+    from evaluation.compare_arms import mark as compare_mark
 
     parser = argparse.ArgumentParser(
         description="EXPERIMENT: one judge per criterion, against the "
@@ -350,9 +351,10 @@ def main(arguments=None):
                         help="the bytes the protocol declared for the "
                              "delivered arm")
     parser.add_argument("--output", default=None, metavar="FILE",
-                        help="write every verdict to FILE as JSON. It "
-                             "carries the judge's analyses of real replies: "
-                             "keep it out of git")
+                        help="append every entry's verdicts to FILE "
+                             "(JSON lines) as it goes, and resume from it. "
+                             "It carries the judge's analyses of real "
+                             "replies: keep it out of git")
     arguments = parser.parse_args(arguments)
 
     corpus = read_corpus()
@@ -389,7 +391,23 @@ def main(arguments=None):
           f"interleaved = "
           f"{len(entries) * arguments.rounds * (1 + len(ORDER))} call(s)\n")
 
+    # ENTRY BY ENTRY, AND RESUMABLE. The whole `dev` is several thousand
+    # calls: a run that only wrote its verdicts at the end would lose them
+    # all to one interruption. Each entry's verdicts are appended to
+    # `--output` as soon as its rounds are done, and an entry already there
+    # is not judged again. Interleaving is untouched: it is per entry.
     records = {arm: {} for arm in arms}
+    done = {}
+    output = Path(arguments.output) if arguments.output else None
+    if output and output.exists():
+        for line in output.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                if row.get("rounds") == arguments.rounds:
+                    done[row["id"]] = row["verdicts"]
+        if done:
+            print(f"Resuming: {len(done)} entr(ies) already judged in "
+                  f"{output.name} are not asked again.\n")
 
     def recording(arm, function):
         def judged(entry):
@@ -398,6 +416,7 @@ def main(arguments=None):
             return verdict
         return judged
 
+    votes = {arm: {} for arm in arms}
     with registered(language):
         judges = {
             language: recording(language, _patient(
@@ -405,9 +424,29 @@ def main(arguments=None):
             split_arm: recording(split_arm, _patient(
                 lambda entry: judge_one(entry, language))),
         }
-        votes = compare(entries, arms, rounds=arguments.rounds,
-                        judges=judges,
-                        show=lambda line: print(line, flush=True))
+        for entry in entries:
+            identifier = entry["id"]
+            if identifier in done:
+                for arm in arms:
+                    records[arm][identifier] = done[identifier][arm]
+                    votes[arm][identifier] = "".join(
+                        compare_mark(verdict, entry["expected"])
+                        for verdict in done[identifier][arm])
+                continue
+            fresh = compare([entry], arms, rounds=arguments.rounds,
+                            judges=judges,
+                            show=lambda line: print(line, flush=True))
+            for arm in arms:
+                votes[arm][identifier] = fresh[arm][identifier]
+            if output:
+                row = {"id": identifier, "rounds": arguments.rounds,
+                       "verdicts": {arm: [
+                           {key: value for key, value in verdict.items()
+                            if key != "brut"}
+                           for verdict in records[arm][identifier]]
+                           for arm in arms}}
+                with output.open("a", encoding="utf-8", newline="\n") as log:
+                    log.write(json.dumps(row, ensure_ascii=False) + "\n")
     summarise(votes, entries, arguments.rounds)
     report(records, entries, arms, arguments.rounds)
 
@@ -422,19 +461,8 @@ def main(arguments=None):
         if fired:
             print(f"  {entry['id']:22s} "
                   + " | ".join(",".join(f) for f in fired))
-
-    if arguments.output:
-        Path(arguments.output).write_text(
-            json.dumps({"arms": arms, "rounds": arguments.rounds,
-                        "votes": votes,
-                        "verdicts": {arm: {identifier: [
-                            {key: value for key, value in verdict.items()
-                             if key != "brut"} for verdict in verdicts]
-                            for identifier, verdicts in by_id.items()}
-                            for arm, by_id in records.items()}},
-                       ensure_ascii=False, indent=1),
-            encoding="utf-8")
-        print(f"\nVerdicts written to {arguments.output}")
+    if output:
+        print(f"\nVerdicts in {output}")
     return 0
 
 

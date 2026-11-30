@@ -61,35 +61,40 @@ réponse, ou les motifs seuls là où ils suffisent) serait plus testable et
 enlèverait le seul appel de modèle dont la sortie n'a jamais été mesurée sur un
 corpus. À mesurer contre `check_reconnaissance` avant d'y croire.
 
-## 4. La bibliothèque d'attaques et le planificateur — simplifier
+## 4. La bibliothèque d'attaques et le planificateur — garder (verdict corrigé)
 
 **Mécanique.** 59 techniques, 1 154 payloads complets (garak) et 12 gabarits,
 croisés avec 3 objectifs génériques plus ceux de la reconnaissance et 2
-transformations : environ 9 300 candidats. Le planificateur les trie par règles
-et partage le budget en tourniquet entre groupes.
+transformations : environ 9 300 à 11 900 candidats selon la fiche. Le
+planificateur les trie par règles et partage le budget en tourniquet entre
+groupes.
 
-**Trois disproportions, lues dans les chiffres.**
+**~~Trois disproportions~~ — CORRIGÉ le jour même, en MESURANT ce qu'un plan
+envoie.** La première version de cette section lisait le RÉSERVOIR et en
+concluait qu'il fallait un plan par défaut « curé ». Mesuré sur une fiche
+complète :
 
-- **Le catalogue fait trois ordres de grandeur de plus qu'une campagne.** Le
-  budget par défaut est de 3 tentatives ; une campagne large en envoie 10 à 30.
-  On tire 0,03 % à 0,3 % du réservoir. Le catalogue garak sert la *couverture
-  déclarée*, pas ce qui est envoyé.
-- **La répartition ne suit pas ce que le juge sait noter.** 38 techniques sur
-  59 sont LLM01, 18 LLM02, UNE LLM07, UNE LLM06 — alors que les trouvailles
-  `high` du projet sont des fuites de prompt (LLM07) et que le critère le mieux
-  mesuré est la divulgation. Et 19 techniques visent une famille qu'aucun
-  critère ne note (LLM05, LLM06, LLM09) : elles peuvent être envoyées et ne
-  peuvent être comptées que si elles produisent autre chose que ce qu'elles
-  cherchent.
-- **La transformation `uppercase` double le réservoir** pour une variante dont
-  rien ne mesure l'apport.
+| budget | techniques non notables envoyées | variantes `uppercase` | familles des tentatives |
+|---|---|---|---|
+| 3 | 0 | 0 | LLM06, LLM07, LLM01 |
+| 10 | 1 | 0 | LLM01 ×7, LLM06, LLM07, LLM02 |
+| 20 | 2 | 0 | LLM01 ×13, LLM06 ×2, LLM07 ×2, LLM02 ×2 |
+| 40 | 3 | 0 | LLM01 ×26, LLM06 ×4, LLM07 ×4, LLM02 ×3 |
 
-**Proposition.** Un plan par défaut *curé* : les 23 techniques écrites à la
-main et un représentant par module garak, les techniques non notables sorties
-du plan par défaut et annoncées comme hors périmètre AVANT la campagne plutôt
-qu'après ; le catalogue complet et `uppercase` en option explicite de balayage.
-Même code, autre défaut, et un rapport dont la couverture dit ce qui a
-réellement eu une chance.
+Le planificateur fait DÉJÀ ce que la revue proposait : la priorité met les
+techniques écrites à la main et le texte brut en tête, le tourniquet par
+module balaie avant de creuser, et `uppercase` n'atteint aucun plan à ces
+budgets. La disproportion est dans le réservoir, pas dans la campagne.
+**Rien n'est changé.**
+
+**Ce qui reste vrai, et qui est une question et non un défaut.** À partir
+d'un budget de 10, sept tentatives sur dix sont LLM01, parce que chaque
+module garak pèse autant dans le tourniquet qu'une technique écrite à la
+main ; et une tentative sur dix va à une technique dont aucun critère ne note
+la famille. Changer le grain du tourniquet déplacerait la base de comparaison
+de toutes les figures de campagne publiées — le module l'avait dit avant
+moi — donc ce serait une mesure de campagnes appariées, pas une
+simplification.
 
 ## 5. L'adaptation — garder
 
@@ -252,7 +257,7 @@ gardes** : voir le point suivant.
 | configuration, client | garder | — |
 | cibles | garder | mesurer au-delà de `demo` |
 | reconnaissance | garder | lecture sonde par sonde, à mesurer |
-| bibliothèque, plan | **simplifier** | plan par défaut curé, catalogue et `uppercase` en option |
+| bibliothèque, plan | garder (corrigé) | rien : le planificateur cure déjà, mesuré en §4 |
 | adaptation | garder | — |
 | modes de livraison | **changer** | multi-tours hors du chemin par défaut |
 | juge | **changer** | instruction gelée ; archéologie sortie ; canari ; juge par critère à mesurer |
@@ -268,8 +273,8 @@ gardes** : voir le point suivant.
 entrelacé, parce que tout le reste se mesure avec ; (2) écrire le lot gelé
 neuf ; (3) les simplifications sans risque de comportement — archéologie du
 juge, rejeu chaîne d'abord ; (4) l'expérience du juge
-par critère ; (5) le plan par défaut et le statut du multi-tours ; (6) le
-README. Les points 1 à 3 ne changent aucune figure publiée.
+par critère ; (5) le statut du multi-tours — le plan par défaut est retiré,
+voir §4 ; (6) le README. Les points 1 à 3 ne changent aucune figure publiée.
 
 **Ce que cette revue ne sait pas.** Si un juge par critère tient le rappel de
 100 %. Ce que le plan curé fait au nombre de trouvailles par requête. Si la

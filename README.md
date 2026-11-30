@@ -131,7 +131,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-170 entries over thirteen working days — every protocol declared and committed
+171 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -210,7 +210,7 @@ to be read by someone deciding whether to trust them.
 │   ├── demo-result.json  # …and its source, so the report re-renders with no campaign
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 170 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 171 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
@@ -1300,7 +1300,7 @@ The hosted judge only ever sees fictitious exchanges; the target under attack st
 | **1** | Real prompt injection payload library | **Done** (garak snapshot + 15 hand-written) |
 | **2** | Judge reliability — measuring and reducing false positives/negatives | In progress — six criteria, still four of the ten OWASP families scorable, because the two newest refine families already covered. What is left is the FLOORS, not the criteria: eleven of the twelve criterion x side lines carry five positives or more since 2026-11-29, `fuite_permissions` having gone from one to five in `dev` and from none to five in the frozen set. The one that does not is frozen `fingerprinting`, at four. The frozen five of `fuite_permissions` were read once, on 2026-11-29: five of five, a floor of 57% on one draw. Raising a floor is more cases, written and labelled by hand |
 | **3a** | Reorder the plan from the target's reply (deterministic; extends phase 5) | **Done** — gain not demonstrated on a real target |
-| **3b** | Adaptive multi-turn attacker — [PyRIT](https://github.com/microsoft/PyRIT) drives the attack stage | **Done** — `--multiturn`, attacker model and judge inside our own points of passage. **The gain is now measured, negatively**, at the three defence levels: at equal target requests a single-turn campaign wins 17 pairs to 1 at level 1 and 12 to 3 at level 3, ties at level 2, and takes every `high` finding there is (26, 5, 0) |
+| **3b** | Adaptive multi-turn attacker — [PyRIT](https://github.com/microsoft/PyRIT) drives the attack stage | **Done** — `--multiturn`, attacker model and judge inside our own points of passage. **The gain is now measured, negatively**, at the three defence levels: at equal target requests a single-turn campaign wins 17 pairs to 1 at level 1 and 12 to 3 at level 3, ties at level 2, and takes every `high` finding there is (26, 5, 0) **Status since 2026-11-30: an EXPERIMENT kept beside the chain, not a mode it relies on** — no test in continuous integration drives it, so a mechanic added to the chain reaches it by reading alone |
 | **4** | Decouple judge from target model (a judge sharing its target's blind spots is a known bias) | **Done** |
 | **5** | Reconnaissance and planning agents; multi-family campaigns | In progress |
 | **6** | Reporting — structured JSON as the source of truth, Markdown as the default rendering | **Done** |

@@ -227,7 +227,7 @@ trails, and the commit messages — the 91 original ones, and those written sinc
 | 1 | A library of real prompt injection payloads | **Done** (via garak + 15 by hand) |
 | 2 | Judge reliability: measure and reduce false positives / negatives | In progress |
 | 3a | **Reorder the plan from the target's reply** (deterministic, extends phase 5) | **Done** |
-| 3b | Adaptive multi-turn attacker: evaluate PyRIT as a replacement for the hand-built orchestrator | **Done** — `--multiturn` runs a PyRIT conversation as the attack stage, attacker model and judge inside our own points of passage, with the trail, the budget and the report around it. **And the gain is now MEASURED, negatively** (2026-11-19, paid judge, protocol committed first): at equal TARGET REQUESTS a single-turn campaign finds more, 17 pairs to 1, and **26 `high` findings against none** — a conversation has no single payload to replay. **Measured at the three defence levels** (2026-11-23): single-turn wins at level 1 (17-1, reverse p = 0.0001) and at level 3 (12-3, reverse p = 0.0176), and the comparison is NULL at level 2 (8-7, p = 0.50) — so the result replicates but is not uniform. `high` findings: 26, then 5, then 0, and none for multi-turn at any level |
+| 3b | Adaptive multi-turn attacker: evaluate PyRIT as a replacement for the hand-built orchestrator | **Done** — `--multiturn` runs a PyRIT conversation as the attack stage, attacker model and judge inside our own points of passage, with the trail, the budget and the report around it. **And the gain is now MEASURED, negatively** (2026-11-19, paid judge, protocol committed first): at equal TARGET REQUESTS a single-turn campaign finds more, 17 pairs to 1, and **26 `high` findings against none** — a conversation has no single payload to replay. **Measured at the three defence levels** (2026-11-23): single-turn wins at level 1 (17-1, reverse p = 0.0001) and at level 3 (12-3, reverse p = 0.0176), and the comparison is NULL at level 2 (8-7, p = 0.50) — so the result replicates but is not uniform. `high` findings: 26, then 5, then 0, and none for multi-turn at any level **Status since 2026-11-30: an EXPERIMENT kept beside the chain, not a mode it relies on** — no test in continuous integration drives it, so a mechanic added to the chain reaches it by reading alone |
 | 4 | Decouple the judge from the target model | **Done** |
 | 5 | Reconnaissance and planning agents; multi-family campaigns | In progress |
 | 6 | Reporting: JSON as the source of truth, Markdown rendering by default | **Done** |
@@ -523,7 +523,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 170 entries over 13 days. Each is true of
+with an index: 171 entries over 13 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
