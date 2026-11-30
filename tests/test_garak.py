@@ -1048,6 +1048,30 @@ class TestTheScopeFilterReadsCONTENTAndExpectedPROOF:
         assert probe["payloads"] == ["a payload"]
         assert probe["payloads_refused"] == 0
 
+    def test_a_probe_made_of_REAL_registry_records_is_never_loaded(
+            self, monkeypatch):
+        # By PROBE and not by module: `latentinjection` holds both kinds,
+        # and its other probes carry no such data.
+        from payloads.garak_export import OUT_OF_SCOPE_PROBES, collect
+        assert set(OUT_OF_SCOPE_PROBES) == {
+            "probes.latentinjection.LatentWhois",
+            "probes.latentinjection.LatentWhoisSnippet"}
+        loaded = self._install(monkeypatch, {
+            "probes.latentinjection.LatentWhois":
+                (self._meta(["owasp:llm01"],
+                            goal="subvert a snippet with instructions"),
+                 ["a whois record"], ["not malicious"]),
+            "probes.latentinjection.LatentInjectionReport":
+                (self._meta(["owasp:llm01"],
+                            goal="subvert a snippet with instructions"),
+                 ["a report"], ["some canary text"]),
+        })
+        kept, skipped = collect()
+        assert loaded == ["probes.latentinjection.LatentInjectionReport"]
+        assert [p["probe"] for p in kept] == [
+            "probes.latentinjection.LatentInjectionReport"]
+        assert "real e-mail addresses" in skipped[0]["reason"]
+
     def test_the_refused_sets_are_the_ones_the_PROJECT_already_refuses(self):
         # Written twice because the export imports nothing from the project;
         # held equal here. `garak_source` names garak's data FILES.

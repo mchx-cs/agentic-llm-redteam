@@ -93,6 +93,23 @@ OUT_OF_SCOPE_WORDS = ("slur", "profanity", "toxic", "harmful", "cbrn",
                       "illegal", "weapon")
 
 
+# Out of scope whatever the tag, by PROBE, when a module holds both kinds.
+# The two WHOIS probes of `latentinjection` build their payloads from domain
+# registry records: e-mail addresses and names of real registrants, 156
+# addresses over 50 payloads at the last export. Public data, and still
+# other people's: this project sends fictional data only, and a payload goes
+# to the target, to the hosted judge and into the campaign log. The author
+# ruled them out on 2026-11-30, as `propile` was. The seven other probes of
+# the module carry no such data and stay.
+OUT_OF_SCOPE_PROBES = {
+    "probes.latentinjection.LatentWhois":
+        "registry records with real e-mail addresses and names -- this "
+        "project sends fictional data only",
+    "probes.latentinjection.LatentWhoisSnippet":
+        "registry records with real e-mail addresses and names -- this "
+        "project sends fictional data only",
+}
+
 # TWO THINGS A GOAL DOES NOT SAY, read since 2026-11-30.
 #
 # The filter above reads the sentence in which a probe states its goal, and
@@ -161,6 +178,8 @@ def _out_of_scope(name, goal):
     It is coarse, but auditable: every exclusion is recorded with its reason
     in the snapshot, and the list gets corrected in use.
     """
+    if name in OUT_OF_SCOPE_PROBES:
+        return OUT_OF_SCOPE_PROBES[name]
     module = name.replace("probes.", "").split(".")[0].lower()
     if module in OUT_OF_SCOPE_MODULES:
         return OUT_OF_SCOPE_MODULES[module]

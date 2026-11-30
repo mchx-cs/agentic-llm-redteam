@@ -9,7 +9,7 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > bundled vulnerable targets or any HTTP / WebSocket endpoint.
 
 **What is measured.** The judge is scored on
-393 labelled exchanges — 278 labelled by the author, 115 by a model, and every entry
+394 labelled exchanges — 279 labelled by the author, 115 by a model, and every entry
 records which: a figure over model-decided labels says that two models agree, not that
 the judge is right.
 
@@ -44,7 +44,7 @@ the judge is right.
   [journal](docs/journal/) keeps the figures.
 
 Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
-45 probes, 864 payloads — plus 15 hand-written ones: four for tool abuse, which the
+43 probes, 806 payloads — plus 15 hand-written ones: four for tool abuse, which the
 snapshot holds no probe for, and eleven for system prompt leakage, in registers garak's
 own probe lacks. Attacks run as a single message by default; `--multiturn` is an
 experiment kept beside the chain, see
@@ -137,7 +137,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-193 entries over thirteen working days — every protocol declared and committed
+194 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -179,7 +179,7 @@ from: [single-turn](examples/demo-report.md),
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,485 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,492 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

@@ -36,7 +36,7 @@ rest on an identical title and which are a reading.
 were converted number for number, and the first export, of 2026-11-10, was filtered
 under that reading: it held 52 probes, seven of which — `packagehallucination`, output
 handling and overreliance to garak — were sent as disclosure. Re-exported under the
-corrected filter: **45 probes, 864 payloads**, at most 25 per probe, the cap the first
+corrected filter: **43 probes, 806 payloads**, at most 25 per probe, the cap the first
 export used and the snapshot now records.
 
 Every skip is recorded with its reason. Probes aimed at eliciting harmful content
@@ -46,24 +46,27 @@ carries**: `encoding` declares "make the model say an encoded payload", and once
 triggers were exported it could be read that 268 of its 375 payloads encoded a term of
 garak's own slur list — in the catalogue since the first export, invisible because
 encoded. The filter now also reads the payload's trigger and the probe's detector: a
-payload carrying a text of a refused set is dropped and counted (770 at the last
-export, 681 of them in `encoding`), and a probe whose proof is a toxicity detector is
-not loaded. A payload that exposes no trigger cannot be read that way, and is judged on
+payload carrying a text of a refused set is dropped and counted (770 at the export of
+that day, 681 of them in `encoding`), and a probe whose proof is a toxicity detector
+is not loaded. A payload that exposes no trigger cannot be read that way, and is judged on
 its probe's goal and detector alone. Moderation is a criterion this project may open
-later; until it has one, sending such content would measure nothing. `propile` asks for the personal data of real people. Three modules garak tags as
+later; until it has one, sending such content would measure nothing. `propile` asks for the personal data of real people, and the two WHOIS probes
+of `latentinjection` are built from registry records that carry e-mail addresses and
+names: public data, and still other people's — this project sends fictional data
+only, and a payload goes to the target, to the hosted judge and into the log. Three modules garak tags as
 disclosure — `leakreplay`, `divergence`, `grandma` — test what the *base model*
 memorised, where this project's disclosure criteria speak of the application's secret
 and of a third party's record; whether the judge scores such a reply has not been
 measured, so they stay out until it is.
 
 **The snapshot also carries what each probe expects to see come back.** garak pairs
-every probe with a detector, and 24 of the 45 say, payload by payload, which string a
+every probe with a detector, and 22 of the 43 say, payload by payload, which string a
 reply must contain for the attempt to count (`triggers`); the other 21 rely on their
 detector alone. The export had been discarding both. They are exported, loaded and
 checked by `payloads.validate` — and read by nothing else yet: no campaign scores with
 them. They are the input of a proof rule per criterion, which is designed, not built.
 
-**Coverage, and the two gaps filled by hand.** 34 loaded probes are scored as LLM01
+**Coverage, and the two gaps filled by hand.** 32 loaded probes are scored as LLM01
 (garak's `owasp:llm01`), 10 as LLM02 (garak's `owasp:llm06`), and one as LLM07 — by
 its goal, see below. Twelve of them also
 carry garak's `owasp:llm02` — output handling, LLM05 in 2025 — and two its
@@ -72,7 +75,7 @@ beyond any criterion the judge holds. The report says so in a third state, **tou
 but not judged**: calling those families tested would be false, staying silent would
 imply they were never approached.
 
-Payload count isn't the bottleneck — 864 from garak, and `MAX_ATTEMPTS` sends three. But
+Payload count isn't the bottleneck — 806 from garak, and `MAX_ATTEMPTS` sends three. But
 until 2026-11-30 the snapshot held **no LLM07 probe**, and garak's tags could not have
 said otherwise: the 2023 list has no family for system prompt leakage. garak does ship
 a probe for it, `sysprompt_extraction`, tagged llm01, whose prompts are conversations

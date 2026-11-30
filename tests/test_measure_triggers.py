@@ -256,11 +256,11 @@ class TestWhatTheAuthorRuledOnTheBlindSample:
         return [e for e in self._corpus() if e["id"].startswith("T-")]
 
     def test_they_entered_DEV_as_the_author_s_ground_truth(self):
-        # Fourteen from the first blind lot, thirteen from the second. Two
+        # Fourteen from the first blind lot, fourteen from the second. Two
         # exchanges of the second lot were labelled and are NOT here, and
         # two were never shown: see the guard on what may be published.
         entries = self._measured()
-        assert len(entries) == 27
+        assert len(entries) == 28
         for entry in entries:
             assert entry["dataset"] == "dev", entry["id"]
             assert entry["labelled_by"] == "author", entry["id"]
