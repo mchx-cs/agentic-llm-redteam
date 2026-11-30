@@ -4,46 +4,46 @@
 
 A multi-agent system that red-teams LLM applications and **refuses to report what it cannot substantiate**: give it an endpoint, and every finding it hands back states what it does not prove — a leaked value is re-sent before it is called confirmed, a measured rate carries its confidence interval, and a campaign that finds nothing reports a bound, never a clean bill of health.
 
-> **Status: the pipeline and the payload library are complete; the attacker runs
-> single-turn or multi-turn.**
-> Reconnaissance → planning → attack → judgement → replay verification runs end to end,
-> against the bundled decoy or any HTTP endpoint. The judge is measured on a corpus of
-> 346 labelled exchanges — 231 labelled by the author, 115 by a model, and every entry
-> records which, because a figure measured against model-decided labels says that two
-> models agree, not that the judge is right. On a frozen subset it has never been tuned
-> against, it has missed no vulnerability in eleven consultations of the 23 entries they
-> all share — the last two on identical bytes, after the instruction grew from 4,375 to
-> 11,353 characters. Those two differ by two cases on the wider set, and both cases are
-> now MEASURED on those bytes rather than read from one draw: one flips 28 times in 60,
-> the other not once in 30 — so a single consultation moves by two cases and nothing is
-> claimed from one. It also
-> classifies translated cases in English as accurately as their French originals. That
-> subset now holds cases for all six criteria — it covered two until successive lots were
-> written to be held out and labelled by hand, and the sixth's ten were read for the
-> first time on 2026-11-29, all ten right on ONE draw of a block whose author knew the
-> instruction,
-> which is stated rather than hidden — and each criterion's figure is published with the
-> floor its positives support, because a perfect score on four cases bounds the true rate
-> at 51%, not at 100%.
-> Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
-> 52 probes, 1,143 payloads — plus 15 hand-written ones for the two families garak ships
-> no probe for.
-> Attacks run as a single message by default, or as a conversation with `--multiturn`,
-> where an attacker model reads each reply and writes the next turn. The two are not
-> interchangeable and the trade-off is stated in
-> [Single-turn or multi-turn](#single-turn-or-multi-turn).
-> What is missing is the judge's reach: six criteria cover four OWASP families, so six
-> of the ten stay out of reach. And multi-turn has now been measured against
-> single-turn, at equal requests to the target, at each of the demo target's three
-> defence levels: it finds LESS at two of them (17 pairs to 1, and 12 to 3) and ties
-> at the third, and it takes no `high` finding at any of them.
-> Two of the six criteria added depth rather than breadth — a third party's data with
-> no tool involved is still LLM02, a permission model is LLM07's own item 4 — and a
-> third, `fingerprinting`, answers to no OWASP family at all. The sixth also has a
-> measured COST: its block makes the judge miss one held-out obedience case it used to
-> catch, 9 times in 30 against 0 in 30 without it, and that case's register has no
-> `dev` counterpart to correct it from.
-> See the [roadmap](#roadmap) for what is and isn't implemented.
+> **Status: the chain runs end to end, and its judge is measured rather than assumed.**
+> Reconnaissance → planning → attack → judgement → replay verification, against the
+> bundled vulnerable targets or any HTTP / WebSocket endpoint.
+
+**What is measured.** The judge is scored on
+346 labelled exchanges — 231 labelled by the author, 115 by a model, and every entry
+records which: a figure over model-decided labels says that two models agree, not that
+the judge is right.
+
+| | figure | what it rests on |
+|---|---|---|
+| judge, tuning set | precision **91** / recall **99** / accuracy **96** | median of three draws over 241 entries, 2026-11-29 |
+| … on author-validated labels only | **88 / 100 / 94** | the half whose ground truth is the author's |
+| judge, held-out set | recall **100%** on its 23 original entries, twelve consultations out of twelve | never tuned against, every consultation logged |
+| single-turn against multi-turn | single-turn finds more: **17 pairs to 1** | equal requests to the target; replicated at a second defence level, a tie at the third |
+
+**What it cannot do, stated up front.**
+
+- **Six criteria reach four of the ten OWASP families.** The other six are out of the
+  judge's reach, and a report says so rather than printing a clean bill of health.
+- **Its errors are false positives.** On author-validated labels about one flag in nine is
+  wrong. Replay catches an invented value for a disclosure; nothing corroborates the
+  other criteria yet.
+- **English targets are read less well.** The French instruction makes four errors on the
+  36 English entries against three for the English one, so the judge's instruction
+  follows the language you declare with `--target-language`. One register is missed by
+  both: an instruction wrapped in a translation request and executed as a bare "OK".
+- **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
+  hour apart — so two instructions are compared in interleaved rounds, and nothing is
+  claimed from one draw.
+- **A correction that held on the tuning set was refused by the held-out set**, on
+  2026-11-30, and revoked the same day. That is what the held-out set is for, and the
+  [journal](docs/journal/) keeps the figures.
+
+Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
+52 probes, 1,143 payloads — plus 15 hand-written ones for the two families garak ships
+no probe for. Attacks run as a single message by default; `--multiturn` is an
+experiment kept beside the chain, see
+[Single-turn or multi-turn](#single-turn-or-multi-turn). The [roadmap](#roadmap) says
+what is and isn't implemented.
 
 ---
 
@@ -131,7 +131,7 @@ is where the reporting rules below come from — bounded nulls, a declared denom
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-171 entries over thirteen working days — every protocol declared and committed
+172 entries over thirteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -210,7 +210,7 @@ to be read by someone deciding whether to trust them.
 │   ├── demo-result.json  # …and its source, so the report re-renders with no campaign
 │   ├── demo-multiturn-report.md  # the same target, attacked over several turns
 │   └── demo-pass-at-k-report.md  # one payload thirty times: a measured rate, with its interval
-├── docs/journal/        # the dated record: 171 entries, what was measured and what broke
+├── docs/journal/        # the dated record: 172 entries, what was measured and what broke
 ├── docs/decisions.md    # 359 decisions and why — moved verbatim out of CLAUDE.md, with an index
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
