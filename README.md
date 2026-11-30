@@ -183,6 +183,7 @@ to be read by someone deciding whether to trust them.
 │   ├── test_set_log.jsonl           # timestamped log of every frozen-set consultation
 │   ├── check_replay.py              # exercises the replay check on simulated targets
 │   ├── check_stability.py           # judges a few cases N times: did an edit do anything?
+│   ├── compare_arms.py              # several judge instructions on the same entries, rounds interleaved
 │   ├── measure_recall.py            # the CHAIN's recall on known flaws, against a blind baseline
 │   ├── measure_judges.py            # how much of a figure is the criteria, how much the model
 │   ├── measure_labels.py            # a temporary arm: does the question's label language matter?

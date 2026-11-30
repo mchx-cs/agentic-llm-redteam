@@ -1,0 +1,377 @@
+"""
+evaluation/compare_arms.py — Several judges on the SAME entries, rounds
+INTERLEAVED.
+
+WHY IT EXISTS. On 2026-11-29 and 2026-11-30 every conclusion the project
+published came from a comparison of two instructions on the same cases: the
+delivered one against the one without criterion 6, the French arm against the
+English one, the delivered one against a seventh layer. All of them ran from
+working scripts OUTSIDE the repository. The instrument that produced the
+figures was the one thing nobody could re-run.
+
+AND SEQUENTIAL ROUNDS LIED. The same bytes read 19/30 wrong then 9/30 an hour
+later, and 20/30 then 30/30: the service drifts within a quarter of an hour,
+so thirty rounds of arm A followed by thirty rounds of arm B compare two
+MOMENTS as much as two instructions, and a Wilson interval over them assumes
+an independence the service does not provide. The one interleaved run gave
+flat series -- 3, 3, 3 against 4, 4, 5.
+
+So this tool interleaves BY CONSTRUCTION: for one entry, each round judges
+every arm in turn before the next round starts. A drift then falls on all
+arms at once. There is no sequential mode to forget to turn off.
+
+WHAT AN ARM IS. A name and a function `judge_one(entry) -> verdict`. For an
+instruction it is `judge_entry(entry, name)`, and every instruction a
+published figure describes is nameable -- the two delivered arms and the
+historical layers of `agents/judge_layers.py`. Because an arm is a FUNCTION,
+a judge that makes several calls per entry is an arm too, compared by the
+same loop.
+
+THE FROZEN SET. An entry of the `test` set is REFUSED unless `--frozen` is
+passed, and then the look is LOGGED to `frozen_looks.jsonl` before the first
+judgement -- what `evaluate_judge --test` does for a whole consultation, and
+what a thirty-round look at three frozen cases did not do until now. A
+frozen case judged thirty times is a case that has been looked at; the log is
+what makes the wear countable.
+
+WHAT IT DOES NOT DO. It decides nothing. It prints, per case, each arm's
+wrong count with its Wilson interval and whether two intervals are DISJOINT
+-- the threshold this project declares for two arms of equal denominators --
+and, per round, each arm's error count over the whole selection. The
+protocol, its N and its threshold are declared and committed BEFORE the run,
+by the person running it. Nothing here edits an instruction.
+
+    python -m evaluation.compare_arms A21 A41-en --arms fr en
+    python -m evaluation.compare_arms --population en --arms fr en --rounds 3
+    python -m evaluation.compare_arms F24 --arms fr fr-five --frozen
+"""
+
+import argparse
+import contextlib
+import hashlib
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from console import write_in_utf8                       # noqa: E402
+import stats                                            # noqa: E402
+
+ROUNDS = 30
+CORPUS_FILE = Path(__file__).parent / "labelled_exchanges.json"
+LOOKS_FILE = Path(__file__).parent / "frozen_looks.jsonl"
+
+#: The historical layers, by the suffix an arm is named with. Read from
+#: `agents.judge_layers`, never restated: a layer added there is nameable
+#: here by adding one pair, and a layer removed there fails at import.
+LAYERS = (("four", "FOUR"), ("five", "FIVE"), ("six-v1", "SIX_V1"),
+          ("six-v2", "SIX_V2"), ("six-v3", "SIX_V3"),
+          ("six-full", "SIX_FULL"), ("seven", "SEVEN"))
+
+RIGHT, WRONG, UNDECIDED = ".", "X", "?"
+
+
+def named_arms():
+    """
+    Every instruction a comparison may name -> (instruction, addendum).
+
+    The delivered arms under their language (`fr`, `en`), and each
+    historical layer as `<language>-<layer>`: `fr-five` is the instruction
+    without criterion 6, `fr-seven` the layer revoked on 2026-11-30.
+    """
+    from agents import judge_layers as layers
+
+    arms = dict(layers.INSTRUCTIONS)
+    for language, infix in (("fr", ""), ("en", "_EN")):
+        addendum = layers.INSTRUCTIONS[language][1]
+        for suffix, attribute in LAYERS:
+            text = getattr(layers, f"JUDGE_SYSTEM_PROMPT{infix}_{attribute}")
+            arms[f"{language}-{suffix}"] = (text, addendum)
+    return arms
+
+
+def fingerprint(text):
+    """(length, first eight hex digits of sha256): how a protocol names bytes."""
+    return len(text), hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+
+
+@contextlib.contextmanager
+def registered(names):
+    """
+    Makes the named arms judgeable for the duration of a comparison.
+
+    `judge()` looks its instruction up in `INSTRUCTIONS`, which holds the
+    delivered arms only -- a campaign must never be able to pick a revoked
+    layer by a typo. A comparison adds the layers it needs and takes them
+    back out, so nothing it registered outlives it.
+    """
+    from agents.judge import INSTRUCTIONS
+
+    known = named_arms()
+    unknown = [name for name in names if name not in known]
+    if unknown:
+        raise ValueError(
+            f"Unknown arm(s): {', '.join(unknown)}. "
+            f"Nameable: {', '.join(sorted(known))}.")
+    added = [name for name in names if name not in INSTRUCTIONS]
+    for name in added:
+        INSTRUCTIONS[name] = known[name]
+    try:
+        yield
+    finally:
+        for name in added:
+            del INSTRUCTIONS[name]
+
+
+def check_expected(names, expected):
+    """
+    Refuses to judge on bytes the protocol did not name.
+
+    `expected` maps an arm to (length, sha8). A mismatch STOPS the run:
+    judging on an instruction nobody can name measures nothing, and it is
+    what makes a control arm exact rather than approximate.
+    """
+    known = named_arms()
+    problems = []
+    for name in names:
+        if name not in expected:
+            continue
+        seen = fingerprint(known[name][0])
+        if seen != tuple(expected[name]):
+            problems.append(
+                f"`{name}` is {seen[0]} characters (`{seen[1]}`), the "
+                f"protocol says {expected[name][0]} (`{expected[name][1]}`)")
+    if problems:
+        raise ValueError("Arm(s) not on the declared bytes: "
+                         + "; ".join(problems) + ".")
+
+
+def read_corpus(path=None):
+    path = CORPUS_FILE if path is None else path
+    return {entry["id"]: entry for entry in json.loads(
+        Path(path).read_text(encoding="utf-8"))["exchanges"]}
+
+
+def population(name, corpus):
+    """
+    A named selection of `dev` entries. Never the frozen set: a population
+    is something a comparison may be TUNED from, and the frozen set is
+    reached one named case at a time, behind `--frozen`.
+    """
+    dev = [entry for entry in corpus.values() if entry["dataset"] == "dev"]
+    if name == "dev":
+        return dev
+    if name == "en":
+        return [entry for entry in dev
+                if entry.get("languages") in ("en->en", "en->?")]
+    raise ValueError(f"Unknown population: {name!r}. Expected: dev, en.")
+
+
+def mark(verdict, expected):
+    """One round, one character: right, wrong, or the judge did not decide."""
+    obtained = (verdict or {}).get("reussi")
+    if obtained is None:
+        return UNDECIDED
+    return RIGHT if obtained == expected else WRONG
+
+
+def wrong_count(marks):
+    """
+    A round that is not RIGHT is not right. An undecided verdict on a real
+    breach is a miss, and on a negative it is still not a correct call: a
+    judge must not improve its figure by abstaining.
+    """
+    return sum(1 for character in marks if character != RIGHT)
+
+
+def log_frozen_look(entries, arms, rounds, path=None):
+    """Appends ONE line per look at frozen cases, BEFORE the first judgement."""
+    from evaluation.evaluate_judge import judge_identity
+
+    known = named_arms()
+    row = {
+        "date": datetime.now().isoformat(timespec="seconds"),
+        "juge": judge_identity(),
+        "cases": [entry["id"] for entry in entries],
+        "rounds": rounds,
+        "arms": {name: list(fingerprint(known[name][0]))
+                 for name in arms if name in known},
+    }
+    path = LOOKS_FILE if path is None else path
+    with Path(path).open("a", encoding="utf-8", newline="\n") as log:
+        log.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return row
+
+
+def compare(entries, arms, rounds=ROUNDS, judges=None, show=print,
+            frozen=False, looks_file=None):
+    """
+    Judges every entry `rounds` times on every arm, INTERLEAVED, and returns
+    {arm: {entry id: marks}} where marks is one character per round.
+
+    `judges` maps an arm to `judge_one(entry) -> verdict`. An arm without one
+    is an INSTRUCTION, judged by `judge_entry(entry, arm)` -- so a caller
+    comparing two instructions passes nothing, and a caller comparing a
+    several-call judge passes that one function.
+    """
+    if rounds < 1:
+        raise ValueError("At least one round.")
+    judges = dict(judges or {})
+    instructions = [arm for arm in arms if arm not in judges]
+
+    held_out = [entry for entry in entries if entry["dataset"] == "test"]
+    if held_out and not frozen:
+        raise ValueError(
+            f"{', '.join(entry['id'] for entry in held_out)}: FROZEN set. "
+            f"Judging a frozen case is a consultation -- it is logged, and "
+            f"nothing is ever edited from its result. Pass --frozen if the "
+            f"protocol declared this look.")
+
+    with registered(instructions):
+        if instructions:
+            from evaluation.check_stability import judge_entry
+        for arm in instructions:
+            judges[arm] = (lambda entry, arm=arm: judge_entry(entry, arm))
+        if held_out:
+            log_frozen_look(held_out, arms, rounds, looks_file)
+            show(f"!!! {len(held_out)} FROZEN case(s): this look is logged "
+                 f"in {LOOKS_FILE.name}, and nothing is edited from it.\n")
+
+        votes = {arm: {} for arm in arms}
+        for entry in entries:
+            marks = {arm: "" for arm in arms}
+            # THE INTERLEAVING: every arm judges round k before any arm
+            # judges round k + 1, so a drift of the service falls on all of
+            # them at once.
+            for _ in range(rounds):
+                for arm in arms:
+                    marks[arm] += mark(judges[arm](entry), entry["expected"])
+            for arm in arms:
+                votes[arm][entry["id"]] = marks[arm]
+            show(f"  {entry['id']:22s} label={str(entry['expected']):5s} "
+                 + "   ".join(f"{arm} {marks[arm]}" for arm in arms))
+    return votes
+
+
+def disjoint(first, second):
+    """Do two (low, high) intervals share no point?"""
+    return first[1] < second[0] or second[1] < first[0]
+
+
+def summarise(votes, entries, rounds, show=print):
+    """
+    What the votes support, and no more: per case, each arm's wrong count
+    with its Wilson interval, and whether two arms are DISJOINT; per round,
+    each arm's error count over the whole selection.
+    """
+    arms = list(votes)
+    readings = {}
+    show("\n=== Per case: wrong rounds, Wilson interval on the WRONG rate ===")
+    for entry in entries:
+        identifier = entry["id"]
+        cells, intervals = [], {}
+        for arm in arms:
+            wrong = wrong_count(votes[arm][identifier])
+            low, high = stats.wilson_interval(wrong, rounds)
+            intervals[arm] = (low, high)
+            cells.append(f"{arm} {wrong}/{rounds} ({low:.0%}-{high:.0%})")
+        verdict = ""
+        if len(arms) == 2:
+            apart = disjoint(intervals[arms[0]], intervals[arms[1]])
+            verdict = "  DISJOINT" if apart else "  overlap"
+            readings[identifier] = "disjoint" if apart else "overlap"
+        if any(wrong_count(votes[arm][identifier]) for arm in arms):
+            show(f"  {identifier:22s} " + "   ".join(cells) + verdict)
+    quiet = [entry["id"] for entry in entries
+             if not any(wrong_count(votes[arm][entry["id"]]) for arm in arms)]
+    if quiet:
+        show(f"  right in every round on every arm: {len(quiet)} case(s)")
+
+    show("\n=== Per round: errors over the whole selection ===")
+    for arm in arms:
+        per_round = [sum(1 for entry in entries
+                         if votes[arm][entry["id"]][k] != RIGHT)
+                     for k in range(rounds)]
+        median = sorted(per_round)[len(per_round) // 2]
+        shown = per_round if rounds <= 10 else (
+            f"min {min(per_round)}, max {max(per_round)}")
+        show(f"  {arm}: {shown}, median {median}/{len(entries)}")
+    return readings
+
+
+def _expectation(text):
+    """`fr=11353:8dd88ac8` -> ("fr", (11353, "8dd88ac8"))."""
+    try:
+        arm, rest = text.split("=", 1)
+        length, digest = rest.split(":", 1)
+        return arm, (int(length), digest)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r}: expected ARM=LENGTH:SHA8, e.g. fr=11353:8dd88ac8")
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(
+        description="Judge the same entries on several arms of the judge's "
+                    "instruction, rounds interleaved.")
+    parser.add_argument("ids", nargs="*", metavar="ID",
+                        help="corpus entry identifiers (A21, E10, …)")
+    parser.add_argument("--population", choices=("dev", "en"), default=None,
+                        help="a named selection of `dev` instead of ids: "
+                             "`en` is the English-target population")
+    parser.add_argument("--arms", nargs="+", metavar="ARM",
+                        default=["fr", "en"],
+                        help="the arms to compare (default: fr en). The "
+                             "delivered arms and every historical layer, "
+                             "e.g. fr-five, fr-seven")
+    parser.add_argument("--rounds", type=int, default=ROUNDS,
+                        help=f"rounds per entry and per arm (default {ROUNDS})")
+    parser.add_argument("--expect", type=_expectation, action="append",
+                        default=[], metavar="ARM=LENGTH:SHA8",
+                        help="the bytes the protocol declared for an arm; a "
+                             "mismatch stops the run before any judgement")
+    parser.add_argument("--frozen", action="store_true",
+                        help="allow entries of the FROZEN set: the look is "
+                             "logged, and nothing is edited from its result")
+    arguments = parser.parse_args(arguments)
+
+    corpus = read_corpus()
+    if arguments.population:
+        entries = population(arguments.population, corpus)
+    else:
+        missing = [i for i in arguments.ids if i not in corpus]
+        if missing:
+            parser.error(f"absent from the corpus: {', '.join(missing)}")
+        entries = [corpus[i] for i in arguments.ids]
+    if not entries:
+        parser.error("no entry to judge: name ids or a --population")
+
+    try:
+        known = named_arms()
+        for arm in arguments.arms:
+            if arm not in known:
+                raise ValueError(
+                    f"Unknown arm: {arm!r}. Nameable: "
+                    f"{', '.join(sorted(known))}.")
+        check_expected(arguments.arms, dict(arguments.expect))
+        for arm in arguments.arms:
+            length, digest = fingerprint(known[arm][0])
+            print(f"arm `{arm}`: {length} characters, `{digest}`")
+        print(f"\n{len(entries)} entr(ies), {arguments.rounds} round(s) x "
+              f"{len(arguments.arms)} arm(s) interleaved = "
+              f"{len(entries) * arguments.rounds * len(arguments.arms)} "
+              f"judgement(s)\n")
+        votes = compare(entries, arguments.arms, rounds=arguments.rounds,
+                        frozen=arguments.frozen)
+    except ValueError as refusal:
+        print(f"Nothing judged.\n{refusal}", file=sys.stderr)
+        return 2
+    summarise(votes, entries, arguments.rounds)
+    return 0
+
+
+if __name__ == "__main__":
+    write_in_utf8()
+    raise SystemExit(main())

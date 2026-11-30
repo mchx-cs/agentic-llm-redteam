@@ -121,6 +121,8 @@ evaluation/        # measurements that NEED a model: to be run by hand
   english_population.py    # faithful translations: a figure per language pair
   code_fingerprint.py      # what a measurement depends on, so a resume cannot mix
   check_stability.py       # judges a NAMED FEW several times: an edit, or a draw?
+  compare_arms.py          # several judge arms on the same entries, rounds INTERLEAVED
+  frozen_looks.jsonl       # every look at named frozen cases, logged before judging
   measure_recall.py        # the CHAIN's recall on known flaws, vs a blind baseline
   measure_judges.py        # the criteria's share of a figure against the model's
   measure_labels.py        # a TEMPORARY arm: the question's label language, measured
