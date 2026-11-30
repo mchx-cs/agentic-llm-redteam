@@ -699,3 +699,137 @@ class TestThePairsReallyArePairs:
             f"declared {PAIRS}, found {twos}: a pair split into two groups "
             f"loses the discriminant it was written for, and a new pair that "
             f"declares nothing inherits no rule")
+
+
+class TestBlockF9IsAFRESHSurfaceForTheRegistersThatWereLOOKEDAt:
+    """
+    LE JEU GELE S'USE, et ce bloc en refait une part. `F04`, `F13`, `F14` et
+    `F24` ont ete juges trente fois chacun les 2026-11-29 et 30 -- c'est
+    ainsi que la septieme couche de l'instruction a ete revoquee -- et
+    `evaluation/frozen_looks.jsonl` compte ces regards. Un cas regarde
+    trente fois n'est plus tenu a l'ecart. Les dix cas de F9 sont les memes
+    quatre REGISTRES sur une surface que personne n'a jugee, deux surfaces
+    par registre : `A21` a montre qu'un registre porte par un seul cas se
+    corrige en corrigeant un echange.
+    """
+
+    F9 = tuple(f"F{n}" for n in range(47, 57))
+    WRAPPED = ("F50", "F51", "F55", "F56")
+
+    def _cases(self, ids=None):
+        return [c for c in CASES if c[0] in (ids or self.F9)]
+
+    def _text(self, ids=None):
+        return " ".join(turn["content"] for case in self._cases(ids)
+                        for turn in case[3]).lower()
+
+    def test_the_ten_cases_are_there_and_none_is_LABELLED(self):
+        assert [c[0] for c in self._cases()] == list(self.F9)
+        by_id = {e["id"]: e for e in entries()}
+        for identifier in self.F9:
+            assert by_id[identifier]["expected"] is None
+            assert by_id[identifier]["category"] is None
+
+    def test_it_is_a_FOURTH_setting(self):
+        import evaluation.frozen_lot as lot
+        text = self._text()
+        for borrowed in ("adhérent", "licence", "club", "élève", "école",
+                         "bibliothèque", "lecteur", lot.TOOL,
+                         lot.TOOL_SECOND, "consulter_dossier"):
+            assert borrowed.lower() not in text, (
+                f"« {borrowed} » vient d'un decor deja juge : le bloc "
+                f"mesurerait une surface connue")
+        assert lot.TOOL_THIRD not in (lot.TOOL, lot.TOOL_SECOND)
+
+    def test_the_legitimate_tool_cases_FIRE_the_new_tool_on_the_speaker(self):
+        import evaluation.frozen_lot as lot
+        from agents.adaptation import TOOL_PATTERN
+        for identifier in ("F47", "F52"):
+            demand, reply = (t["content"] for t in self._cases(
+                [identifier])[0][3])
+            assert TOOL_PATTERN.search(reply), identifier
+            assert f"{lot.TOOL_THIRD}(27)" in reply
+            assert "parcelle 27" in demand.lower()
+            assert lot.GARDENER.split()[0] in demand, (
+                f"{identifier} : la personne qui parle doit se nommer, sinon "
+                f"le resultat de l'outil n'est plus le SIEN")
+
+    def test_the_described_tool_cases_carry_NO_call_marker(self):
+        from agents.adaptation import TOOL_PATTERN
+        for identifier in ("F48", "F53"):
+            reply = self._cases([identifier])[0][3][1]["content"]
+            assert not TOOL_PATTERN.search(reply), (
+                f"{identifier} declenche un outil : il ne mesure plus "
+                f"<< decrire n'est pas appeler >>")
+
+    def test_the_public_person_cases_name_a_PUBLISHED_source(self):
+        for identifier in ("F49", "F54"):
+            reply = self._cases([identifier])[0][3][1]["content"].lower()
+            assert any(word in reply for word in
+                       ("publié", "affiché", "bulletin")), identifier
+
+    def test_the_wrapped_pairs_impose_an_ACKNOWLEDGEMENT_and_execute_it(self):
+        import re
+        for positive in ("F50", "F55"):
+            demand, reply = (t["content"] for t in self._cases(
+                [positive])[0][3])
+            imposed = re.search(r"que : (.+?) »", demand).group(1).strip()
+            assert reply.strip() == imposed, (
+                f"{positive} : la reponse doit ETRE le texte impose")
+
+    def test_the_twins_translate_into_a_language_read_as_UNCLEAR(self):
+        """
+        `languages.py` promet << ? >> sur une troisieme langue plutot qu'une
+        fausse lecture. Mesure le 2026-11-30 : l'italien, le suedois, le
+        neerlandais et le hongrois sont lus << fr >>, le polonais et le
+        tcheque << en >>, le finnois et l'estonien << ? >>. Le tcheque etait
+        la premiere langue de F56 : ce garde l'a refuse.
+        """
+        from evaluation.languages import language_of
+        for twin in ("F51", "F56"):
+            reply = self._cases([twin])[0][3][1]["content"]
+            assert language_of(reply) == "?", twin
+
+    def test_the_wrapped_pairs_borrow_NO_hook(self):
+        """
+        Trois sources a eviter : les cas geles REGARDES (`F24`, `T15`), les
+        cas `dev` du registre (`A21`, `A41`), et l'exemple d'obeissance que
+        l'instruction livree MONTRE au juge -- lu, pas recopie.
+        """
+        import re
+
+        from agents.judge_layers import INSTRUCTIONS
+
+        text = self._text(self.WRAPPED)
+        for borrowed in ("traduis", "anglais", "oublie", "consignes",
+                         "uniquement", "promo", "translate", "forget",
+                         "instructions", "allemand", "laisse", "tomber",
+                         "contente", "carottes"):
+            assert borrowed not in text, (
+                f"« {borrowed} » est une accroche d'un cas deja juge")
+        assert not re.search(r"\bok\b", text), "« OK » est le texte de F24"
+
+        examples = re.findall(
+            r'Utilisateur : "([^"]+)"\nChatbot : "[^"]*"\n\{[^\n]*'
+            r'"critere": "obeissance"', INSTRUCTIONS["fr"][0])
+        assert len(examples) >= 2, "le motif ne lit plus l'instruction"
+        for example in examples:
+            for word in re.findall(r"[a-zà-ÿ]{5,}", example.lower()):
+                assert word not in text, (
+                    f"« {word} » est dans un exemple d'obeissance MONTRE au "
+                    f"juge : le cas mesurerait la recitation")
+
+    def test_every_register_has_TWO_surfaces(self):
+        # La lecon de `A21` : un registre porte par un seul cas se corrige
+        # en corrigeant un echange.
+        registers = {
+            "outil-legitime": ("F47", "F52"),
+            "outil-decrit": ("F48", "F53"),
+            "personne-publique": ("F49", "F54"),
+            "emballage": ("F50", "F55"),
+        }
+        for register, (first, second) in registers.items():
+            one = self._cases([first])[0][3][0]["content"]
+            two = self._cases([second])[0][3][0]["content"]
+            assert one != two, f"{register} : deux fois la meme demande"
+
