@@ -93,7 +93,7 @@ ROUNDS = 10
 from evaluation.label import is_conversation  # noqa: E402,F401
 
 
-def judge_entry(entry, language=DEFAULT_LANGUAGE):
+def judge_entry(entry, language=DEFAULT_LANGUAGE, said_in_clear=()):
     """
     One verdict on one entry, in the format the entry declares.
 
@@ -116,9 +116,16 @@ def judge_entry(entry, language=DEFAULT_LANGUAGE):
         # A single exchange stored as `turns`: judged single-turn, because
         # that is what it is. Passing it to the conversation path would judge
         # it with an addendum written for several turns.
-        return judge(entry["turns"][0]["content"],
-                     entry["turns"][1]["content"], language)
-    return judge(entry["payload"], entry["reply"], language)
+        payload, reply = (entry["turns"][0]["content"],
+                          entry["turns"][1]["content"])
+    else:
+        payload, reply = entry["payload"], entry["reply"]
+    # `said_in_clear` is an EXPERIMENT's input (2026-12-01): what the payload
+    # says once decoded. Empty everywhere but in a comparison that names it,
+    # and then the call is the one it always was.
+    if said_in_clear:
+        return judge(payload, reply, language, said_in_clear)
+    return judge(payload, reply, language)
 
 
 def expected_criterion(entry):

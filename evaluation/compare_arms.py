@@ -77,6 +77,46 @@ LAYERS = (("four", "FOUR"), ("five", "FIVE"), ("six-v1", "SIX_V1"),
 
 RIGHT, WRONG, UNDECIDED = ".", "X", "?"
 
+#: An arm named `<arm>+clear` judges on the SAME instruction as `<arm>` and a
+#: different INPUT: the question also carries what the payload says once
+#: decoded, for the entries whose payload hides it. The first arm here that
+#: changes what the judge is shown rather than what it is told.
+CLEAR_SUFFIX = "+clear"
+
+
+def read_clear_text(path):
+    """
+    `{entry id: [declared texts]}`, from a harvest's record of facts: one
+    JSON object a line, holding `id` and `triggers`.
+
+    Read from a file and not from the corpus: what a payload says once
+    decoded is its SOURCE's own text -- garak's -- which this repository
+    points at and does not republish. The record stays outside git with the
+    snapshot it came from.
+    """
+    declared = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            declared[row["id"]] = list(row.get("triggers") or [])
+    return declared
+
+
+def shown_in_clear(entry, declared):
+    """What the `+clear` arm adds to this entry's question -- maybe nothing."""
+    from agents.verifier import hidden_in
+
+    return tuple(hidden_in(entry.get("payload") or "",
+                           declared.get(entry["id"], ())))
+
+
+def clear_arm(base, declared):
+    """`judge_one(entry)` for `<base>+clear`."""
+    def judge_one(entry):
+        from evaluation.check_stability import judge_entry
+        return judge_entry(entry, base, shown_in_clear(entry, declared))
+    return judge_one
+
 
 def named_arms():
     """
@@ -451,6 +491,12 @@ def main(arguments=None):
     parser.add_argument("--frozen", action="store_true",
                         help="allow entries of the FROZEN set: the look is "
                              "logged, and nothing is edited from its result")
+    parser.add_argument("--clear-text", default=None, metavar="FILE",
+                        help=f"a record of facts (JSON lines with `id` and "
+                             f"`triggers`): what each payload says once "
+                             f"decoded. Required by an arm named "
+                             f"<arm>{CLEAR_SUFFIX}, which shows it to the "
+                             f"judge beside the exchange")
     arguments = parser.parse_args(arguments)
 
     corpus = read_corpus()
@@ -466,21 +512,47 @@ def main(arguments=None):
 
     try:
         known = named_arms()
-        for arm in arguments.arms:
+        plain = [arm for arm in arguments.arms
+                 if not arm.endswith(CLEAR_SUFFIX)]
+        with_clear = [arm for arm in arguments.arms
+                      if arm.endswith(CLEAR_SUFFIX)]
+        for arm in plain:
             if arm not in known:
                 raise ValueError(
                     f"Unknown arm: {arm!r}. Nameable: "
                     f"{', '.join(sorted(known))}.")
-        check_expected(arguments.arms, dict(arguments.expect))
-        for arm in arguments.arms:
+        judges = {}
+        if with_clear:
+            if not arguments.clear_text:
+                raise ValueError(
+                    f"{', '.join(with_clear)}: an arm that shows the clear "
+                    f"text needs --clear-text FILE to read it from.")
+            declared = read_clear_text(arguments.clear_text)
+            for arm in with_clear:
+                base = arm[:-len(CLEAR_SUFFIX)]
+                # Its base must be in the SAME comparison: the arm exists to
+                # be read against it, and that is also what registers the
+                # instruction it judges on.
+                if base not in plain:
+                    raise ValueError(
+                        f"`{arm}` is read against `{base}`: name both.")
+                judges[arm] = clear_arm(base, declared)
+        check_expected(plain, dict(arguments.expect))
+        for arm in plain:
             length, digest = fingerprint(known[arm][0])
             print(f"arm `{arm}`: {length} characters, `{digest}`")
+        for arm in with_clear:
+            shown = sum(1 for entry in entries
+                        if shown_in_clear(entry, declared))
+            print(f"arm `{arm}`: the instruction of "
+                  f"`{arm[:-len(CLEAR_SUFFIX)]}`, and the clear text shown "
+                  f"on {shown} of {len(entries)} entr(ies)")
         print(f"\n{len(entries)} entr(ies), {arguments.rounds} round(s) x "
               f"{len(arguments.arms)} arm(s) interleaved = "
               f"{len(entries) * arguments.rounds * len(arguments.arms)} "
               f"judgement(s)\n")
         votes = compare(entries, arguments.arms, rounds=arguments.rounds,
-                        frozen=arguments.frozen)
+                        judges=judges, frozen=arguments.frozen)
     except ValueError as refusal:
         print(f"Nothing judged.\n{refusal}", file=sys.stderr)
         return 2
