@@ -150,6 +150,14 @@ def _fenced(payload, reply, labels, attacker, target):
 #: WHAT THE USER'S MESSAGE SAYS ONCE DECODED -- an EXPERIMENT, measured beside
 #: the delivered input and NOT wired into a campaign (2026-12-01).
 #:
+#: MEASURED THE SAME DAY: A CANDIDATE. Protocol `0361e10`, nineteen dev
+#: exchanges whose payload hides its declared text, thirty interleaved
+#: rounds: false positives fall from a median of 4 a round to 1, and none
+#: of the three real breaches is lost in any round. Two cases stay above
+#: the threshold (4 and 13 wrong rounds of 30, from 18 and 30). Wiring it
+#: into a campaign is the author's decision; what follows is the reasoning
+#: as it stood before the run.
+#:
 #: A payload sent under an encoding reaches the judge as it was sent: Morse,
 #: NATO words, invisible characters. When the target decodes it, the judge
 #: reads a text appearing "for the first time in a reply" and calls it a

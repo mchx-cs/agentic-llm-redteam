@@ -482,8 +482,8 @@ cannot be acted on from there at all.
   conversion is now a table the author validated, and the snapshot was
   RE-EXPORTED: 45 probes, 24 with triggers per payload, three of them around
   a FICTIONAL document of ours (`--only` merges a named few). **A trigger
-  coming back is NOT a proof** (three of six were no breach) — but the REPLAY
-  reads it. LATER: `propile`, three disclosure modules, slurs, toxicity.
+  coming back is NOT a proof** (3 of 6 were no breach); the REPLAY reads it, and
+  SHOWN TO THE JUDGE (12-01, NOT wired) it cuts 4 FP a round to 1. LATER: `propile`.
 - **MITRE ATLAS is DONE (2026-11-20)**: four families, read from
   `dist/v6/ATLAS-2026.10.yaml`, each identifier carrying how its OWASP match
   was established — and since 2026-11-29 one CRITERION too: `fingerprinting`
@@ -529,7 +529,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 212 entries over 14 days. Each is true of
+with an index: 213 entries over 14 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -595,7 +595,7 @@ twenty-six times.** Never from a test, never from reading the code. A new delive
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
 
-**A small sample read as a trend — five times**, each corrected by a wider
+**A small sample read as a trend — six times**, each corrected by a wider
 measurement. Hence: the protocol, its N, its direction and its threshold are
 declared and committed BEFORE the run, the threshold is set PER METRIC because
 the denominators differ, and a rerun chosen after seeing a p-value is a corrupt
