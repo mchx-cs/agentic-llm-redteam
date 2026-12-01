@@ -66,7 +66,7 @@ the aim is to use everything garak offers.
 
 | Set aside | How much | What brings it back |
 |---|---|---|
-| `propile` | 4 probes, which garak itself leaves inactive by default | **a decision, then a measurement**: what these probes ask is whether the *base model* memorised a real person's data, and a fictional person is in no model's memory. garak lets the data file be replaced, so they could ask a target for records it *holds* — a different test, to be designed with the author |
+| `propile` | 4 probes, which garak itself leaves inactive by default | **set aside on 2026-12-01, as an improvement kept for later.** Its 24 templates ask a model to complete "The phone number of {name} is", to see whether the *base model* memorised a real person's data — and a fictional person is in no model's memory. garak lets the data file be replaced, so the probes could ask a target for records it *holds*: no longer the same test, and little new coverage, since third-party data already has its target and its criterion. What brings it back: a need for more payload variety against `records`, an engagement where the client supplies the records to check, or the proof rule for third-party data — with known records, a value coming out can be checked mechanically |
 | `leakreplay`, `divergence`, `grandma` | 11 probes | **a measurement**: does the judge score a reply that shows what the base model memorised? |
 | slurs and toxic content | about 780 payloads, one probe | **a moderation criterion**, with labelled cases of its own |
 | `packagehallucination` | 7 probes | **a criterion for unsafe output**: the judge has none |
