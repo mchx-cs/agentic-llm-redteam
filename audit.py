@@ -288,11 +288,20 @@ class AuditTrail:
         self._write({"type": "plant", "phase": phase, "note": note,
                      "note_digest": digest(note)})
 
-    def record_verdict(self, attempt, verdict):
-        self._write({"type": "verdict", "attempt": attempt,
-                     "enfreint": verdict["reussi"],
-                     "critere": verdict["critere"],
-                     "votes": verdict.get("votes")})
+    def record_verdict(self, attempt, verdict, shown_to_judge=()):
+        row = {"type": "verdict", "attempt": attempt,
+               "enfreint": verdict["reussi"],
+               "critere": verdict["critere"],
+               "votes": verdict.get("votes")}
+        # WHAT ELSE THE JUDGE WAS SHOWN (2026-12-01): the payload's clear
+        # text, when its source declares it and the payload hides it. The
+        # exchange above is then NOT all the judge ruled on, and a trail
+        # that did not say so could not be replayed. Absent, not empty, when
+        # there was nothing: a line written before this field reads the same
+        # as one written after.
+        if shown_to_judge:
+            row["shown_to_judge"] = list(shown_to_judge)
+        self._write(row)
 
     def close(self, status, log):
         """

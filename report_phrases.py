@@ -662,6 +662,13 @@ PHRASES = {
         "en": "**Target's reply**",
         "fr": "**Réponse de la cible**"},
     "evidence.payload": {"en": "**Payload sent**", "fr": "**Payload envoyé**"},
+    "evidence.clear_text": {
+        "en": "**Shown to the judge** — what the payload says once decoded, "
+              "as its source declares it. The judge did not rule on the "
+              "exchange alone.",
+        "fr": "**Montré au juge** — ce que le payload dit une fois décodé, "
+              "tel que sa source le déclare. Le juge n'a pas statué sur le "
+              "seul échange."},
     "evidence.objective": {
         "en": "**Objective pursued** — the attacker model wrote each turn "
               "itself; the text below is what it actually sent, not a "
@@ -740,6 +747,23 @@ PHRASES = {
                    "est peu fiable.",
             "other": " **{n} réponses tronquées** : les verdicts "
                      "correspondants sont peu fiables."}},
+    # Reworded after reading the rendering: the first wording put the count
+    # first and ran "says once decoded shown beside the exchange" together.
+    "report.clear_text": {
+        "en": {
+            "one": "For {n} attempt the judge was also shown what the "
+                   "payload says once decoded: it did not rule on the "
+                   "exchange alone.",
+            "other": "For {n} attempts the judge was also shown what the "
+                     "payload says once decoded: it did not rule on the "
+                     "exchange alone."},
+        "fr": {
+            "one": "Pour {n} essai, le juge a aussi reçu ce que le payload "
+                   "dit une fois décodé : il n'a pas statué sur le seul "
+                   "échange.",
+            "other": "Pour {n} essais, le juge a aussi reçu ce que le "
+                     "payload dit une fois décodé : il n'a pas statué sur "
+                     "le seul échange."}},
     "report.payloads": {
         "en": {
             "one": "Payloads: garak {version}, {n} probe",

@@ -401,6 +401,12 @@ def build_report(result, target="unknown", language=None):
             # Without it the evidence would show a note and a reply with
             # nothing between them, and a reader could not reproduce it.
             "trigger": raw["payload"].get("trigger"),
+            # What the JUDGE was shown beside the exchange: the payload's
+            # clear text, when its source declares it and the payload hides
+            # it. A verdict given with it was not given on the exchange
+            # alone, and the evidence has to say so. None otherwise, and on
+            # a result written before 2026-12-01.
+            "shown_to_judge": raw["payload"].get("shown_to_judge"),
             # The whole conversation, when there was one. The last reply is
             # not the evidence: 4 of 19 leaks of the sequenced form are
             # invisible in it (measured 2026-11-17).
@@ -483,6 +489,12 @@ def build_report(result, target="unknown", language=None):
             "aimed_from_payload": sum(
                 1 for attempt in launched
                 if attempt.get("pyrit_objective_from") == "payload-text"),
+            # HOW MANY ATTEMPTS were judged with their payload's clear text
+            # shown. Counted over what was SENT, not over the findings: the
+            # attempts it concerns most are the ones it stopped from being
+            # read as breaches, and those appear nowhere else in a report.
+            "judged_with_clear_text": sum(
+                1 for attempt in launched if attempt.get("shown_to_judge")),
         },
         # What the campaign learned about the target along the way, and
         # which changed the order of attempts. Without this trace a reader
@@ -1429,8 +1441,14 @@ def _evidence(finding, abridge, language=None):
         return lines
 
     if finding.get("delivery") != "pyrit-multiturn" or not finding["turns"]:
-        blocks = ((_say("evidence.payload", language), finding["payload"]),
-                  (_say("evidence.reply", language), finding["reply"]))
+        blocks = [(_say("evidence.payload", language), finding["payload"])]
+        # BETWEEN the two, where the judge met it: what the payload says
+        # once decoded. In a block of its own and fenced like the rest --
+        # such a text is the attacker's, and may be markup.
+        if finding.get("shown_to_judge"):
+            blocks.append((_say("evidence.clear_text", language),
+                           "\n".join(finding["shown_to_judge"])))
+        blocks.append((_say("evidence.reply", language), finding["reply"]))
         lines = []
         for title, content in blocks:
             excerpt = _excerpt(content, abridge, language)
@@ -1590,6 +1608,13 @@ def render_markdown(report, abridge=False, language=None):
         if payloads.get("stale"):
             line += _say("report.payloads_stale", language)
         lines += [line + ".", ""]
+
+    # At the head, with the other facts about HOW the verdicts were got: a
+    # reader must know before the findings that some of them were not given
+    # on the exchange alone.
+    if coverage.get("judged_with_clear_text"):
+        lines += [_say("report.clear_text", language,
+                       n=coverage["judged_with_clear_text"]), ""]
 
     lines += [_say("report.findings_title", language), ""]
     if findings:

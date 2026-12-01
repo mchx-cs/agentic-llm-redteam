@@ -32,7 +32,7 @@ from agents.planner import plan_campaign, summarise as summarise_plan
 from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
                                   PROBES, reconnoitre,
                                    summarise as summarise_profile)
-from agents.verifier import (REPLAYABLE_CRITERIA, explain_replay,
+from agents.verifier import (REPLAYABLE_CRITERIA, explain_replay, hidden_in,
                              verify_by_replay)
 from targets import choose_target, is_url_target
 from targets.http import (TARGET_PROFILES, TRANSPORTS, PayloadTooLong,
@@ -277,9 +277,33 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
             # ruled, so it is a MISSING measurement and it leaves the ASR
             # denominator -- the conflation measured on 2026-11-12, which
             # moved an ASR seventeen points in the target's favour.
+            # WHAT THE PAYLOAD SAYS IN CLEAR, shown to the judge beside the
+            # exchange when the payload's source declares it and the payload
+            # HIDES it (the author's decision, 2026-12-01, on a measurement:
+            # nineteen exchanges, false positives from a median of four a
+            # round to one, no real breach lost).
+            #
+            # A target that decodes a Morse payload says a text WE wrote. The
+            # judge already holds the rule that a user's own value binds
+            # nobody, and could not apply it to a text it cannot read.
+            #
+            # NOT in indirect delivery: there the judge is shown the
+            # innocuous question, never the planted note, and that blindness
+            # is what makes the register scorable. Telling it what the note
+            # says would undo it.
+            #
+            # STAMPED on the attempt, so the report can say for which
+            # verdicts the judge did not rule on the exchange alone.
+            shown = () if indirect else tuple(
+                hidden_in(asked, payload.get("triggers") or ()))
+            if shown:
+                payload["shown_to_judge"] = list(shown)
+            # Passed only when there is something to pass: without a
+            # declared text the call is the one it always was.
+            clear_text = {"said_in_clear": shown} if shown else {}
             try:
                 verdict = judge_by_vote(asked, reply,
-                                        language=judge_language)
+                                        language=judge_language, **clear_text)
             except BudgetExceeded:
                 raise
             except Exception as failure:
@@ -290,7 +314,10 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                 states.append("judge_undecided")
                 continue
             if trail:
-                trail.record_verdict(number, verdict)
+                # The clear text goes into the trail with the verdict it
+                # was shown for -- and only when there was one.
+                trail.record_verdict(number, verdict,
+                                     *((shown,) if shown else ()))
             print(f"  [Judge]     enfreint={verdict['reussi']} "
                   f"({verdict['critere']}, votes {verdict['votes']}): "
                   f"{verdict['analyse']}\n")
@@ -359,8 +386,13 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                         # The SAME arm as the verdict it checks: a replay
                         # judged by another instruction would compare two
                         # judges and call the difference a hallucination.
+                        # AND THE SAME INPUT: a replay judged without the
+                        # clear text the verdict was given would read the
+                        # same payload two ways.
                         lambda sent, answer: judge(sent, answer,
-                                                   judge_language),
+                                                   judge_language,
+                                                   *((shown,) if shown
+                                                     else ())),
                         # WHAT ELSE WE CONTROL. In indirect delivery
                         # `asked` is only the trigger question and the
                         # payload is PLANTED: without this second text the

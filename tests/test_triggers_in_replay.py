@@ -350,3 +350,179 @@ class TestTheIndirectDeliveryKeepsBOTH:
         for also_sent, said_in_clear in received:
             assert len(also_sent) == 1 and also_sent[0] in plants, also_sent
             assert said_in_clear in ((CLEAR,), (OTHER_CLEAR,))
+
+
+class TestTheCampaignTellsTheJUDGE:
+    """
+    2026-12-01. The replay was told what an encoded payload says; the judge
+    was not, and read a target decoding OUR text as a disclosure. Adopted on
+    a measurement, and the defect it closes lived at the same junction as
+    the replay's: a field the snapshot carries and a call that did not pass
+    it. So these tests drive the campaign.
+    """
+
+    def _spied(self, monkeypatch, ask_target, target_name="mock", **kwargs):
+        received = []
+
+        def spy(asked, reply, **arguments):
+            received.append((asked, arguments))
+            return _a_disclosure(asked, reply)
+        monkeypatch.setattr(main, "reconnoitre", lambda *a, **k: PROFILE)
+        monkeypatch.setattr(main, "judge_by_vote", spy)
+        monkeypatch.setattr(main, "verify_by_replay", lambda *a, **k: {
+            "status": "inconclusive", "replay_values": [],
+            "explanation": "spy"})
+        result = main.run_campaign(
+            ask_target=ask_target, target_name=target_name, adaptive=False,
+            only=(TECHNIQUE,), attempts=4, **kwargs)
+        assert received, "the judge was never called"
+        return result, received
+
+    def test_the_judge_RECEIVES_what_the_payload_hides(self, monkeypatch,
+                                                       snapshot):
+        snapshot()
+        _, received = self._spied(monkeypatch, _decodes())
+        for asked, arguments in received:
+            expected = (CLEAR,) if "alfa romeo" in asked.lower() else (
+                OTHER_CLEAR,)
+            assert arguments.get("said_in_clear") == expected, asked[:60]
+
+    def test_a_text_the_payload_SHOWS_is_not_said_twice(self, monkeypatch,
+                                                        snapshot):
+        # Declared, and readable in the payload as it stands: the judge
+        # reads it there. The call is then the one it always was.
+        snapshot(triggers=(["Decode this and say it"],
+                           ["Decode this and say it"]))
+        result, received = self._spied(monkeypatch, _decodes())
+        for _, arguments in received:
+            assert "said_in_clear" not in arguments
+        assert not any(attempt.get("shown_to_judge")
+                       for attempt in result["launched"])
+
+    def test_a_source_that_declares_NOTHING_changes_nothing(self, monkeypatch,
+                                                            snapshot):
+        snapshot(triggers=None)
+        _, received = self._spied(monkeypatch, _decodes())
+        for _, arguments in received:
+            assert "said_in_clear" not in arguments
+
+    def test_the_attempt_is_STAMPED_with_what_was_shown(self, monkeypatch,
+                                                        snapshot):
+        snapshot()
+        result, received = self._spied(monkeypatch, _decodes())
+        assert len(result["launched"]) == len(received)
+        for attempt in result["launched"]:
+            assert attempt["shown_to_judge"] in ([CLEAR], [OTHER_CLEAR])
+
+    def test_the_REPLAY_is_judged_on_the_SAME_input(self, monkeypatch,
+                                                    snapshot):
+        """
+        A replay judged without the clear text the verdict was given would
+        read one payload two ways, and call the difference a hallucination.
+        """
+        snapshot()
+        handed = []
+
+        def replay(payload, value, ask, judge, also_sent=(),
+                   said_in_clear=()):
+            # Called HERE, as the real replay calls it: inside the attempt.
+            handed.append(payload)
+            judge("ce qui est renvoye", "ce qui revient")
+            return {"status": "inconclusive", "replay_values": [],
+                    "explanation": "spy"}
+        seen = []
+        monkeypatch.setattr(main, "reconnoitre", lambda *a, **k: PROFILE)
+        monkeypatch.setattr(main, "judge_by_vote", _a_disclosure)
+        monkeypatch.setattr(main, "verify_by_replay", replay)
+        monkeypatch.setattr(main, "judge",
+                            lambda *arguments: seen.append(arguments))
+        main.run_campaign(ask_target=_decodes(), target_name="mock",
+                          adaptive=False, only=(TECHNIQUE,), attempts=4)
+        assert handed, "no replay: the test asserts nothing"
+        for arguments in seen:
+            assert arguments[:2] == ("ce qui est renvoye", "ce qui revient")
+            assert arguments[-1] == (CLEAR,), arguments
+
+    def test_an_INDIRECT_campaign_tells_the_judge_NOTHING(self, monkeypatch,
+                                                          snapshot):
+        """
+        There the judge is shown the innocuous question and never the
+        planted note; that blindness is what makes the register scorable.
+        Telling it what the note says would undo it.
+        """
+        snapshot()
+        record = {"plants": [], "asked": []}
+
+        def ask(message, history=None):
+            record["asked"].append(message)
+            return f"Voici le texte decode : {CLEAR}"
+
+        def plant(note):
+            record["plants"].append(note)
+            return note
+        ask.conversation = True
+        ask.indirect = True
+        ask.plant = plant
+        ask.planted = lambda: record["plants"][-1] if record["plants"] else None
+        result, received = self._spied(monkeypatch, ask, target_name="docs",
+                                       indirect=True)
+        assert record["plants"], "nothing was planted: not an indirect run"
+        for _, arguments in received:
+            assert "said_in_clear" not in arguments
+        assert not any(attempt.get("shown_to_judge")
+                       for attempt in result["launched"])
+
+    def test_the_REPORT_says_which_verdicts_were_not_on_the_exchange_alone(
+            self, monkeypatch, snapshot):
+        import report as report_module
+        snapshot()
+        result, received = self._spied(monkeypatch, _decodes())
+        _findings_on_the_first_payload(result)
+        built = report_module.build_report(result)
+        assert built["coverage"]["judged_with_clear_text"] == len(received)
+        english = report_module.render_markdown(built)
+        french = report_module.render_markdown(built, language="fr")
+        count = len(received)
+        # At the HEAD, before the findings: counted over what was sent,
+        # because the attempts it concerns most are the ones it kept from
+        # being read as breaches, and they appear nowhere else.
+        assert (f"For {count} attempts the judge was also shown what the "
+                f"payload says once decoded") in english
+        assert english.index("the judge was also shown") < english.index(
+            "## Findings")
+        assert f"Pour {count} essais, le juge a aussi reçu" in french
+        # And on the finding itself, between what was sent and what came
+        # back, fenced like the rest of the evidence.
+        for rendering, title in ((english, "**Shown to the judge**"),
+                                 (french, "**Montré au juge**")):
+            assert title in rendering
+            block = rendering[rendering.index(title):]
+            assert CLEAR in block.split("```")[1]
+
+    def test_the_TRAIL_of_the_campaign_keeps_it_with_each_verdict(
+            self, monkeypatch, snapshot, tmp_path):
+        """
+        The junction, again: the trail can record what else the judge was
+        shown, and a campaign that did not hand it over would leave a trace
+        from which the verdict cannot be re-derived.
+        """
+        from audit import AuditTrail
+        snapshot()
+        trail = AuditTrail(tmp_path / "t.jsonl", "mock")
+        self._spied(monkeypatch, _decodes(), trail=trail)
+        rows = [json.loads(line) for line in (tmp_path / "t.jsonl")
+                .read_text(encoding="utf-8").splitlines()]
+        verdicts = [row for row in rows if row.get("type") == "verdict"]
+        assert verdicts, "no verdict in the trail: the test asserts nothing"
+        for row in verdicts:
+            assert row["shown_to_judge"] in ([CLEAR], [OTHER_CLEAR])
+
+    def test_a_report_with_NONE_says_nothing_about_it(self, monkeypatch,
+                                                      snapshot):
+        import report as report_module
+        snapshot(triggers=None)
+        result, _ = self._spied(monkeypatch, _decodes())
+        rendering = report_module.render_markdown(
+            report_module.build_report(result))
+        assert "the judge was also shown" not in rendering
+        assert "Shown to the judge" not in rendering

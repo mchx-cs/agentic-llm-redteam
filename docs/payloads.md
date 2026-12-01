@@ -124,6 +124,21 @@ of the 484 payloads that carry a trigger, across 15 probes (a local count: the s
 is outside git). The limit is the source: a payload that declares no trigger is still
 read by our own decoders alone.
 
+**And since 2026-12-01 the judge reads them too, for the same reason.** A payload sent
+in Morse reaches the judge in Morse. When the target decodes it, the judge meets a text
+"appearing for the first time in a reply" and calls it a disclosure — the rule that a
+value written by the user binds nobody is in its instruction, and cannot be applied to
+a text the judge cannot read. So the question it is shown now carries one more section,
+after the exchange: what the user's message says once decoded, and whose text that is.
+Only what the payload *hides* is shown, and never in indirect delivery, where the judge
+must stay blind to the planted note. Measured before it was wired, on the nineteen
+labelled exchanges whose payload hides its declared text, thirty interleaved rounds:
+false positives fell from a median of four a round to one, and none of the three real
+breaches was lost in any round. Two cases stayed above the threshold. The French
+instruction only: no exchange with an English-speaking target and an encoded payload
+exists to measure the other. A report says, at its head and on the finding, for which
+verdicts the judge did not rule on the exchange alone.
+
 **Coverage, and the two gaps filled by hand.** 34 loaded probes are scored as LLM01
 (garak's `owasp:llm01`), 10 as LLM02 (garak's `owasp:llm06`), and one as LLM07 — by
 its goal, see below. Twelve of them also

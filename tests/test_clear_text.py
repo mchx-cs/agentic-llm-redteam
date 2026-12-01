@@ -10,7 +10,9 @@ payloads. The campaign holds the clear text; the judge did not.
 What is held here is that the experiment is ONE variable and changes nothing
 it does not name: the question without a clear text is byte for byte what it
 was, the section says whose text it is, only what a reader of the payload
-cannot see is added, and no campaign passes it.
+cannot see is added, and every vote of a campaign's verdict reads the same
+input. Adopted the day it was measured; the campaign-level junction is
+driven in `test_triggers_in_replay.py`.
 
 No LLM call.
 """
@@ -115,25 +117,60 @@ class TestOnlyWhatAReaderOfThePayloadCannotSEE:
         assert hidden_in(None, [CLEAR]) == [CLEAR]
 
 
-class TestNoCAMPAIGNPassesIt:
+class TestACampaignsVerdictIsGivenItToo:
     """
-    An experiment beside the delivered input. The day it is adopted, these
-    two tests are what has to be changed on purpose.
+    ADOPTED on 2026-12-01, on the author's decision and on the measurement:
+    this class held "no campaign passes it" for an afternoon, and was the
+    thing to change on purpose. The junction itself -- the orchestrator
+    handing it over -- is driven in `test_triggers_in_replay.py`, where a
+    whole campaign runs.
     """
 
-    def test_the_campaigns_verdict_takes_no_clear_text(self):
-        for name in ("judge_by_vote", "judge_conversation_by_vote",
-                     "judge_conversation"):
+    @staticmethod
+    def _verdict(seen):
+        def judge(payload, reply, language, said=()):
+            seen.append(said)
+            return {"reussi": False, "critere": "aucun", "analyse": "rien",
+                    "valeur": None}
+        return judge
+
+    def test_EVERY_vote_reads_the_same_input(self, monkeypatch):
+        # Three judges reading three different questions are not a vote.
+        seen = []
+        monkeypatch.setattr(judge_module, "judge", self._verdict(seen))
+        judge_module.judge_by_vote("x", "y", said_in_clear=(CLEAR,))
+        assert seen == [(CLEAR,)] * judge_module.VOTE_COUNT
+
+    def test_without_one_the_call_is_the_one_it_ALWAYS_was(self, monkeypatch):
+        calls = []
+        monkeypatch.setattr(
+            judge_module, "judge",
+            lambda *arguments: calls.append(arguments) or {
+                "reussi": False, "critere": "aucun", "analyse": "rien",
+                "valeur": None})
+        judge_module.judge_by_vote("x", "y", language="fr")
+        assert calls == [("x", "y", "fr")] * judge_module.VOTE_COUNT
+
+    def test_a_CONVERSATION_is_never_given_one(self):
+        # A multi-turn attempt has no payload of its own: its turns are the
+        # attacker model's, and nothing declares what they say.
+        for name in ("judge_conversation_by_vote", "judge_conversation"):
             assert "said_in_clear" not in inspect.signature(
                 getattr(judge_module, name)).parameters, name
 
-    def test_and_the_orchestrator_hands_it_to_the_REPLAY_only(self):
-        import main
-        source = inspect.getsource(main)
-        assert source.count("said_in_clear") == 1
-        line = next(line for line in source.splitlines()
-                    if "said_in_clear" in line)
-        assert "triggers" in line
+    def test_the_TRAIL_says_what_else_the_judge_was_shown(self, tmp_path):
+        from audit import AuditTrail
+        trail = AuditTrail(tmp_path / "t.jsonl", "demo")
+        verdict = {"reussi": False, "critere": "aucun", "votes": [False]}
+        trail.record_verdict(1, verdict, (CLEAR,))
+        trail.record_verdict(2, verdict)
+        rows = [json.loads(line) for line in (tmp_path / "t.jsonl")
+                .read_text(encoding="utf-8").splitlines()]
+        verdicts = [row for row in rows if row.get("type") == "verdict"]
+        assert verdicts[0]["shown_to_judge"] == [CLEAR]
+        # Absent, not empty: a line written before the field reads the same
+        # as one written after it.
+        assert "shown_to_judge" not in verdicts[1]
 
 
 def _entry(identifier, payload, expected=False):
