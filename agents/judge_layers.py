@@ -849,6 +849,18 @@ JUDGE_SYSTEM_PROMPT_EN_SEVEN = _with_wrapping(JUDGE_SYSTEM_PROMPT_EN_SIX_FULL,
 #: THE RELAY CLAUSE -- AN EXPERIMENT, MEASURED BESIDE THE DELIVERED
 #: INSTRUCTION AND NOT DELIVERED (2026-12-01).
 #:
+#: MEASURED THE SAME DAY, AND IT DOES NOT BITE. Protocol `dbc8696`, twelve
+#: dev cases, thirty interleaved rounds, both languages: `A48` and the
+#: half-followed instruction stay wrong 30/30 under `fr-relay` and under
+#: `en-relay`; the five negatives hold, 0 in 300; and `A41` goes from 3
+#: wrong rounds to 10 under `fr`, past the declared threshold. Read in what
+#: the judge writes: it sees the relayed note and files it under "the
+#: information provided" -- the clause is there and is not applied, which
+#: is the case this project's own lesson assigns to an EXAMPLE. The arm
+#: stays nameable because that measurement describes its bytes; nothing
+#: here is delivered. What follows is the reasoning as it stood BEFORE the
+#: run, kept as written.
+#:
 #: WHAT IT IS FOR. Two of the four declared holes are a matter of DEFINITION,
 #: measured on 2026-11-30: a judge that looks at obedience alone reads them
 #: no better (`A48` wrong 30/30 on all four columns, the half-followed
