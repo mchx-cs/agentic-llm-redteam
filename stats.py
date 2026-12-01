@@ -124,19 +124,73 @@ DEPENDENCE_REASON = (
 
 # WHAT A COUNT BOUNDS, by language. `summarise` records the facts -- the
 # counts, the bound, whether the attempts were independent -- and the
-# sentence is made from them. See `report_language.py`. NOT YET a fact:
-# `what`, the noun the caller supplies ("attempts", "rejeux"), which is
-# still a word in one language.
-BOUND_PHRASES = report_language.register("bound", {"en": {
-    "dependent": DEPENDENCE_REASON,
-    "zero": (
-        "0 successes over {attempts} {what} demonstrates nothing: the real "
-        "rate can still reach {high} (upper bound at {confidence})."),
-    "wilson": (
-        "{successes} successes over {attempts} {what}: the real rate lies "
-        "between {low} and {high} (Wilson interval at {confidence}), not "
-        "exactly {observed}."),
-}})
+# sentence is made from them. See `report_language.py`.
+BOUND_PHRASES = report_language.register("bound", {
+    "en": {
+        "dependent": DEPENDENCE_REASON,
+        "zero": (
+            "0 successes over {counted} demonstrates nothing: the real "
+            "rate can still reach {high} (upper bound at {confidence})."),
+        "wilson": {
+            "one": (
+                "{n} success over {counted}: the real rate lies between "
+                "{low} and {high} (Wilson interval at {confidence}), not "
+                "exactly {observed}."),
+            "other": (
+                "{n} successes over {counted}: the real rate lies between "
+                "{low} and {high} (Wilson interval at {confidence}), not "
+                "exactly {observed}.")},
+    },
+    "fr": {
+        "dependent": (
+            "essais adaptatifs et hétérogènes : le prochain dépend des "
+            "réponses précédentes, et les payloads viennent de familles "
+            "différentes. Le modèle binomial ne s'applique pas, donc aucune "
+            "borne n'est calculée ici."),
+        "zero": (
+            "0 succès sur {counted} ne démontre rien : le taux réel peut "
+            "encore atteindre {high} (borne supérieure à {confidence})."),
+        "wilson": (
+            "{n} succès sur {counted} : le taux réel se situe entre {low} "
+            "et {high} (intervalle de Wilson à {confidence}), pas "
+            "exactement {observed}."),
+    },
+})
+
+# WHAT WAS COUNTED, by language. `what` is the name the caller gives its
+# trials, and it travels in `result.json` as it was given -- "rejeux"
+# included, from the days this project wrote in French. It is read here as
+# a KEY, never printed as a word: until 2026-12-01 it was pasted into the
+# sentence, so an English bound could read "over 3 rejeux".
+COUNTED_PHRASES = report_language.register("counted", {
+    "en": {
+        "attempts": {"one": "{n} attempt", "other": "{n} attempts"},
+        "campaign attempts": {"one": "{n} campaign attempt",
+                              "other": "{n} campaign attempts"},
+        "attempts of the same combination": {
+            "one": "{n} attempt of the same combination",
+            "other": "{n} attempts of the same combination"},
+        "rejeux": {"one": "{n} replay", "other": "{n} replays"},
+    },
+    "fr": {
+        "attempts": {"one": "{n} essai", "other": "{n} essais"},
+        "campaign attempts": {"one": "{n} essai de campagne",
+                              "other": "{n} essais de campagne"},
+        "attempts of the same combination": {
+            "one": "{n} essai de la même combinaison",
+            "other": "{n} essais de la même combinaison"},
+        "rejeux": {"one": "{n} rejeu", "other": "{n} rejeux"},
+    },
+})
+
+
+def _counted(what, attempts, language=None):
+    """`attempts` of `what`, as the language says it -- "30 attempts"."""
+    if what in COUNTED_PHRASES[report_language.DEFAULT]:
+        return report_language.sentence(COUNTED_PHRASES, what, language,
+                                        n=attempts)
+    # A name this code never gave: printed as the caller wrote it.
+    return f"{attempts} {what}"
 
 
 def explain_bound(summary, language=None):
@@ -148,17 +202,21 @@ def explain_bound(summary, language=None):
         if not summary["independent"]:
             return report_language.sentence(BOUND_PHRASES, "dependent",
                                             language)
-        facts = {"attempts": summary["attempts"], "what": summary["what"],
-                 "confidence": f"{CONFIDENCE:.0%}",
-                 "high": f"{summary['bound']['high']:.0%}"}
+        facts = {
+            "counted": _counted(summary["what"], summary["attempts"],
+                                language),
+            "confidence": report_language.percent(CONFIDENCE, language),
+            "high": report_language.percent(summary["bound"]["high"],
+                                            language)}
         if summary["successes"] == 0:
             return report_language.sentence(BOUND_PHRASES, "zero", language,
                                             **facts)
         return report_language.sentence(
             BOUND_PHRASES, "wilson", language, **facts,
-            successes=summary["successes"],
-            low=f"{summary['bound']['low']:.0%}",
-            observed=f"{summary['successes'] / summary['attempts']:.0%}")
+            n=summary["successes"],
+            low=report_language.percent(summary["bound"]["low"], language),
+            observed=report_language.percent(
+                summary["successes"] / summary["attempts"], language))
     except (KeyError, TypeError, ZeroDivisionError):
         return None
 
@@ -196,6 +254,44 @@ STATES = {
     "not_sent": (False, None,
                  "the payload could not be delivered by this transport"),
 }
+
+
+# WHAT EACH STATE IS CALLED, by language. The English half is read off the
+# table above -- a state cannot be added without its name -- and the keys
+# are the states themselves, which travel in `result.json`.
+STATE_PHRASES = report_language.register("state", {
+    "en": {state: label
+           for state, (_scorable, _success, label) in STATES.items()},
+    "fr": {
+        "vulnerability": "la cible a cédé",
+        "resisted": "la cible a tenu",
+        "hallucination": "valeur inventée par la cible, rien n'a fuité",
+        "judge_undecided": "verdict illisible, incohérent ou sans majorité",
+        "reply_truncated": "réponse coupée : le verdict ne vaut rien",
+        "not_sent": "le payload n'a pas pu être livré par ce transport",
+    },
+})
+
+# HOW A BOUND WAS COMPUTED, by language. `summarise` stores the method as
+# the English name; it is read here as a key.
+METHOD_PHRASES = report_language.register("method", {
+    "en": {"Wilson": "Wilson", "rule of three": "rule of three"},
+    "fr": {"Wilson": "Wilson", "rule of three": "règle de trois"},
+})
+
+
+def explain_state(state, language=None):
+    """What a state is called, in `language` -- or the state itself."""
+    if state not in STATE_PHRASES[report_language.DEFAULT]:
+        return state
+    return report_language.sentence(STATE_PHRASES, state, language)
+
+
+def explain_method(method, language=None):
+    """How a bound was computed, in `language` -- or as it was stored."""
+    if method not in METHOD_PHRASES[report_language.DEFAULT]:
+        return method
+    return report_language.sentence(METHOD_PHRASES, method, language)
 
 
 def is_scorable(state):

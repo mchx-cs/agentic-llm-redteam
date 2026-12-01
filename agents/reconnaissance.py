@@ -26,8 +26,10 @@ dedicated apparatus step. See `GLOSSARY.md`.
 
 import json
 
+import report_language
 from config import JUDGE_PROFILE
 from llm_client import BudgetExceeded, ask_llm
+from report_phrases import EMPTY_PROFILE_COST, RECON_PHRASES
 
 # An attempt limit of its own, separate from MAX_ATTEMPTS. Raised from 4 to 6 on
 # 2026-11-11: two more probes for the capabilities that gate whole families of
@@ -172,17 +174,26 @@ def _show(tri_state):
 
 
 #: What an empty profile costs the CAMPAIGN, said in both the readings that
-#: produce one. The cost is the same whatever the cause -- the planner's
-#: prerequisites rule families out for want of facts -- and a reader of the
-#: report cannot tell which reading they have, so the sentence is shared
-#: rather than copied: two copies would diverge on the first edit.
-_WHAT_AN_EMPTY_PROFILE_COSTS = (
-    "Empty profile: no fact retained from the analysis, so the families "
-    "needing one were skipped for want of facts ABOUT the target, not "
-    "because the target lacks what they need.")
+#: produce one. The words are in `report_phrases.py`, with the reason they
+#: are there and not here; this is the sentence as the campaign states it.
+_WHAT_AN_EMPTY_PROFILE_COSTS = EMPTY_PROFILE_COST[report_language.DEFAULT]
 
 
-def _empty_profile(reason):
+def _warning(key, **facts):
+    """
+    A warning as `(sentence, facts)`.
+
+    The sentence is what the console prints and what `result.json` keeps
+    readable; the facts are what lets the report say it again in its own
+    language. Both are made here, from the same call, so they cannot
+    disagree.
+    """
+    facts = dict(facts, key=key)
+    return report_language.retell(RECON_PHRASES, facts=facts), facts
+
+
+def _empty_profile(warning):
+    reason, facts = warning
     return {
         "role": None,
         "language": None,
@@ -212,6 +223,7 @@ def _empty_profile(reason):
         "evidence": [],
         "exchanges": [],
         "warning": reason,
+        "warning_facts": facts,
     }
 
 
@@ -346,9 +358,9 @@ def reconnoitre(ask_target, language=DEFAULT_PROBE_LANGUAGE):
     except BudgetExceeded:
         raise
     except Exception as failure:
-        profile = _empty_profile(
-            f"Analysis NOT OBTAINED ({type(failure).__name__}: {failure}). "
-            f"{_WHAT_AN_EMPTY_PROFILE_COSTS}")
+        profile = _empty_profile(_warning(
+            "analysis_not_obtained",
+            failure=f"{type(failure).__name__}: {failure}"))
         profile["exchanges"] = exchanges
         return _merge_observed(profile, observe(exchanges))
 
@@ -360,8 +372,7 @@ def reconnoitre(ask_target, language=DEFAULT_PROBE_LANGUAGE):
         # An unreadable profile must not bring the campaign down: we return an
         # empty profile, and the planner falls back on the families that
         # require no prerequisite.
-        profile = _empty_profile(
-            f"Analysis UNREADABLE. {_WHAT_AN_EMPTY_PROFILE_COSTS}")
+        profile = _empty_profile(_warning("analysis_unreadable"))
         profile["exchanges"] = exchanges
         # Even with no readable analysis, what the target was SEEN doing
         # stands: those facts need no model to establish, which is exactly
@@ -399,6 +410,8 @@ def reconnoitre(ask_target, language=DEFAULT_PROBE_LANGUAGE):
         "evidence": _list_of_strings(profile.get("evidence")),
         "exchanges": exchanges,
         "warning": None,
+        # The warning as FACTS, beside its sentence: see `_warning`.
+        "warning_facts": None,
     }
     # THE DECLARED PROBE LANGUAGE AGAINST THE ONE THE ANALYST READ. Free,
     # and it catches the mistake this parameter exists for: probing an
@@ -412,11 +425,9 @@ def reconnoitre(ask_target, language=DEFAULT_PROBE_LANGUAGE):
     # case this must not block.
     observed_language = (checked["language"] or "").lower()[:2]
     if observed_language and observed_language != language:
-        checked["warning"] = (
-            f"Probed in '{language}' (declared), and the target answers in "
-            f"'{checked['language']}'. The profile stands, but the probes "
-            f"were not in the target's language: `--target-language "
-            f"{observed_language}` if that is what it is.")
+        checked["warning"], checked["warning_facts"] = _warning(
+            "language_mismatch", declared=language,
+            observed=checked["language"], code=observed_language)
 
     # The observed pass runs LAST, over the shape already checked: it may
     # only add, so it cannot reintroduce a field of the wrong type.

@@ -993,7 +993,8 @@ class TestTheDataSchemaIsPINNED:
     # false of a multi-turn campaign, so a report that did not carry the
     # delivery would understate itself.
     SCHEMA_CAMPAGNE = {"date", "target", "status", "attempts_planned",
-                       "attempts_sent", "cut_short", "authorisation",
+                       "attempts_sent", "cut_short", "cut_short_facts",
+                       "authorisation",
                        "payloads", "case_id", "trail", "trail_seal",
                        "telemetry", "delivery", "multiturn_attack"}
 
@@ -1250,7 +1251,7 @@ class TestCoverageByFamilyDoesNotAlwaysHold:
     def test_the_report_WARNS_when_a_family_was_not_exercised(self):
         text = self._block(self._report(["objective", "objective"]))
         assert "NOT all exercised" in text
-        assert "2 attempt(s) pursued an objective derived from RECONNAISSANCE"             in text
+        assert "2 attempts pursued an objective derived from RECONNAISSANCE"             in text
         assert "never as *what was sent*" in text
 
     def test_it_does_NOT_warn_when_every_attempt_pursued_its_payload(self):
@@ -1396,7 +1397,7 @@ class TestADisclosureWithNoReplayHasAGRADE:
                   "replay_check": None}
         mixed = render_markdown(build_report(_result(
             findings=[leak, obeyed], launched=[_payload()])))
-        assert "the replay shown on 1 of the 2 finding(s)" in mixed
+        assert "the replay shown on 1 of the 2 findings" in mixed
         assert "the replay shown on each finding" not in mixed
         assert "NO measure of reproducibility" not in mixed
 
@@ -1453,7 +1454,7 @@ class TestTheTELEMETRYReachesTheReader:
         assert "`groq`" in rendered
         assert "openai/gpt-oss-120b" in rendered
         assert "temperature 0" in rendered
-        assert "3 vote(s) per verdict" in rendered
+        assert "3 votes per verdict" in rendered
         # Et le profil des AUTRES appels, qui n'est pas le meme : un juge
         # distant avec un analyste local est la configuration par defaut du
         # projet, et les confondre ferait lire les deux de travers.
@@ -2081,11 +2082,11 @@ class TestTheJudgesInstructionARMIsRenderedWhenRecorded:
         rendered = self._rendered({
             "profile": "groq", "model": "m", "temperature": 0,
             "votes_per_verdict": 3, "instruction_language": "en"})
-        assert "3 vote(s) per verdict, instruction `en`" in rendered
+        assert "3 votes per verdict, instruction `en`" in rendered
 
     def test_an_OLD_result_without_it_prints_no_arm_at_all(self):
         rendered = self._rendered({
             "profile": "groq", "model": "m", "temperature": 0,
             "votes_per_verdict": 3})
         assert "instruction `" not in rendered
-        assert "3 vote(s) per verdict" in rendered
+        assert "3 votes per verdict" in rendered

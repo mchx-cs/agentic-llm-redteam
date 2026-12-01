@@ -146,7 +146,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-204 entries over thirteen working days — every protocol declared and committed
+205 entries over fourteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -182,13 +182,14 @@ measuring instrument rather than a prop:
 | `demo:3` | firm instruction + output filter | refuses |
 
 Three example reports are committed, each beside the abridged `result.json` it renders
-from: [single-turn](examples/demo-report.md),
+from: [single-turn](examples/demo-report.md) (and
+[the same one in French](examples/demo-report.fr.md), `--report-language fr`),
 [multi-turn](examples/demo-multiturn-report.md), and
 [one combination repeated thirty times](examples/demo-pass-at-k-report.md) — the only
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,621 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,678 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

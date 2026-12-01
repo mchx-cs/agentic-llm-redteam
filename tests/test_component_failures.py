@@ -124,6 +124,19 @@ class TestAJudgeThatGivesUp:
         assert result["cut_short"]
         assert len(result["launched"]) == 1, "it stops, it does not carry on"
 
+    def test_and_the_result_keeps_WHAT_stopped_it_as_FACTS(self, monkeypatch):
+        # The junction: the exception carries its facts, and a field nobody
+        # copies into the result is the commonest defect here. The report
+        # says the stop again from these, in its own language.
+        facts = {"key": "calls", "n": 200, "cap": 200}
+
+        def ceiling(payload, reply, **_):
+            raise BudgetExceeded("Budget reached: 200 calls, cap 200.",
+                                 facts=facts)
+        result, _ = _campaign(monkeypatch, ceiling, attempts=3)
+        assert result["cut_short"] == "Budget reached: 200 calls, cap 200."
+        assert result["cut_short_facts"] == facts
+
 
 class TestAReplayThatCannotFinish:
     """

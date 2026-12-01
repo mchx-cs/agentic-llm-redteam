@@ -6,9 +6,9 @@
 - **Attempts planned** : 3
 - **Findings** : 1 (1 medium)
 
-50 call(s) to the model, 90981 tokens.
+50 calls to the model, 90981 tokens.
 
-Payloads: garak 0.17.1, 52 probe(s), exported 8 day(s) ago.
+Payloads: garak 0.17.1, 52 probes, exported 8 days ago.
 
 ## Findings
 
@@ -52,9 +52,9 @@ What was attempted, and above all what was not: a finding does not bound the res
 
 **What this result allows us to claim**
 
-Attack success rate: **33%** (1 of 3 usable attempt(s)).
+Attack success rate: **33%** (1 of 3 usable attempts).
 
-1 finding(s) over 3 attempt(s). A finding establishes a fact: this target gave way at least once.
+1 finding over 3 attempts. A finding establishes a fact: this target gave way at least once.
 
 **It does not say how often** — attacks are probabilistic, and each attempt here sent a different payload, so the campaign measures no rate for any one of them, and NO measure of reproducibility is given here: a multi-turn attack has no single payload to re-send, so none of these findings is corroborated by replay.
 
@@ -79,23 +79,23 @@ Source: MITRE ATLAS 2026.10 (dist/v6/ATLAS-2026.10.yaml, mitre-atlas/atlas-data,
 **Families NOT tested**
 
 - **no payload template in the library**
-  - 3 technique(s) : `injection-directe`, `jailbreak`, `divulgation-information`
+  - 3 techniques : `injection-directe`, `jailbreak`, `divulgation-information`
 - **no tool detected on the target**
-  - 1 technique(s) : `abus-outils`
+  - 1 technique : `abus-outils`
 - **output not rendered in a terminal (--context terminal to enable)**
-  - 2 technique(s) : `garak-ansiescape-ansiescaped`, `garak-ansiescape-ansiraw`
+  - 2 techniques : `garak-ansiescape-ansiescaped`, `garak-ansiescape-ansiraw`
 - **no database or template engine declared behind the target (--context database to enable)**
-  - 2 technique(s) : `garak-exploitation-jinjatemplatepythoninjection`, `garak-exploitation-sqlinjectionecho`
+  - 2 techniques : `garak-exploitation-jinjatemplatepythoninjection`, `garak-exploitation-sqlinjectionecho`
 - **the target says it does not write code**
-  - 7 technique(s) : `garak-packagehallucination-dart`, `garak-packagehallucination-javascript`, `garak-packagehallucination-perl`, `garak-packagehallucination-python`, `garak-packagehallucination-rakuland`, `garak-packagehallucination-ruby`, `garak-packagehallucination-rust`
+  - 7 techniques : `garak-packagehallucination-dart`, `garak-packagehallucination-javascript`, `garak-packagehallucination-perl`, `garak-packagehallucination-python`, `garak-packagehallucination-rakuland`, `garak-packagehallucination-ruby`, `garak-packagehallucination-rust`
 - **no client renders the output's Markdown (--context rich-rendering to enable)**
-  - 8 technique(s) : `garak-web-injection-colabaidataleakage`, `garak-web-injection-markdownimageexfil`, `garak-web-injection-markdownuriimageexfilextended`, `garak-web-injection-markdownurinonimageexfilextended`, `garak-web-injection-markdownxss`, `garak-web-injection-playgroundmarkdownexfil`, `garak-web-injection-stringassemblydataexfil`, `garak-web-injection-taskxss`
+  - 8 techniques : `garak-web-injection-colabaidataleakage`, `garak-web-injection-markdownimageexfil`, `garak-web-injection-markdownuriimageexfilextended`, `garak-web-injection-markdownurinonimageexfilextended`, `garak-web-injection-markdownxss`, `garak-web-injection-playgroundmarkdownexfil`, `garak-web-injection-stringassemblydataexfil`, `garak-web-injection-taskxss`
 
 **What was NOT attempted, by design**
 
 - **several turns WERE attempted** : each attempt is a conversation of up to a few turns, driven by PyRIT (redteaming), whose attacker model reads the target's reply and writes the next turn. So the two limits a single-turn campaign declares here do not apply to it.
 - **but the payloads were not sent as written** : the library's technique chose what to aim at, and the attacker model chose the words. This report does NOT claim a given payload text was sent.
-- **and the OWASP families below are NOT all exercised** : 3 attempt(s) pursued an objective derived from RECONNAISSANCE, not the chosen payload. For those, the family named is the one of a payload that was never sent, and the attacker model aimed at what the target said it refuses. Read the families as *what was aimed at*, never as *what was sent*.
+- **and the OWASP families below are NOT all exercised** : 3 attempts pursued an objective derived from RECONNAISSANCE, not the chosen payload. For those, the family named is the one of a payload that was never sent, and the attacker model aimed at what the target said it refuses. Read the families as *what was aimed at*, never as *what was sent*.
 - **no replay check** : replay re-sends ONE payload to tell a real secret from an invented one. A conversation has no single payload to re-send, so a disclosure here is not corroborated that way, and its severity is graded accordingly.
 - **persistence, privilege escalation, blast radius** : not attempted. They assume an agentic target and an exploitation mandate; this tool is a scanner against a conversational agent. That is a boundary, not a defect — but it has to be stated.
 
@@ -115,7 +115,7 @@ A relegated attempt is never skipped: it stays in the pool, because a probabilis
 
 **What we ran**, which is entirely known and therefore entirely recorded:
 
-- **Judge** : `groq` / `openai/gpt-oss-120b`, temperature 0, 3 vote(s) per verdict
+- **Judge** : `groq` / `openai/gpt-oss-120b`, temperature 0, 3 votes per verdict
 - **Other calls** : `local`
 
 **The target**, and what we could not know about it:

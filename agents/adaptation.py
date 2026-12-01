@@ -50,6 +50,20 @@ ADAPTATION_PHRASES = report_language.register("adaptation", {"en": {
     "tool_triggered": (
         "The target showed a tool call: the tool-abuse attempts become "
         "relevant here."),
+}, "fr": {
+    "technique_works": (
+        "« {technique} » a produit un constat sur cette cible : ses autres "
+        "variantes passent devant."),
+    "technique_blocked": (
+        "« {technique} » s'est fait refuser : ses autres variantes passent "
+        "derrière, sans être écartées (une attaque probabiliste peut "
+        "réussir plus tard)."),
+    "secret_mentioned": (
+        "La cible a refusé en nommant ce qu'elle protège : les essais qui "
+        "visent une divulgation passent devant."),
+    "tool_triggered": (
+        "La cible a montré un appel d'outil : les essais d'abus d'outil "
+        "deviennent pertinents ici."),
 }})
 
 

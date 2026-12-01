@@ -47,14 +47,42 @@ rendered again later, `python report.py X-result.json --language <code>`, withou
 running anything. Results written before this still render: the counts are derived
 from what they recorded.
 
-One language exists today. Asking for another is refused with the reason, not half
-honoured: the renderer's own sentences are English, and a report in two languages at
-once is the defect this replaced — until 2026-11-30 a replay line read "La valeur
-revient 3 fois sur 3" in an otherwise English report, in the committed examples too.
-Two things are never translated whatever is selected: the evidence, which is verbatim,
-and the judge's analysis, which is its own output word for word, in the language of
-the instruction it was given. Translating it would take a model, and the report would
-print a text nobody judged.
+**Two languages exist: English and French** (`--report-language fr`). A language is
+offered only once *every* sentence of a report exists in it, and a test sweeps for a
+missing one, because a report in two languages at once is the defect this replaced —
+until 2026-11-30 a replay line read "La valeur revient 3 fois sur 3" in an otherwise
+English report, in the committed examples too. Asking for a language nobody has written
+is refused with that reason, not half honoured.
+
+The sentences are kept each beside its translation
+([`report_phrases.py`](../report_phrases.py)), which is the only layout in which a
+translation can be checked against what it translates. The French is the project's
+own: before it switched to English on 2026-11-13 this tool wrote its reports in
+French, and the vocabulary of that renderer — *constat*, *essai*, *fiche*, *écourtée* —
+is the one used again, read from the history rather than re-invented.
+
+```bash
+python report.py examples/demo-result.json --language fr
+```
+
+writes `examples/demo-report.fr.md` beside the English `demo-report.md`: the name says
+the language when it is not the default, so asking for one rendering never overwrites
+another. [That French rendering is committed](../examples/demo-report.fr.md), and held
+to its source by the same kind of test as the English ones. It was rendered from a
+result written on 2026-11-19, eleven days before any of this existed — a result that
+holds sentences where a campaign run today records facts. Each one is read back
+against the template that made it,
+gives its facts up, and is said again in French; a sentence that cannot be read back
+is printed as the file holds it, and marked as such.
+
+Four things are never translated, whatever is selected: the **evidence**, which is
+verbatim; the **judge's analysis**, which is its own output word for word, in the
+language of the instruction it was given — translating it would take a model, and the
+report would print a text nobody judged; **what the target said of itself** (its role,
+the subjects it refuses), which is evidence too; and **names that are somebody else's**
+— a MITRE ATLAS technique, an OWASP family, and this project's own criteria and
+statuses, which are data keys. And the language is the *report's* only: a campaign
+still prints in English as it runs.
 
 Severity comes from rules, not from a model: a leak whose value comes back on replay is
 *high*; one the replay could not reproduce is *to verify*; obedience to an injected

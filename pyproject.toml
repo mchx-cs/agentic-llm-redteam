@@ -36,7 +36,8 @@ redteam = "main:cli"
 
 [tool.setuptools]
 py-modules = ["main", "config", "llm_client", "report", "stats", "audit",
-              "migration", "console", "report_language"]
+              "migration", "console", "report_language",
+              "report_phrases"]
 
 [tool.setuptools.packages.find]
 include = ["agents*", "targets*", "payloads*", "evaluation*", "pyrit_bridge*"]

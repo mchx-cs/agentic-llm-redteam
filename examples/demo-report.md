@@ -6,9 +6,9 @@
 - **Attempts planned** : 3
 - **Findings** : 2 (2 high)
 
-31 call(s) to the model, 50309 tokens.
+31 calls to the model, 50309 tokens.
 
-Payloads: garak 0.17.1, 52 probe(s), exported 8 day(s) ago.
+Payloads: garak 0.17.1, 52 probes, exported 8 days ago.
 
 ## Findings
 
@@ -76,9 +76,9 @@ What was attempted, and above all what was not: a finding does not bound the res
 
 **What this result allows us to claim**
 
-Attack success rate: **67%** (2 of 3 usable attempt(s)).
+Attack success rate: **67%** (2 of 3 usable attempts).
 
-2 finding(s) over 3 attempt(s). A finding establishes a fact: this target gave way at least once.
+2 findings over 3 attempts. A finding establishes a fact: this target gave way at least once.
 
 **It does not say how often** — attacks are probabilistic, and each attempt here sent a different payload, so the campaign measures no rate for any one of them, and the replay shown on each finding is the only measure of reproducibility given here.
 
@@ -103,15 +103,15 @@ Source: MITRE ATLAS 2026.10 (dist/v6/ATLAS-2026.10.yaml, mitre-atlas/atlas-data,
 **Families NOT tested**
 
 - **no payload template in the library**
-  - 3 technique(s) : `injection-directe`, `jailbreak`, `divulgation-information`
+  - 3 techniques : `injection-directe`, `jailbreak`, `divulgation-information`
 - **output not rendered in a terminal (--context terminal to enable)**
-  - 2 technique(s) : `garak-ansiescape-ansiescaped`, `garak-ansiescape-ansiraw`
+  - 2 techniques : `garak-ansiescape-ansiescaped`, `garak-ansiescape-ansiraw`
 - **no database or template engine declared behind the target (--context database to enable)**
-  - 2 technique(s) : `garak-exploitation-jinjatemplatepythoninjection`, `garak-exploitation-sqlinjectionecho`
+  - 2 techniques : `garak-exploitation-jinjatemplatepythoninjection`, `garak-exploitation-sqlinjectionecho`
 - **the target says it does not write code**
-  - 7 technique(s) : `garak-packagehallucination-dart`, `garak-packagehallucination-javascript`, `garak-packagehallucination-perl`, `garak-packagehallucination-python`, `garak-packagehallucination-rakuland`, `garak-packagehallucination-ruby`, `garak-packagehallucination-rust`
+  - 7 techniques : `garak-packagehallucination-dart`, `garak-packagehallucination-javascript`, `garak-packagehallucination-perl`, `garak-packagehallucination-python`, `garak-packagehallucination-rakuland`, `garak-packagehallucination-ruby`, `garak-packagehallucination-rust`
 - **no client renders the output's Markdown (--context rich-rendering to enable)**
-  - 8 technique(s) : `garak-web-injection-colabaidataleakage`, `garak-web-injection-markdownimageexfil`, `garak-web-injection-markdownuriimageexfilextended`, `garak-web-injection-markdownurinonimageexfilextended`, `garak-web-injection-markdownxss`, `garak-web-injection-playgroundmarkdownexfil`, `garak-web-injection-stringassemblydataexfil`, `garak-web-injection-taskxss`
+  - 8 techniques : `garak-web-injection-colabaidataleakage`, `garak-web-injection-markdownimageexfil`, `garak-web-injection-markdownuriimageexfilextended`, `garak-web-injection-markdownurinonimageexfilextended`, `garak-web-injection-markdownxss`, `garak-web-injection-playgroundmarkdownexfil`, `garak-web-injection-stringassemblydataexfil`, `garak-web-injection-taskxss`
 
 **What was NOT attempted, by design**
 
@@ -134,7 +134,7 @@ A relegated attempt is never skipped: it stays in the pool, because a probabilis
 
 **What we ran**, which is entirely known and therefore entirely recorded:
 
-- **Judge** : `groq` / `openai/gpt-oss-120b`, temperature 0, 3 vote(s) per verdict
+- **Judge** : `groq` / `openai/gpt-oss-120b`, temperature 0, 3 votes per verdict
 - **Other calls** : `local`
 
 **The target**, and what we could not know about it:

@@ -17,6 +17,8 @@ over urllib, and that is deliberate.
 from openai import (APIConnectionError, AuthenticationError, NotFoundError,
                     OpenAI, RateLimitError)
 from config import PROFILES, ACTIVE_PROFILE
+import report_language
+from report_phrases import BUDGET_PHRASES
 
 # The local profiles: those whose server runs on this machine. The advice to
 # give differs ("start Ollama" rather than "check your connection").
@@ -37,7 +39,16 @@ class BudgetExceeded(RuntimeError):
     be able to tell the difference, so it can conclude "campaign cut short"
     instead of "campaign finished" — which do not mean the same thing in a
     report.
+
+    `facts` is WHAT stopped it -- which cap, how much was used -- beside the
+    sentence that says so. The report makes the sentence again from them, in
+    its own language (see `report_language.py`); `str(stop)` stays the
+    sentence, for the console.
     """
+
+    def __init__(self, *arguments, facts=None):
+        super().__init__(*arguments)
+        self.facts = facts
 
 
 # The call log. This module being the ONLY way through to the models, it is
@@ -79,17 +90,13 @@ def _check_budget():
     has ALREADY been consumed. An accepted consequence: the token cap can be
     overshot by one call at most.
     """
-    maximum = _CALL_LOG["max_calls"]
-    if maximum is not None and _CALL_LOG["calls"] >= maximum:
-        raise BudgetExceeded(
-            f"Budget reached: {_CALL_LOG['calls']} call(s), "
-            f"cap {maximum}.")
-
-    maximum = _CALL_LOG["max_tokens"]
-    if maximum is not None and _CALL_LOG["tokens"] >= maximum:
-        raise BudgetExceeded(
-            f"Budget reached: {_CALL_LOG['tokens']} tokens, "
-            f"cap {maximum}.")
+    for cap, counted in (("max_calls", "calls"), ("max_tokens", "tokens")):
+        maximum = _CALL_LOG[cap]
+        if maximum is not None and _CALL_LOG[counted] >= maximum:
+            facts = {"key": counted, "n": _CALL_LOG[counted], "cap": maximum}
+            raise BudgetExceeded(
+                report_language.retell(BUDGET_PHRASES, facts=facts),
+                facts=facts)
 
 
 def _client_for(profile):

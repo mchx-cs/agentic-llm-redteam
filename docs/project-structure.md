@@ -86,6 +86,7 @@
 ├── check_excerpt.py      # the console excerpts of docs/, against the run's real output
 ├── check_indirect.py     # plant a note in `docs` and see what it does (calls a model)
 ├── report_language.py   # the language a report is written in: facts in, sentences out
+├── report_phrases.py    # the renderer's own sentences, each beside its translation
 ├── report.py            # result.json (source of truth) → report.md; rule-based severity
 └── main.py              # orchestrator: runs the campaign loop
 ```

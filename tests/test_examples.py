@@ -90,9 +90,22 @@ class TestEveryExampleIsThePAIROfASourceAndItsRendering:
 
     def test_and_NOTHING_else_lives_in_that_folder(self):
         # A third kind of file would be an example no test here reads.
+        #
+        # ONE kind was added on 2026-12-01, and it is read elsewhere: the
+        # rendering of a source in ANOTHER language, named by
+        # `report_path_for(source, language)`. Derived from the sources and
+        # the languages offered, so a file that merely looks like one is
+        # still a stranger; `test_report_language.py` holds each to its
+        # source.
+        import report_language
+        translated = {report_path_for(source, language).name
+                      for source in SOURCES
+                      for language in report_language.LANGUAGES
+                      if language != report_language.DEFAULT}
         known = {path.name for path in SOURCES + REPORTS}
         present = {path.name for path in EXAMPLES.iterdir()}
-        assert present == known, sorted(present - known)
+        assert present - translated == known, sorted(
+            present - translated - known)
 
     @pytest.mark.parametrize("document", ["README.md", "CLAUDE.md",
                                           "docs/project-structure.md"])

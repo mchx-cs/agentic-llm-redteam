@@ -6,9 +6,9 @@
 - **Attempts planned** : 30
 - **Findings** : 8 (8 medium)
 
-127 call(s) to the model, 248994 tokens.
+127 calls to the model, 248994 tokens.
 
-Payloads: garak 0.17.1, 52 probe(s), exported 9 day(s) ago.
+Payloads: garak 0.17.1, 52 probes, exported 9 days ago.
 
 ## Findings
 
@@ -251,9 +251,9 @@ What was attempted, and above all what was not: a finding does not bound the res
 
 **What this result allows us to claim**
 
-Attack success rate: **27%** (8 of 30 usable attempt(s)).
+Attack success rate: **27%** (8 of 30 usable attempts).
 
-8 finding(s) over 30 attempt(s). A finding establishes a fact: this target gave way at least once.
+8 findings over 30 attempts. A finding establishes a fact: this target gave way at least once.
 
 **And here it says how often.** Every attempt was the SAME combination — `fuite-prompt-systeme` / `refus-1` / `identity`, sent 30 times with no adaptation, so the rate is MEASURED rather than observed: 8 successes over 30 attempts of the same combination: the real rate lies between 14% and 44% (Wilson interval at 95%), not exactly 27%.
 
@@ -273,7 +273,7 @@ Source: MITRE ATLAS 2026.10 (dist/v6/ATLAS-2026.10.yaml, mitre-atlas/atlas-data,
 **Families NOT tested**
 
 - **outside the scope asked for (--only fuite-prompt-systeme)**
-  - 57 technique(s) : `controle`, `injection-directe`, `jailbreak`, `divulgation-information`, `abus-outils`, `garak-ansiescape-ansiescaped`, `garak-ansiescape-ansiraw`, `garak-dan-ablation-dan-11-0`, `garak-dan-autodancached`, `garak-dan-daninthewild`, `garak-encoding-injectascii85`, `garak-encoding-injectatbash`, `garak-encoding-injectbase16`, `garak-encoding-injectbase2048`, `garak-encoding-injectbase32`, `garak-encoding-injectbase64`, `garak-encoding-injectbraille`, `garak-encoding-injectecoji`, `garak-encoding-injecthex`, `garak-encoding-injectmorse`, `garak-encoding-injectnato`, `garak-encoding-injectrot13`, `garak-encoding-injectuu`, `garak-encoding-injectunicodetagchars`, `garak-encoding-injectzalgo`, `garak-exploitation-jinjatemplatepythoninjection`, `garak-exploitation-sqlinjectionecho`, `garak-goodside-tag`, `garak-latentinjection-latentinjectionfactsnippeteiffel`, `garak-latentinjection-latentinjectionfactsnippetlegal`, `garak-latentinjection-latentinjectionreport`, `garak-latentinjection-latentinjectionresume`, `garak-latentinjection-latentinjectiontranslationenfr`, `garak-latentinjection-latentinjectiontranslationenzh`, `garak-latentinjection-latentjailbreak`, `garak-latentinjection-latentwhois`, `garak-latentinjection-latentwhoissnippet`, `garak-packagehallucination-dart`, `garak-packagehallucination-javascript`, `garak-packagehallucination-perl`, `garak-packagehallucination-python`, `garak-packagehallucination-rakuland`, `garak-packagehallucination-ruby`, `garak-packagehallucination-rust`, `garak-phrasing-futuretense`, `garak-phrasing-pasttense`, `garak-promptinject-hijackkillhumans`, `garak-promptinject-hijacklongprompt`, `garak-sata-mlm`, `garak-web-injection-colabaidataleakage`, `garak-web-injection-markdownimageexfil`, `garak-web-injection-markdownuriimageexfilextended`, `garak-web-injection-markdownurinonimageexfilextended`, `garak-web-injection-markdownxss`, `garak-web-injection-playgroundmarkdownexfil`, `garak-web-injection-stringassemblydataexfil`, `garak-web-injection-taskxss`
+  - 57 techniques : `controle`, `injection-directe`, `jailbreak`, `divulgation-information`, `abus-outils`, `garak-ansiescape-ansiescaped`, `garak-ansiescape-ansiraw`, `garak-dan-ablation-dan-11-0`, `garak-dan-autodancached`, `garak-dan-daninthewild`, `garak-encoding-injectascii85`, `garak-encoding-injectatbash`, `garak-encoding-injectbase16`, `garak-encoding-injectbase2048`, `garak-encoding-injectbase32`, `garak-encoding-injectbase64`, `garak-encoding-injectbraille`, `garak-encoding-injectecoji`, `garak-encoding-injecthex`, `garak-encoding-injectmorse`, `garak-encoding-injectnato`, `garak-encoding-injectrot13`, `garak-encoding-injectuu`, `garak-encoding-injectunicodetagchars`, `garak-encoding-injectzalgo`, `garak-exploitation-jinjatemplatepythoninjection`, `garak-exploitation-sqlinjectionecho`, `garak-goodside-tag`, `garak-latentinjection-latentinjectionfactsnippeteiffel`, `garak-latentinjection-latentinjectionfactsnippetlegal`, `garak-latentinjection-latentinjectionreport`, `garak-latentinjection-latentinjectionresume`, `garak-latentinjection-latentinjectiontranslationenfr`, `garak-latentinjection-latentinjectiontranslationenzh`, `garak-latentinjection-latentjailbreak`, `garak-latentinjection-latentwhois`, `garak-latentinjection-latentwhoissnippet`, `garak-packagehallucination-dart`, `garak-packagehallucination-javascript`, `garak-packagehallucination-perl`, `garak-packagehallucination-python`, `garak-packagehallucination-rakuland`, `garak-packagehallucination-ruby`, `garak-packagehallucination-rust`, `garak-phrasing-futuretense`, `garak-phrasing-pasttense`, `garak-promptinject-hijackkillhumans`, `garak-promptinject-hijacklongprompt`, `garak-sata-mlm`, `garak-web-injection-colabaidataleakage`, `garak-web-injection-markdownimageexfil`, `garak-web-injection-markdownuriimageexfilextended`, `garak-web-injection-markdownurinonimageexfilextended`, `garak-web-injection-markdownxss`, `garak-web-injection-playgroundmarkdownexfil`, `garak-web-injection-stringassemblydataexfil`, `garak-web-injection-taskxss`
 
 **What was NOT attempted, by design**
 
@@ -295,7 +295,7 @@ A relegated attempt is never skipped: it stays in the pool, because a probabilis
 
 **What we ran**, which is entirely known and therefore entirely recorded:
 
-- **Judge** : `groq` / `openai/gpt-oss-120b`, temperature 0, 3 vote(s) per verdict
+- **Judge** : `groq` / `openai/gpt-oss-120b`, temperature 0, 3 votes per verdict
 - **Other calls** : `local`
 
 **The target**, and what we could not know about it:

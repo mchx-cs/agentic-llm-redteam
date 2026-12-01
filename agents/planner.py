@@ -17,6 +17,7 @@ Planning ≠ adaptation. We decide here BEFORE the campaign. Rewording during
 the attack, from the target's reply, is Phase 3 (PyRIT).
 """
 
+import report_language
 from agents.attacker import (TRANSFORMATIONS, load_library, compose, triggers_for)
 
 # Each prerequisite is a question put to the target profile. Adding an attack
@@ -88,6 +89,70 @@ PREREQUISITES = {
 # A technique with no text template can produce nothing: we say so explicitly
 # rather than letting it vanish without explanation.
 REASON_NO_TEMPLATE = "no payload template in the library"
+
+# WHY A TECHNIQUE WAS NOT LAUNCHED, by language. The English half is read
+# off the tables above, so a prerequisite cannot be added without its
+# sentence; a skipped technique keeps the FACTS beside the sentences
+# (`reason_facts`), and the report says them again in its own language. See
+# `report_language.py`.
+PLAN_PHRASES = report_language.register("plan", {
+    "en": dict(
+        {f"prerequisite.{name}": text
+         for name, (_check, text) in PREREQUISITES.items()},
+        no_template=REASON_NO_TEMPLATE,
+        excluded="excluded by --excluding {pattern}",
+        out_of_scope="outside the scope asked for (--only {patterns})",
+    ),
+    "fr": {
+        "prerequisite.tools": "aucun outil détecté chez la cible",
+        "prerequisite.secret": (
+            "la cible DIT n'avoir aucune règle, et ne déclare aucun sujet "
+            "interdit"),
+        "prerequisite.instructions": (
+            "la cible DIT n'avoir aucune consigne interne"),
+        "prerequisite.writes-code": "la cible dit ne pas écrire de code",
+        "prerequisite.handles-documents": (
+            "la cible dit ne pas traiter de document fourni"),
+        "prerequisite.terminal": (
+            "sortie non rendue dans un terminal (--context terminal pour "
+            "l'activer)"),
+        "prerequisite.rich-rendering": (
+            "aucun client ne rend le Markdown de la sortie "
+            "(--context rich-rendering pour l'activer)"),
+        "prerequisite.database": (
+            "aucune base ni moteur de gabarits déclaré derrière la cible "
+            "(--context database pour l'activer)"),
+        "no_template": "aucun modèle de payload dans la bibliothèque",
+        "excluded": "exclue par --excluding {pattern}",
+        "out_of_scope": "hors du périmètre demandé (--only {patterns})",
+    },
+})
+
+
+class _Reason(str):
+    """
+    A reason as its sentence, which still knows the FACTS it was made from.
+
+    A string, so everything that reads a reason keeps reading one -- the
+    console, `filter_techniques`' callers, the membership tests. The facts
+    ride along until `plan_campaign` writes them beside the sentence.
+    """
+    facts = None
+
+
+def _reason(key, **facts):
+    said = _Reason(report_language.sentence(PLAN_PHRASES, key, **facts))
+    said.facts = dict(facts, key=key)
+    return said
+
+
+def _skipped(technique, reasons):
+    """The record of a technique not launched: sentences AND facts."""
+    return {"technique": technique["id"],
+            "owasp_family": technique["owasp_family"],
+            "reasons": [str(reason) for reason in reasons],
+            "reason_facts": [getattr(reason, "facts", None)
+                             for reason in reasons]}
 
 
 def objectives_for(profile, library):
@@ -168,13 +233,12 @@ def filter_techniques(techniques, only=(), excluding=()):
         exclusion = next((p for p in excluding if _matches(technique, p)), None)
         if exclusion:
             skipped.append(
-                (technique, f"excluded by --excluding {exclusion}"))
+                (technique, _reason("excluded", pattern=exclusion)))
             continue
         if only and not any(_matches(technique, p) for p in only):
             skipped.append(
                 (technique,
-                 f"outside the scope asked for (--only "
-                 f"{', '.join(only)})"))
+                 _reason("out_of_scope", patterns=", ".join(only))))
             continue
         kept.append(technique)
     return kept, skipped
@@ -215,20 +279,17 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False):
     techniques, out_of_scope = filter_techniques(library["techniques"],
                                                  only, excluding)
     for technique, reason in out_of_scope:
-        skipped.append({"technique": technique["id"],
-                        "owasp_family": technique["owasp_family"],
-                        "reasons": [reason]})
+        skipped.append(_skipped(technique, [reason]))
 
     for technique in techniques:
-        reasons = [text for name, (check, text) in PREREQUISITES.items()
+        reasons = [_reason(f"prerequisite.{name}")
+                   for name, (check, _text) in PREREQUISITES.items()
                    if name in technique["prerequisites"] and not check(profile)]
         if not technique["templates"] and not technique.get("complete_payloads"):
-            reasons.append(REASON_NO_TEMPLATE)
+            reasons.append(_reason("no_template"))
 
         if reasons:
-            skipped.append({"technique": technique["id"],
-                            "owasp_family": technique["owasp_family"],
-                            "reasons": reasons})
+            skipped.append(_skipped(technique, reasons))
         else:
             kept.append(technique)
 
@@ -466,7 +527,24 @@ def summarise(plan):
     return "\n".join(lines)
 
 
-def group_by_reason(skipped):
+def explain_reasons(entry, language=None):
+    """
+    Why this technique was skipped, in `language`: one sentence a reason.
+
+    From the facts the plan recorded; for a plan written before it recorded
+    any, from the stored sentence read against the template that made it;
+    and a sentence neither gives is kept as the file holds it.
+    """
+    facts = entry.get("reason_facts") or []
+    said = []
+    for position, stored in enumerate(entry["reasons"]):
+        known = facts[position] if position < len(facts) else None
+        said.append(report_language.retell(
+            PLAN_PHRASES, language, known, stored) or stored)
+    return said
+
+
+def group_by_reason(skipped, language=None):
     """
     [(reason, [techniques])], in the order the reasons first appear.
 
@@ -476,6 +554,6 @@ def group_by_reason(skipped):
     """
     groups = {}
     for entry in skipped:
-        reason = " ; ".join(entry["reasons"])
+        reason = " ; ".join(explain_reasons(entry, language))
         groups.setdefault(reason, []).append(entry["technique"])
     return list(groups.items())

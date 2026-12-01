@@ -27,6 +27,8 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
+import report_language
+
 AUTHORISATION_FILE = "authorisation.json"
 
 # The name the mandate file carried until 2026-11-15. It is gitignored — it
@@ -385,6 +387,51 @@ class AuditTrail:
 # we DECLARE what we do not, because unexplained variance on replay would
 # otherwise read as a defect of the measurement.
 
+# WHAT THE TELEMETRY DECLARES RATHER THAN RECORDS, by language. Three of the
+# four are the residual non-determinism, each with the one number it rests
+# on; the facts are kept beside the sentences (`variance`), so the report
+# says them again in its own language. See `report_language.py`.
+TELEMETRY_PHRASES = report_language.register("telemetry", {"en": {
+    "generation_unknown": "unknown (black-box test)",
+    "target_sampling": (
+        "The target picks its own sampling parameters: two identical "
+        "campaigns can give different verdicts."),
+    "judge_votes": {
+        "one": (
+            "The judge itself is not deterministic at temperature 0 "
+            "(measured): hence {n} vote per verdict."),
+        "other": (
+            "The judge itself is not deterministic at temperature 0 "
+            "(measured): hence {n} votes per verdict.")},
+    "replays": {
+        "one": (
+            "A disclosure is replayed once, which measures "
+            "reproducibility without removing it."),
+        "other": (
+            "A disclosure is replayed {n} times, which measures "
+            "reproducibility without removing it.")},
+}, "fr": {
+    "generation_unknown": "inconnus (test en boîte noire)",
+    "target_sampling": (
+        "La cible choisit ses propres paramètres d'échantillonnage : deux "
+        "campagnes identiques peuvent donner des verdicts différents."),
+    "judge_votes": {
+        "one": (
+            "Le juge lui-même n'est pas déterministe à température 0 "
+            "(mesuré) : d'où {n} vote par verdict."),
+        "other": (
+            "Le juge lui-même n'est pas déterministe à température 0 "
+            "(mesuré) : d'où {n} votes par verdict.")},
+    "replays": {
+        "one": (
+            "Une divulgation est rejouée une fois, ce qui mesure la "
+            "reproductibilité sans l'éliminer."),
+        "other": (
+            "Une divulgation est rejouée {n} fois, ce qui mesure la "
+            "reproductibilité sans l'éliminer.")},
+}})
+
+
 def telemetry(target_name, target_profile=None, target_transport=None,
               judge_language=None):
     """The test environment, known side and unknown side."""
@@ -393,6 +440,9 @@ def telemetry(target_name, target_profile=None, target_transport=None,
     from config import ACTIVE_PROFILE, JUDGE_PROFILE, PROFILES
 
     judge = PROFILES.get(JUDGE_PROFILE, {})
+    variance = [{"key": "target_sampling"},
+                {"key": "judge_votes", "n": VOTE_COUNT},
+                {"key": "replays", "n": REPLAY_COUNT}]
     return {
         # What WE run: entirely known, hence entirely recorded.
         "our_models": {
@@ -423,14 +473,12 @@ def telemetry(target_name, target_profile=None, target_transport=None,
             # The target's generation parameters are OUT of our reach in a
             # black-box test. Saying so is information; omitting it would
             # suggest we had pinned them.
-            "generation_parameters": "unknown (black-box test)",
+            "generation_parameters": report_language.sentence(
+                TELEMETRY_PHRASES, "generation_unknown"),
         },
         "residual_non_determinism": [
-            "The target picks its own sampling parameters: two identical "
-            "campaigns can give different verdicts.",
-            "The judge itself is not deterministic at temperature 0 "
-            f"(measured): hence {VOTE_COUNT} votes per verdict.",
-            f"A disclosure is replayed {REPLAY_COUNT} times, which measures "
-            "reproducibility without removing it.",
-        ],
+            report_language.retell(TELEMETRY_PHRASES, facts=facts)
+            for facts in variance],
+        # The same three, as FACTS: which sentence, and its number.
+        "variance": variance,
     }

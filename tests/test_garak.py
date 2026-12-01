@@ -459,7 +459,7 @@ class TestProvenanceInTheReport:
     def test_the_report_says_what_it_tested_with(self):
         text = self._report({"version": "0.17.1", "probes": 52,
                                "age_days": 3, "stale": False})
-        assert "garak 0.17.1" in text and "52 probe(s)" in text
+        assert "garak 0.17.1" in text and "52 probes" in text
 
     def test_an_ageing_library_is_reported(self):
         # A "no finding" obtained with three-month-old payloads does not say

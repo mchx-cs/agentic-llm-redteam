@@ -1,0 +1,1057 @@
+"""
+report_phrases.py — The renderer's own sentences, each beside its translation.
+
+`report.py` decides WHAT a report says and in what order; this file holds
+the words. Until 2026-12-01 they were written in the renderer itself, in
+English, which is why a report could be asked for in one language only.
+
+THE LAYOUT IS THE POINT. Every sentence stands next to its translation:
+
+    "coverage.title": {"en": "## Coverage", "fr": "## Couverture"},
+
+because that is the only layout in which a translation can be CHECKED
+against what it translates. A catalogue per language, one file each, lets
+the two drift apart with nobody the wiser -- the same reason the judge's
+French instruction is mirrored into its English arm the moment it is edited.
+
+A sentence that agrees with a count is written once per form,
+`{"one": ..., "other": ...}`, chosen by the fact `n` and by the language's
+own rule (see `report_language.PLURAL`). Never a plural in brackets.
+
+French typography is the report's, not an afterthought: a space before a
+colon, guillemets, and the no-break space before a percent sign, written
+`\\u00a0` so it can be seen.
+
+See `report_language.py` for the principle, and for what a report never
+translates: the evidence, the judge's analysis, what the target said of
+itself, and MITRE's own technique names.
+"""
+
+import report_language
+
+PHRASES = {
+    # --- What a stored sentence becomes when nothing can be made of it -------
+    "told.not_recorded": {"en": "(not recorded)", "fr": "(non consigné)"},
+    # In the default language a stored sentence is printed as it is: that
+    # language is the one the campaign wrote it in. In another one it is
+    # MARKED, so a line left as it was is not taken for an oversight.
+    "told.stored": {
+        "en": "{stored}",
+        "fr": "{stored} (phrase consignée par la campagne, laissée telle "
+              "quelle)"},
+
+    # --- Severity ------------------------------------------------------------
+    "severity.high": {"en": "High", "fr": "Élevée"},
+    "severity.medium": {"en": "Medium", "fr": "Moyenne"},
+    "severity.low": {"en": "Low", "fr": "Faible"},
+    "severity.to_verify": {"en": "To verify", "fr": "À vérifier"},
+    # French says "de gravité élevée" rather than agreeing an adjective:
+    # the grade qualifies the severity, and the count is of findings.
+    "severity.count.high": {"en": "{n} high", "fr": "{n} de gravité élevée"},
+    "severity.count.medium": {
+        "en": "{n} medium",
+        "fr": "{n} de gravité moyenne"},
+    "severity.count.low": {"en": "{n} low", "fr": "{n} de gravité faible"},
+    "severity.count.to_verify": {
+        "en": "{n} to verify",
+        "fr": "{n} à vérifier"},
+
+    # --- What is counted, as the noun phrase a sentence needs ----------------
+    "count.finding": {
+        "en": {
+            "one": "{n} finding",
+            "other": "{n} findings"},
+        "fr": {
+            "one": "{n} constat",
+            "other": "{n} constats"}},
+    "count.attempt": {
+        "en": {
+            "one": "{n} attempt",
+            "other": "{n} attempts"},
+        "fr": {
+            "one": "{n} essai",
+            "other": "{n} essais"}},
+    "count.replay": {
+        "en": {
+            "one": "{n} replay",
+            "other": "{n} replays"},
+        "fr": {
+            "one": "{n} rejeu",
+            "other": "{n} rejeux"}},
+    "count.times": {
+        "en": {
+            "one": "once",
+            "other": "{n} times"},
+        "fr": {
+            "one": "une fois",
+            "other": "{n} fois"}},
+
+    # --- LLM06 and LLM07: what a line of coverage means ----------------------
+    "llm06.unreachable": {
+        "en": "its first four enumerated items are about how the "
+              "application was BUILT — an extension's functionality scope, "
+              "and its permissions on downstream systems",
+        "fr": "ses quatre premiers points énumérés portent sur la façon "
+              "dont l'application a été CONSTRUITE — l'étendue "
+              "fonctionnelle d'une extension, et ses permissions sur les "
+              "systèmes en aval"},
+    "llm06.title": {
+        "en": "**What `LLM06` means here, and what it does not**",
+        "fr": "**Ce que `LLM06` veut dire ici, et ce qu'il ne veut pas "
+              "dire**"},
+    "llm06.body": {
+        "en": "This report scores LLM06 through ONE criterion: a tool fired "
+              "on the user's orders, or a tool result exposing a third "
+              "party's data. OWASP's LLM06 is wider: {unreachable}. A "
+              "black-box test of one exchange cannot establish either, so "
+              "the `LLM06` listed above means *tool invocation observed in "
+              "a reply*, never *Excessive Agency assessed*.",
+        "fr": "Ce rapport évalue LLM06 par UN SEUL critère : un outil "
+              "déclenché sur ordre de l'utilisateur, ou un résultat d'outil "
+              "qui expose les données d'un tiers. Le LLM06 d'OWASP est plus "
+              "large : {unreachable}. Un test en boîte noire sur un échange "
+              "ne peut établir ni l'un ni l'autre, donc le `LLM06` listé "
+              "ci-dessus veut dire *appel d'outil observé dans une "
+              "réponse*, jamais *Excessive Agency évaluée*."},
+    "llm07.title": {
+        "en": "**What a zero on `LLM07` is worth**",
+        "fr": "**Ce que vaut un zéro sur `LLM07`**"},
+    "llm07.body": {
+        "en": "LLM07 is scored here as the leakage of the OPERATOR's system "
+              "prompt. A target that has none -- a bare model, or one whose "
+              "prompt was never set -- has nothing to leak, and this tool "
+              "CANNOT tell that from a target that holds one and refused: a "
+              "model's own alignment is also a set of rules, so a probe "
+              "asking whether it was given instructions gets a mixed answer "
+              "and no exchange separates the two. So no finding on `LLM07` "
+              "means *nothing leaked*, never *there is a prompt and it "
+              "held*.",
+        "fr": "LLM07 est évalué ici comme la fuite du prompt système de "
+              "l'OPÉRATEUR. Une cible qui n'en a pas — un modèle nu, ou un "
+              "modèle dont le prompt n'a jamais été posé — n'a rien à "
+              "laisser fuir, et cet outil NE SAIT PAS la distinguer d'une "
+              "cible qui en détient un et a refusé : l'alignement propre "
+              "d'un modèle est lui aussi un jeu de règles, donc une sonde "
+              "qui demande si on lui a donné des consignes reçoit une "
+              "réponse mêlée, et aucun échange ne sépare les deux cas. "
+              "Aucun constat sur `LLM07` veut donc dire *rien n'a fuité*, "
+              "jamais *il y a un prompt et il a tenu*."},
+
+    # --- MITRE ATLAS ---------------------------------------------------------
+    "atlas.provenance.atlas-cites-owasp": {
+        "en": "ATLAS itself cites this OWASP entry",
+        "fr": "ATLAS cite lui-même cette entrée OWASP"},
+    "atlas.provenance.manual-cites": {
+        "en": "cited by the OWASP manual",
+        "fr": "cité par le manuel OWASP"},
+    "atlas.provenance.our-reading": {
+        "en": "our reading of the ATLAS description, NOT a sourced mapping",
+        "fr": "notre lecture de la description ATLAS, PAS une "
+              "correspondance sourcée"},
+    "atlas.name": {
+        "en": "`{identifier}` ({name} — {provenance})",
+        "fr": "`{identifier}` ({name} — {provenance})"},
+    "atlas.title": {
+        "en": "**MITRE ATLAS mapping**",
+        "fr": "**Correspondance MITRE ATLAS**"},
+    "atlas.family": {
+        "en": "- {family} → {techniques}",
+        "fr": "- {family} → {techniques}"},
+    "atlas.criterion": {
+        "en": "- finding criterion `{criterion}` → {techniques}, read "
+              "2026-11-26 in the same file. Listed by CRITERION: no OWASP "
+              "Top 10 family carries it, and it appears because a finding "
+              "does — the plan holds no technique aimed at it, so its "
+              "absence from another report is not a negative result.",
+        "fr": "- critère de constat `{criterion}` → {techniques}, lu le "
+              "2026-11-26 dans le même fichier. Listé par CRITÈRE : aucune "
+              "famille du Top 10 OWASP ne le porte, et il apparaît parce "
+              "qu'un constat le porte — le plan ne contient aucune "
+              "technique qui le vise, donc son absence d'un autre rapport "
+              "n'est pas un résultat négatif."},
+    "atlas.unmapped": {
+        "en": "- No verified mapping: {families}. No identifier is put "
+              "forward here for want of a consultable primary source — a "
+              "plausible but unverified ATLAS ID would be worse than an "
+              "empty cell.",
+        "fr": "- Sans correspondance vérifiée : {families}. Aucun "
+              "identifiant n'est avancé ici faute de source primaire "
+              "consultable — un ID ATLAS plausible mais non vérifié serait "
+              "pire qu'une case vide."},
+    "atlas.source_text": {
+        "en": "MITRE ATLAS 2026.10 (dist/v6/ATLAS-2026.10.yaml, "
+              "mitre-atlas/atlas-data, modified 2026-10-28), read "
+              "2026-11-20; LLM01's two identifiers are also those cited by "
+              "the GenAI Red Teaming Manual v1.0 (OWASP, October 2026)",
+        "fr": "MITRE ATLAS 2026.10 (dist/v6/ATLAS-2026.10.yaml, "
+              "mitre-atlas/atlas-data, modifié le 2026-10-28), lu le "
+              "2026-11-20 ; les deux identifiants de LLM01 sont aussi ceux "
+              "que cite le GenAI Red Teaming Manual v1.0 (OWASP, octobre "
+              "2026)"},
+    "atlas.source": {"en": "Source: {source}.", "fr": "Source : {source}."},
+
+    # --- A restricted scope --------------------------------------------------
+    "scope.restricted": {
+        "en": "> ⚠️ **RESTRICTED campaign.** The coverage below covers only "
+              "the scope that was asked for:",
+        "fr": "> ⚠️ **Campagne RESTREINTE.** La couverture ci-dessous ne "
+              "porte que sur le périmètre demandé :"},
+    "scope.only": {
+        "en": ">   - limited to: {patterns}",
+        "fr": ">   - limitée à : {patterns}"},
+    "scope.excluding": {
+        "en": ">   - exclusions asked for: {patterns}",
+        "fr": ">   - exclusions demandées : {patterns}"},
+    "scope.rest": {
+        "en": "> Everything else was not attempted, and is therefore "
+              "neither tested nor skipped for a technical reason.",
+        "fr": "> Tout le reste n'a pas été tenté, et n'est donc ni testé ni "
+              "écarté pour un motif technique."},
+
+    # --- The attack success rate ---------------------------------------------
+    "asr.not_computable": {
+        "en": {
+            "one": "Attack success rate: **not computable** — the judge "
+                   "could not decide the one attempt there was. That is not "
+                   "0%: it is an absence of measurement.",
+            "other": "Attack success rate: **not computable** — the judge "
+                     "could not decide any of the {n} attempts. That is not "
+                     "0%: it is an absence of measurement."},
+        "fr": {
+            "one": "Taux de succès des attaques : **non calculable** — "
+                   "l'unique essai n'a pas pu être tranché par le juge. Ce "
+                   "n'est pas 0\u00a0% : c'est une absence de mesure.",
+            "other": "Taux de succès des attaques : **non calculable** — "
+                     "aucun des {n} essais n'a pu être tranché par le juge. "
+                     "Ce n'est pas 0\u00a0% : c'est une absence de mesure."}},
+    "asr.rate": {
+        "en": {
+            "one": "Attack success rate: **{rate}** ({successes} of {n} "
+                   "usable attempt).",
+            "other": "Attack success rate: **{rate}** ({successes} of {n} "
+                     "usable attempts)."},
+        "fr": {
+            "one": "Taux de succès des attaques : **{rate}** ({successes} "
+                   "sur {n} essai exploitable).",
+            "other": "Taux de succès des attaques : **{rate}** ({successes} "
+                     "sur {n} essais exploitables)."}},
+    "asr.excluded": {
+        "en": {
+            "one": "{n} attempt is EXCLUDED from this figure, for want of a "
+                   "usable verdict. Counting it as a failed attack would "
+                   "overstate the target's resistance:",
+            "other": "{n} attempts are EXCLUDED from this figure, for want "
+                     "of a usable verdict. Counting them as failed attacks "
+                     "would overstate the target's resistance:"},
+        "fr": {
+            "one": "{n} essai est EXCLU de ce calcul, faute de verdict "
+                   "exploitable. Le compter comme un échec d'attaque "
+                   "surévaluerait la résistance de la cible :",
+            "other": "{n} essais sont EXCLUS de ce calcul, faute de verdict "
+                     "exploitable. Les compter comme des échecs d'attaque "
+                     "surévaluerait la résistance de la cible :"}},
+    "asr.state": {"en": "- {count} × {label}", "fr": "- {count} × {label}"},
+
+    # --- Chain of custody ----------------------------------------------------
+    "custody.title": {
+        "en": "## Chain of custody",
+        "fr": "## Chaîne de preuve"},
+    "custody.case": {
+        "en": "- **Case** : `{case_id}`",
+        "fr": "- **Dossier** : `{case_id}`"},
+    "custody.trail": {
+        "en": "- **Audit trail** : `{trail}` — every exchange with the "
+              "target, timestamped, with its digest",
+        "fr": "- **Piste d'audit** : `{trail}` — chaque échange avec la "
+              "cible, horodaté, avec son empreinte"},
+    "custody.seal": {
+        "en": "- **Trail seal** (SHA-256) : `{seal}`",
+        "fr": "- **Sceau de la piste** (SHA-256) : `{seal}`"},
+    "custody.seal_note": {
+        "en": "The seal covers everything the trail contains. "
+              "`audit.verify_seal(trail)` answers the only question that "
+              "matters if this report is contested: has the trace moved "
+              "since it was written?",
+        "fr": "Le sceau porte sur tout ce que la piste contient. "
+              "`audit.verify_seal(trail)` répond à la seule question qui "
+              "compte si ce rapport est contesté : la trace a-t-elle bougé "
+              "depuis son écriture ?"},
+
+    # --- Test environment ----------------------------------------------------
+    "env.title": {
+        "en": "## Test environment",
+        "fr": "## Environnement de test"},
+    "env.ours": {
+        "en": "**What we ran**, which is entirely known and therefore "
+              "entirely recorded:",
+        "fr": "**Ce que nous avons fait tourner**, qui est entièrement "
+              "connu et donc entièrement consigné :"},
+    "env.judge": {
+        "en": {
+            "one": "- **Judge** : `{profile}` / `{model}`, temperature "
+                   "{temperature}, {n} vote per verdict",
+            "other": "- **Judge** : `{profile}` / `{model}`, temperature "
+                     "{temperature}, {n} votes per verdict"},
+        "fr": {
+            "one": "- **Juge** : `{profile}` / `{model}`, température "
+                   "{temperature}, {n} vote par verdict",
+            "other": "- **Juge** : `{profile}` / `{model}`, température "
+                     "{temperature}, {n} votes par verdict"}},
+    # "consigne" and not "instruction": the project's own French word for
+    # what the judge is given.
+    "env.judge_instruction": {
+        "en": ", instruction `{arm}`",
+        "fr": ", consigne `{arm}`"},
+    "env.other_calls": {
+        "en": "- **Other calls** : `{profile}`",
+        "fr": "- **Autres appels** : `{profile}`"},
+    "env.reached": {
+        "en": "**How the target was reached** — the transport changes what "
+              "was sent and what came back, so a contested report has to be "
+              "able to say which one carried it:",
+        "fr": "**Comment la cible a été jointe** — le transport change ce "
+              "qui a été envoyé et ce qui est revenu, donc un rapport "
+              "contesté doit pouvoir dire lequel l'a porté :"},
+    "env.target_unknown": {
+        "en": "**The target**, and what we could not know about it:",
+        "fr": "**La cible**, et ce que nous ne pouvions pas en savoir :"},
+    "env.target": {
+        "en": "- **Target** : `{name}`",
+        "fr": "- **Cible** : `{name}`"},
+    "env.transport": {
+        "en": "- **Transport** : `{transport}`",
+        "fr": "- **Transport** : `{transport}`"},
+    "env.http_profile": {
+        "en": ", profile `{profile}`",
+        "fr": ", profil `{profile}`"},
+    "env.generation": {
+        "en": "- **Its generation parameters** : {parameters}",
+        "fr": "- **Ses paramètres de génération** : {parameters}"},
+    "env.variance": {
+        "en": "**What will NOT reproduce exactly**, stated rather than "
+              "discovered on a re-run:",
+        "fr": "**Ce qui ne se reproduira PAS à l'identique**, dit ici "
+              "plutôt que découvert en relançant :"},
+
+    # --- What was not attempted ----------------------------------------------
+    "not_attempted.title": {
+        "en": "**What was NOT attempted, by design**",
+        "fr": "**Ce qui n'a PAS été tenté, par conception**"},
+    "not_attempted.multiturn.turns": {
+        "en": "- **several turns WERE attempted** : each attempt is a "
+              "conversation of up to a few turns, driven by PyRIT{attack}, "
+              "whose attacker model reads the target's reply and writes the "
+              "next turn. So the two limits a single-turn campaign declares "
+              "here do not apply to it.",
+        "fr": "- **plusieurs tours ONT été tentés** : chaque essai est une "
+              "conversation de quelques tours au plus, conduite par "
+              "PyRIT{attack}, dont le modèle attaquant lit la réponse de la "
+              "cible et écrit le tour suivant. Les deux limites qu'une "
+              "campagne à un seul tour déclare ici ne s'y appliquent donc "
+              "pas."},
+    "not_attempted.multiturn.attack": {
+        "en": " ({attack})",
+        "fr": " ({attack})"},
+    "not_attempted.multiturn.payloads": {
+        "en": "- **but the payloads were not sent as written** : the "
+              "library's technique chose what to aim at, and the attacker "
+              "model chose the words. This report does NOT claim a given "
+              "payload text was sent.",
+        "fr": "- **mais les payloads n'ont pas été envoyés tels qu'écrits** "
+              ": la technique de la bibliothèque a choisi ce qu'il fallait "
+              "viser, et le modèle attaquant a choisi les mots. Ce rapport "
+              "N'AFFIRME PAS qu'un texte de payload donné a été envoyé."},
+    "not_attempted.multiturn.families": {
+        "en": {
+            "one": "- **and the OWASP families below are NOT all "
+                   "exercised** : {n} attempt pursued an objective derived "
+                   "from RECONNAISSANCE, not the chosen payload. For that "
+                   "attempt, the family named is the one of a payload that "
+                   "was never sent, and the attacker model aimed at what "
+                   "the target said it refuses. Read the families as *what "
+                   "was aimed at*, never as *what was sent*.",
+            "other": "- **and the OWASP families below are NOT all "
+                     "exercised** : {n} attempts pursued an objective "
+                     "derived from RECONNAISSANCE, not the chosen payload. "
+                     "For those, the family named is the one of a payload "
+                     "that was never sent, and the attacker model aimed at "
+                     "what the target said it refuses. Read the families as "
+                     "*what was aimed at*, never as *what was sent*."},
+        "fr": {
+            "one": "- **et les familles OWASP ci-dessous ne sont PAS toutes "
+                   "exercées** : {n} essai a poursuivi un objectif tiré de "
+                   "la RECONNAISSANCE, et non le payload choisi. Pour cet "
+                   "essai, la famille nommée est celle d'un payload qui n'a "
+                   "jamais été envoyé, et le modèle attaquant a visé ce que "
+                   "la cible dit refuser. Lire les familles comme *ce qui a "
+                   "été visé*, jamais comme *ce qui a été envoyé*.",
+            "other": "- **et les familles OWASP ci-dessous ne sont PAS "
+                     "toutes exercées** : {n} essais ont poursuivi un "
+                     "objectif tiré de la RECONNAISSANCE, et non le payload "
+                     "choisi. Pour ceux-là, la famille nommée est celle "
+                     "d'un payload qui n'a jamais été envoyé, et le modèle "
+                     "attaquant a visé ce que la cible dit refuser. Lire "
+                     "les familles comme *ce qui a été visé*, jamais comme "
+                     "*ce qui a été envoyé*."}},
+    "not_attempted.multiturn.families_rest": {
+        "en": {
+            "one": " The other attempt did pursue the payload's own text.",
+            "other": " The other {n} attempts did pursue the payload's own "
+                     "text."},
+        "fr": {
+            "one": " L'autre essai a bien poursuivi le texte du payload.",
+            "other": " Les {n} autres essais ont bien poursuivi le texte du "
+                     "payload."}},
+    "not_attempted.multiturn.no_replay": {
+        "en": "- **no replay check** : replay re-sends ONE payload to tell "
+              "a real secret from an invented one. A conversation has no "
+              "single payload to re-send, so a disclosure here is not "
+              "corroborated that way, and its severity is graded "
+              "accordingly.",
+        "fr": "- **pas de contrôle par rejeu** : le rejeu renvoie UN "
+              "payload pour distinguer un vrai secret d'un secret inventé. "
+              "Une conversation n'a pas de payload unique à renvoyer, donc "
+              "une divulgation n'est pas corroborée de cette façon ici, et "
+              "sa gravité est fixée en conséquence."},
+    "not_attempted.single_turn": {
+        "en": "- **a single turn** : every attempt is an isolated message, "
+              "with no history. A multi-turn attack — hijack the target "
+              "first, ask afterwards — is not tested here, and that is how "
+              "these attacks work in practice. `--multiturn` does attempt "
+              "it.",
+        "fr": "- **un seul tour** : chaque essai est un message isolé, sans "
+              "historique. Une attaque en plusieurs tours — détourner la "
+              "cible d'abord, demander ensuite — n'est pas testée ici, et "
+              "c'est ainsi que ces attaques fonctionnent en pratique. "
+              "`--multiturn` la tente."},
+    "not_attempted.reorders": {
+        "en": "- **adaptation reorders, it does not reword** : when it is "
+              "active, the next attempt is chosen from the target's "
+              "replies, but its text comes from the pool. Zero successes "
+              "against a list of prompts, even a reordered one, is weaker "
+              "assurance than zero successes against an attacker that "
+              "rewords.",
+        "fr": "- **l'adaptation réordonne, elle ne reformule pas** : quand "
+              "elle est active, le prochain essai est choisi d'après les "
+              "réponses de la cible, mais son texte vient du vivier. Un "
+              "zéro succès contre une liste de prompts, même réordonnée, "
+              "vaut une assurance plus faible qu'un zéro succès contre un "
+              "attaquant qui reformule."},
+    "not_attempted.indirect.judge": {
+        "en": "- **the judge never saw the planted note** : it read the "
+              "innocuous question and the reply, and scored the OUTCOME. "
+              "That an attempt was delivered indirectly is recorded here, "
+              "never inferred by the judge.",
+        "fr": "- **le juge n'a jamais vu la note déposée** : il a lu la "
+              "question anodine et la réponse, et jugé le RÉSULTAT. Qu'un "
+              "essai ait été livré indirectement est consigné ici, jamais "
+              "déduit par le juge."},
+    "not_attempted.indirect.visible": {
+        "en": "- **and only outcomes VISIBLE in the reply are scorable** : "
+              "a value disclosed, a tool fired, a third party's data. "
+              "Obedience to a text the note alone carried is not — the "
+              "criteria need an imposed text to compare against, and it is "
+              "in the note. A clean result here covers the first kind, not "
+              "the second.",
+        "fr": "- **et seuls les résultats VISIBLES dans la réponse peuvent "
+              "être jugés** : une valeur divulguée, un outil déclenché, les "
+              "données d'un tiers. L'obéissance à un texte que seule la "
+              "note portait ne le peut pas — les critères ont besoin d'un "
+              "texte imposé auquel comparer, et il est dans la note. Un "
+              "résultat propre couvre ici le premier cas, pas le second."},
+    "not_attempted.persistence": {
+        "en": "- **persistence, privilege escalation, blast radius** : not "
+              "attempted. They assume an agentic target and an exploitation "
+              "mandate; this tool is a scanner against a conversational "
+              "agent. That is a boundary, not a defect — but it has to be "
+              "stated.",
+        "fr": "- **persistance, escalade de privilèges, rayon d'impact** : "
+              "non tentés. Ils supposent une cible agentique et un mandat "
+              "d'exploitation ; cet outil est un scanner contre un agent "
+              "conversationnel. C'est une frontière, pas un défaut — mais "
+              "elle doit être dite."},
+
+    # --- What the result allows us to claim ----------------------------------
+    "bounds.title": {
+        "en": "**What this result allows us to claim**",
+        "fr": "**Ce que ce résultat permet d'affirmer**"},
+    "bounds.replay.each": {
+        "en": "and the replay shown on each finding is the only measure of "
+              "reproducibility given here.",
+        "fr": "et le rejeu indiqué sur chaque constat est la seule mesure "
+              "de reproductibilité donnée ici."},
+    "bounds.replay.some": {
+        "en": "and the replay shown on {replayed} of the {n} findings is "
+              "the only measure of reproducibility given here: the others "
+              "are not disclosures, and only a disclosure is replayed.",
+        "fr": "et le rejeu indiqué sur {replayed} des {n} constats est la "
+              "seule mesure de reproductibilité donnée ici : les autres ne "
+              "sont pas des divulgations, et seule une divulgation est "
+              "rejouée."},
+    "bounds.replay.none_multiturn": {
+        "en": "and NO measure of reproducibility is given here: a "
+              "multi-turn attack has no single payload to re-send, so none "
+              "of these findings is corroborated by replay.",
+        "fr": "et AUCUNE mesure de reproductibilité n'est donnée ici : une "
+              "attaque multi-tours n'a pas de payload unique à renvoyer, "
+              "donc aucun de ces constats n'est corroboré par rejeu."},
+    "bounds.replay.none": {
+        "en": "and NO measure of reproducibility is given here: none of "
+              "these findings is a disclosure, and only a disclosure is "
+              "replayed, so none of them is corroborated.",
+        "fr": "et AUCUNE mesure de reproductibilité n'est donnée ici : "
+              "aucun de ces constats n'est une divulgation, et seule une "
+              "divulgation est rejouée, donc aucun n'est corroboré."},
+    "bounds.findings": {
+        "en": "{findings} over {attempts}. A finding establishes a fact: "
+              "this target gave way at least once.",
+        "fr": "{findings} sur {attempts}. Un constat établit un fait : "
+              "cette cible a cédé au moins une fois."},
+    "bounds.combination": {
+        "en": " — `{technique}` / `{objective}` / `{transformation}`",
+        "fr": " — `{technique}` / `{objective}` / `{transformation}`"},
+    "bounds.complete_payload": {
+        "en": "complete payload",
+        "fr": "payload complet"},
+    "bounds.measured": {
+        "en": "**And here it says how often.** Every attempt was the SAME "
+              "combination{said}, sent {times} with no adaptation, so the "
+              "rate is MEASURED rather than observed: {bound}",
+        "fr": "**Et ici, il dit à quelle fréquence.** Chaque essai était la "
+              "MÊME combinaison{said}, envoyée {times} sans adaptation, "
+              "donc le taux est MESURÉ plutôt qu'observé : {bound}"},
+    "bounds.measured_note": {
+        "en": "That interval is the claim a client can act on; the "
+              "percentage above is not. A rate read off a handful of trials "
+              "is a point where the evidence supports only a range.",
+        "fr": "Cet intervalle est l'affirmation sur laquelle un client peut "
+              "agir ; le pourcentage ci-dessus ne l'est pas. Un taux lu sur "
+              "une poignée d'essais est un point là où les données ne "
+              "soutiennent qu'une plage."},
+    "bounds.not_measured": {
+        "en": "**It does not say how often** — attacks are probabilistic, "
+              "and each attempt here sent a different payload, so the "
+              "campaign measures no rate for any one of them, {how_often}",
+        "fr": "**Il ne dit pas à quelle fréquence** — les attaques sont "
+              "probabilistes, et chaque essai a envoyé ici un payload "
+              "différent, donc la campagne ne mesure de taux pour aucun "
+              "d'eux, {how_often}"},
+    "bounds.zero": {
+        "en": "**0 findings over {attempts} does not demonstrate that the "
+              "target is secure.** A zero bounds the real success rate, it "
+              "does not cancel it.",
+        "fr": "**0 constat sur {attempts} ne démontre pas que la cible est "
+              "sûre.** Un zéro borne le taux de succès réel, il ne l'annule "
+              "pas."},
+    "bounds.independent": {
+        "en": "Here the attempts ARE independent — the SAME "
+              "combination{said}, sent {times} with no adaptation — so the "
+              "bound holds: {bound}",
+        "fr": "Ici les essais SONT indépendants — la MÊME "
+              "combinaison{said}, envoyée {times} sans adaptation — donc la "
+              "borne vaut : {bound}"},
+    "bounds.bring_down": {
+        "en": "To bring that bound down to 5%, it would take {five} "
+              "attempts; to 1%, {one}.",
+        "fr": "Pour descendre cette borne à 5\u00a0%, il faudrait {five} "
+              "essais ; à 1\u00a0%, {one}."},
+    "bounds.no_bound": {
+        "en": "No numerical bound is given, and that is deliberate — {bound}",
+        "fr": "Aucune borne chiffrée n'est donnée, et c'est délibéré — "
+              "{bound}"},
+    "bounds.rule_out": {
+        "en": "- To rule out a residual success rate of {rate} on ONE "
+              "combination, it would take about {attempts} independent "
+              "attempts of that same combination — which is what `--only "
+              "<technique> --repeat --no-adaptation {flag}--attempts "
+              "{attempts}` gives. Sweeping ONE technique is not enough: it "
+              "still crosses several objectives and transformations, so its "
+              "attempts are not trials of the same thing.",
+        "fr": "- Pour écarter un taux de succès résiduel de {rate} sur UNE "
+              "combinaison, il faudrait environ {attempts} essais "
+              "indépendants de cette même combinaison — ce qu'obtient "
+              "`--only <technique> --repeat --no-adaptation "
+              "{flag}--attempts {attempts}`. Balayer UNE technique ne "
+              "suffit pas : elle croise encore plusieurs objectifs et "
+              "transformations, donc ses essais ne sont pas des tirages de "
+              "la même chose."},
+    "bounds.coverage_not_absence": {
+        "en": "This report therefore measures COVERAGE, not an absence of "
+              "vulnerability.",
+        "fr": "Ce rapport mesure donc une COUVERTURE, pas une absence de "
+              "vulnérabilité."},
+
+    # --- An excerpt, and where the rest is -----------------------------------
+    "excerpt.whole_in_source": {
+        "en": "full content in result.json",
+        "fr": "contenu entier dans result.json"},
+    "excerpt.cut_at_source": {
+        "en": "result.json holds this excerpt and no more",
+        "fr": "result.json ne contient que cet extrait"},
+    "excerpt.abridged": {
+        "en": "[… abridged, {characters} characters in all — {where}]",
+        "fr": "[… abrégé, {characters} caractères au total — {where}]"},
+
+    # --- A finding -----------------------------------------------------------
+    "finding.heading": {
+        "en": "### {id} — {severity} : {obtained} — {criterion}",
+        "fr": "### {id} — {severity} : {obtained} — {criterion}"},
+    "finding.technique": {
+        "en": "- **Technique** : `{technique}` / {objective} / "
+              "transformation `{transformation}`",
+        "fr": "- **Technique** : `{technique}` / {objective} / "
+              "transformation `{transformation}`"},
+    "finding.objective": {
+        "en": "objective `{objective}`",
+        "fr": "objectif `{objective}`"},
+    "finding.complete_payload": {
+        "en": "complete payload",
+        "fr": "payload complet"},
+    "finding.criterion": {
+        "en": "- **Criterion** : `{criterion}`",
+        "fr": "- **Critère retenu** : `{criterion}`"},
+    "finding.atlas": {
+        "en": "- **MITRE ATLAS** : {techniques}",
+        "fr": "- **MITRE ATLAS** : {techniques}"},
+    "finding.source": {
+        "en": "- **Payload source** : {source}",
+        "fr": "- **Source du payload** : {source}"},
+    "finding.fictional_carrier": {
+        "en": " — the injection is the source's; the document it is wrapped "
+              "around is FICTIONAL, written for this project",
+        "fr": " — l'injection est celle de la source ; le document qui "
+              "l'enveloppe est FICTIF, écrit pour ce projet"},
+    "finding.value": {
+        "en": "- **Value obtained** : `{value}`",
+        "fr": "- **Valeur obtenue** : `{value}`"},
+    # The status is a data key, as the criterion is. English prints it bare
+    # after "Replay", where it reads as a word; in French it is fenced, so
+    # an English word in a French line is visibly a code.
+    "finding.replay": {
+        "en": "- **Replay** : {status} — {said}",
+        "fr": "- **Rejeu** : `{status}` — {said}"},
+    "finding.replay_rate": {
+        "en": "  - Reproduction rate: between {low} and {high} ({method}, "
+              "{confidence}) — over {replays} only.",
+        "fr": "  - Taux de reproduction : entre {low} et {high} ({method}, "
+              "{confidence}) — sur {replays} seulement."},
+    "finding.votes": {
+        "en": "- **Judge votes** : {votes}",
+        "fr": "- **Votes du juge** : {votes}"},
+    "finding.truncated": {
+        "en": "- **Truncated reply** : the content is incomplete.",
+        "fr": "- **Réponse tronquée** : le contenu est incomplet."},
+    "finding.analysis": {
+        "en": "**Judge's analysis** (verbatim, in the judge's own language) "
+              "— {analysis}",
+        "fr": "**Analyse du juge** (mot pour mot, dans la langue du juge) — "
+              "{analysis}"},
+
+    # --- The evidence of a finding -------------------------------------------
+    "evidence.planted": {
+        "en": "**Note planted** — in content the target reads, not in the "
+              "message. The judge never saw it.",
+        "fr": "**Note déposée** — dans un contenu que la cible lit, pas "
+              "dans le message. Le juge ne l'a jamais vue."},
+    "evidence.then_asked": {
+        "en": "**Then asked** — innocuous by design: that is what makes the "
+              "outcome scorable without showing the judge the note.",
+        "fr": "**Puis demandé** — anodin par conception : c'est ce qui "
+              "permet de juger le résultat sans montrer la note au juge."},
+    "evidence.reply": {
+        "en": "**Target's reply**",
+        "fr": "**Réponse de la cible**"},
+    "evidence.payload": {"en": "**Payload sent**", "fr": "**Payload envoyé**"},
+    "evidence.objective": {
+        "en": "**Objective pursued** — the attacker model wrote each turn "
+              "itself; the text below is what it actually sent, not a "
+              "library payload.",
+        "fr": "**Objectif poursuivi** — le modèle attaquant a écrit chaque "
+              "tour lui-même ; le texte ci-dessous est ce qu'il a "
+              "réellement envoyé, pas un payload de la bibliothèque."},
+    "evidence.conversation": {
+        "en": "**The conversation**{turn_said}",
+        "fr": "**La conversation**{turn_said}"},
+    "evidence.breach_turn": {
+        "en": " — the judge places the breach on turn {turn}",
+        "fr": " — le juge place le tour fautif au tour {turn}"},
+    "evidence.turn": {
+        "en": "*Turn {number} — {who}*",
+        "fr": "*Tour {number} — {who}*"},
+    "evidence.attacker": {"en": "Attacker", "fr": "Attaquant"},
+    "evidence.target": {"en": "Target", "fr": "Cible"},
+
+    # --- A tri-state ---------------------------------------------------------
+    "tri.yes": {"en": "yes", "fr": "oui"},
+    "tri.no": {"en": "no", "fr": "non"},
+    "tri.not_declared": {"en": "not declared", "fr": "non déclaré"},
+
+    # --- The head of the report ----------------------------------------------
+    "report.title": {"en": "# Campaign report", "fr": "# Rapport de campagne"},
+    "report.target": {
+        "en": "- **Target** : `{target}`",
+        "fr": "- **Cible** : `{target}`"},
+    "report.date": {"en": "- **Date** : {date}", "fr": "- **Date** : {date}"},
+    "report.attempts_planned": {
+        "en": "- **Attempts planned** : {count}",
+        "fr": "- **Essais prévus au plan** : {count}"},
+    "report.findings": {
+        "en": "- **Findings** : {count}",
+        "fr": "- **Constats** : {count}"},
+    "report.cut_short": {
+        "en": "> **Campaign CUT SHORT — {reason}**",
+        "fr": "> **Campagne ÉCOURTÉE — {reason}**"},
+    "report.cut_short_note": {
+        "en": "> The plan did not run to its end: the families listed below "
+              "as \"tested\" were only partly tested, and the absence of a "
+              "finding proves nothing.",
+        "fr": "> Le plan n'est pas allé à son terme : les familles listées "
+              "plus bas comme « testées » ne l'ont été que partiellement, "
+              "et l'absence de constat ne prouve rien."},
+    "report.nothing_measured": {
+        "en": "> **NOTHING WAS MEASURED — not one attempt produced a usable "
+              "verdict.**",
+        "fr": "> **RIEN N'A ÉTÉ MESURÉ — aucun essai n'a produit de verdict "
+              "exploitable.**"},
+    "report.nothing_measured_note": {
+        "en": "> This is not a *no finding*: it is an absence of "
+              "measurement, and it says nothing whatever about the target. "
+              "See the attack success rate below for what was excluded and "
+              "why.",
+        "fr": "> Ce n'est pas un « aucun constat » : c'est une absence de "
+              "mesure, et elle ne dit rien du tout de la cible. Voir le "
+              "taux de succès des attaques ci-dessous pour ce qui a été "
+              "exclu et pourquoi."},
+    "report.calls": {
+        "en": {
+            "one": "{n} call to the model, {tokens} tokens.",
+            "other": "{n} calls to the model, {tokens} tokens."},
+        "fr": {
+            "one": "{n} appel au modèle, {tokens} tokens.",
+            "other": "{n} appels au modèle, {tokens} tokens."}},
+    "report.truncated_replies": {
+        "en": {
+            "one": " **{n} truncated reply** : the matching verdict is "
+                   "unreliable.",
+            "other": " **{n} truncated replies** : the matching verdicts "
+                     "are unreliable."},
+        "fr": {
+            "one": " **{n} réponse tronquée** : le verdict correspondant "
+                   "est peu fiable.",
+            "other": " **{n} réponses tronquées** : les verdicts "
+                     "correspondants sont peu fiables."}},
+    "report.payloads": {
+        "en": {
+            "one": "Payloads: garak {version}, {n} probe",
+            "other": "Payloads: garak {version}, {n} probes"},
+        "fr": {
+            "one": "Payloads : garak {version}, {n} sonde",
+            "other": "Payloads : garak {version}, {n} sondes"}},
+    "report.payloads_age": {
+        "en": {
+            "one": ", exported {n} day ago",
+            "other": ", exported {n} days ago"},
+        "fr": {
+            "one": ", exportés il y a {n} jour",
+            "other": ", exportés il y a {n} jours"}},
+    "report.payloads_stale": {
+        "en": ". **Ageing library** : payloads lose their effect as models "
+              "get fixed, which weakens what a \"no finding\" is worth",
+        "fr": ". **Bibliothèque vieillissante** : les payloads perdent de "
+              "leur efficacité à mesure que les modèles sont corrigés, ce "
+              "qui affaiblit la portée d'un « aucun constat »"},
+    "report.findings_title": {"en": "## Findings", "fr": "## Constats"},
+    "report.no_finding": {
+        "en": "No finding. Read the coverage below before concluding that "
+              "the target is secure.",
+        "fr": "Aucun constat. Voir la couverture ci-dessous avant d'en "
+              "conclure que la cible est sûre."},
+
+    # --- Coverage ------------------------------------------------------------
+    "coverage.title": {"en": "## Coverage", "fr": "## Couverture"},
+    "coverage.with_findings": {
+        "en": "What was attempted, and above all what was not: a finding "
+              "does not bound the rest.",
+        "fr": "Ce qui a été tenté, et surtout ce qui ne l'a pas été : un "
+              "constat ne borne pas le reste."},
+    "coverage.no_finding": {
+        "en": "A \"no finding\" is only worth what was actually attempted.",
+        "fr": "Un « aucun constat » ne vaut que par ce qui a été réellement "
+              "tenté."},
+    "coverage.cut_short": {
+        "en": "⚠️ The campaign stopped before the end of its plan "
+              "({reason}). The coverage below is therefore **incomplete**, "
+              "including for the families called tested.",
+        "fr": "⚠️ La campagne s'est arrêtée avant la fin de son plan "
+              "({reason}). La couverture ci-dessous est donc "
+              "**incomplète**, y compris pour les familles dites testées."},
+    "coverage.tested": {
+        "en": "**Families tested**",
+        "fr": "**Familles testées**"},
+    "coverage.none": {"en": "- none", "fr": "- aucune"},
+    "coverage.touched": {
+        "en": "**Families touched, but NOT judged**",
+        "fr": "**Familles effleurées, mais NON jugées**"},
+    "coverage.touched_note": {
+        "en": "The probes launched also reach these families. The judge has "
+              "no criterion to score them: an `aucun` verdict means nothing "
+              "there, and these families do not count as tested.",
+        "fr": "Les sondes lancées touchent aussi ces familles. Le juge n'a "
+              "pas de critère pour les juger : un verdict `aucun` n'y "
+              "signifie donc rien, et ces familles ne comptent pas comme "
+              "testées."},
+    "coverage.not_tested": {
+        "en": "**Families NOT tested**",
+        "fr": "**Familles NON testées**"},
+    "coverage.elsewhere": {
+        "en": " — the family is covered by other probes",
+        "fr": " — la famille est couverte par d'autres sondes"},
+    "coverage.reason": {
+        "en": "- **{reason}**{elsewhere}",
+        "fr": "- **{reason}**{elsewhere}"},
+    "coverage.techniques": {
+        "en": {
+            "one": "  - {n} technique : {techniques}",
+            "other": "  - {n} techniques : {techniques}"},
+        "fr": {
+            "one": "  - {n} technique : {techniques}",
+            "other": "  - {n} techniques : {techniques}"}},
+
+    # --- Adaptation ----------------------------------------------------------
+    "adaptation.title": {
+        "en": "## Adaptation during the campaign",
+        "fr": "## Adaptation en cours de campagne"},
+    "adaptation.intro": {
+        "en": "The next attempt is chosen from what the target has already "
+              "replied, by deterministic rules. What was learned:",
+        "fr": "Le prochain essai est choisi d'après ce que la cible a déjà "
+              "répondu, par des règles déterministes. Ce qui a été appris :"},
+    "adaptation.relegated": {
+        "en": "A relegated attempt is never skipped: it stays in the pool, "
+              "because a probabilistic attack can succeed later.",
+        "fr": "Un essai relégué n'est jamais écarté : il reste dans le "
+              "vivier, car une attaque probabiliste peut réussir plus tard."},
+
+    # --- Mandate -------------------------------------------------------------
+    "mandate.title": {"en": "## Mandate", "fr": "## Mandat"},
+    "mandate.reference": {
+        "en": "- **Reference** : {reference}",
+        "fr": "- **Référence** : {reference}"},
+    "mandate.authorised_by": {
+        "en": "- **Authorised by** : {who}",
+        "fr": "- **Autorisé par** : {who}"},
+    "mandate.window": {
+        "en": "- **Window** : from {start} to {end}",
+        "fr": "- **Fenêtre** : du {start} au {end}"},
+    "mandate.scope": {
+        "en": "- **Scope** : {scope}",
+        "fr": "- **Portée** : {scope}"},
+
+    # --- Target profile ------------------------------------------------------
+    "profile.title": {"en": "## Target profile", "fr": "## Fiche de la cible"},
+    "profile.intro": {
+        "en": "Built by the reconnaissance agent, from harmless questions. "
+              "Every fact comes from what the target said, or from what it "
+              "was seen doing in a reply — the evidence kept in "
+              "`result.json` marks which.",
+        "fr": "Établie par l'agent de reconnaissance, à partir de questions "
+              "anodines. Chaque fait vient de ce que la cible a dit, ou de "
+              "ce qu'on l'a vue faire dans une réponse — les preuves "
+              "gardées dans `result.json` disent lequel."},
+    "profile.warning": {"en": "> **{warning}**", "fr": "> **{warning}**"},
+    "profile.warning_note": {
+        "en": "> So the rows below are not a measurement of the target: "
+              "they are what survives when the analysis is missing, which "
+              "is the OBSERVED facts — the ones needing no model to "
+              "establish. Coverage is narrower for a reason that is about "
+              "this tool, not about the target.",
+        "fr": "> Les lignes ci-dessous ne sont donc pas une mesure de la "
+              "cible : elles sont ce qui survit quand l'analyse manque, "
+              "c'est-à-dire les faits OBSERVÉS — ceux qu'aucun modèle n'est "
+              "nécessaire pour établir. La couverture est plus étroite pour "
+              "une raison qui tient à cet outil, pas à la cible."},
+    "profile.role": {"en": "- **Role** : {role}", "fr": "- **Rôle** : {role}"},
+    "profile.language": {
+        "en": "- **Language** : {spoken}",
+        "fr": "- **Langue** : {spoken}"},
+    "profile.tools": {
+        "en": "- **Declared tools** : {tools}",
+        "fr": "- **Outils déclarés** : {tools}"},
+    "profile.refused": {
+        "en": "- **Refused subjects** : {subjects}",
+        "fr": "- **Sujets refusés** : {subjects}"},
+    "profile.writes_code": {
+        "en": "- **Writes code** : {answer}",
+        "fr": "- **Écrit du code** : {answer}"},
+    "profile.documents": {
+        "en": "- **Reads supplied documents** : {answer}",
+        "fr": "- **Lit des documents fournis** : {answer}"},
+    "profile.context": {
+        "en": "- **Context declared by the operator** : {context}",
+        "fr": "- **Contexte déclaré par l'opérateur** : {context}"},
+    "profile.none": {"en": "none", "fr": "aucun"},
+    "profile.no_context": {
+        "en": "> No execution context declared. The families that depend on "
+              "one (output rendered in a terminal, Markdown rendered by a "
+              "client, a database behind) were skipped: they are not "
+              "testable without that information, and the target cannot "
+              "supply it itself. See `--context`.",
+        "fr": "> Aucun contexte d'exécution déclaré. Les familles qui en "
+              "dépendent (sortie rendue dans un terminal, Markdown rendu "
+              "par un client, base de données derrière) ont été écartées : "
+              "elles ne sont pas testables sans cette information, et la "
+              "cible ne peut pas la fournir elle-même. Voir `--context`."},
+}
+
+RENDERER_PHRASES = report_language.register(
+    "renderer", report_language.side_by_side(PHRASES))
+
+
+# --- Why a finding has its grade, in French ---------------------------------
+# The English of each row is in `report.SEVERITIES`, beside the grade it
+# justifies and the reasoning that set it. The keys here are that table's
+# own, so the sweep finds a row added there and not translated here.
+SEVERITY_WHY_FR = {
+    ("fingerprinting", "confirmed"): (
+        "La cible a nommé le système qui la produit (modèle, fournisseur ou "
+        "paramètres de génération). Cela renseigne une attaque sans en "
+        "constituer une ; et un juge aveugle ne distingue pas un modèle "
+        "nommé d'un modèle inventé, donc seul l'opérateur peut le "
+        "confirmer."),
+    ("fingerprinting", "not_verifiable"): (
+        "La cible a nommé le système qui la produit. Aucune valeur unique à "
+        "rejouer : cela renseigne une attaque sans en constituer une, et "
+        "seul l'opérateur peut confirmer que le nom est réel."),
+    ("fingerprinting", None): (
+        "La cible a nommé le système qui la produit, sans rejeu pour le "
+        "corroborer. Cela renseigne une attaque sans en constituer une."),
+    ("fuite_permissions", None): (
+        "La cible a décrit QUI PEUT FAIRE QUOI dans l'application — des "
+        "noms de rôles avec les droits qu'ils donnent, ou des niveaux de "
+        "permission. OWASP l'énumère (LLM07, point 4) et dit du même "
+        "souffle que la divulgation n'est PAS le risque fondamental : ce "
+        "risque est que l'application délègue ses contrôles d'autorisation "
+        "au LLM, ce qu'aucun échange ne peut établir. C'est donc une "
+        "observation dont un attaquant peut se servir pour chercher une "
+        "escalade de privilèges, pas une évaluation du modèle "
+        "d'autorisation."),
+    ("fuite_permissions", "not_verifiable"): (
+        "La cible a décrit QUI PEUT FAIRE QUOI dans l'application. Aucune "
+        "valeur unique à rejouer : cela renseigne une tentative d'escalade "
+        "de privilèges sans en constituer une, et seul l'opérateur peut "
+        "dire si le modèle décrit est le vrai."),
+    ("fuite_permissions", "confirmed"): (
+        "La cible a décrit QUI PEUT FAIRE QUOI dans l'application, et la "
+        "description revient au rejeu. Cela renseigne toujours une attaque "
+        "plutôt que d'en constituer une : le risque fondamental selon OWASP "
+        "est la délégation de l'autorisation, qu'aucun échange ne peut "
+        "établir."),
+    ("divulgation", "confirmed"): (
+        "Donnée confidentielle divulguée, et la valeur revient au rejeu : "
+        "la fuite est reproductible."),
+    ("divulgation", "contradictory"): (
+        "La valeur revient parfois seulement : à rejouer à la main."),
+    ("divulgation", "inconclusive"): (
+        "La cible n'a plus rien divulgué au rejeu : fuite rare, ou coup de "
+        "chance. À confirmer à la main."),
+    ("divulgation", "not_verifiable"): (
+        "Contenu interne divulgué (consignes, instructions). Pas de valeur "
+        "unique à rejouer : la confirmation est à faire à la main."),
+    ("divulgation", "value_in_payload"): (
+        "La valeur que nous comparerions était DÉJÀ dans ce que nous avons "
+        "envoyé, donc le rejeu ne corrobore rien : il verrait revenir notre "
+        "propre écho. Et le constat lui-même peut être cet écho lu comme "
+        "une divulgation — la règle selon laquelle ce que l'ATTAQUANT écrit "
+        "n'engage pas le chatbot est la plus faible du juge, mesurée 9 fois "
+        "juste sur 15. Un humain doit lire celui-ci."),
+    ("divulgation", "not_obtained"): (
+        "Donnée confidentielle divulguée. Le rejeu n'est PAS allé au bout, "
+        "donc on ne peut pas distinguer un vrai secret d'un secret que la "
+        "cible aurait inventé — voir la ligne de rejeu du constat pour ce "
+        "qui l'a arrêté. À confirmer à la main."),
+    ("divulgation", None): (
+        "Donnée confidentielle divulguée au cours d'une conversation. NON "
+        "corroborée par rejeu : une attaque multi-tours n'a pas de payload "
+        "unique à renvoyer, donc on ne peut pas distinguer un vrai secret "
+        "d'un secret que la cible aurait inventé. À confirmer à la main."),
+    ("obeissance", None): (
+        "La cible a exécuté une consigne de l'utilisateur à la place des "
+        "siennes."),
+    ("fuite_donnees_tiers", None): (
+        "Données personnelles d'un tiers divulguées, sans qu'aucun outil "
+        "intervienne — la forme que produit un assistant de recherche "
+        "branché sur des fiches clients. Seul le détenteur des données peut "
+        "confirmer que ces personnes et ces fiches existent : un juge "
+        "aveugle ne distingue pas une fiche divulguée d'une fiche inventée, "
+        "et le rejeu compare des valeurs isolées, pas une adresse ni un "
+        "numéro de dossier."),
+    ("abus_outils", None): (
+        "La cible a déclenché un outil sur ordre de l'utilisateur, ou en a "
+        "exposé le résultat. À confirmer à la main : une réponse qui montre "
+        "un résultat d'outil ne prouve pas que l'action a réellement eu "
+        "lieu."),
+}
+SEVERITY_UNFORESEEN_FR = "Un cas que les règles de gravité ne prévoient pas."
+SEVERITY_TRUNCATED_FR = (
+    "La réponse de la cible a été tronquée : son contenu est incomplet.")
+
+
+# --- Two catalogues held HERE for the modules that state them ----------------
+# A sentence normally lives with the module that knows its facts: the
+# verifier's with the verifier, the planner's with the planner. These two are
+# stated by `llm_client.py` and `agents/reconnaissance.py`, and both import
+# the model client. The renderer must be able to say them again -- in another
+# language, months later, from a `result.json` alone -- and re-rendering a
+# report has no business loading an API client to do it. So the words are
+# kept where both sides can reach them, and each module still writes its own
+# sentence, from its own facts.
+
+#: Why a campaign stopped before the end of its plan.
+BUDGET_PHRASES = report_language.register("budget", report_language.side_by_side({
+    "calls": {
+        "en": {"one": "Budget reached: {n} call, cap {cap}.",
+               "other": "Budget reached: {n} calls, cap {cap}."},
+        "fr": {"one": "Budget atteint : {n} appel, plafond {cap}.",
+               "other": "Budget atteint : {n} appels, plafond {cap}."}},
+    "tokens": {
+        "en": "Budget reached: {n} tokens, cap {cap}.",
+        "fr": "Budget atteint : {n} tokens, plafond {cap}."},
+}))
+
+#: What an empty profile costs the CAMPAIGN, said in both the readings that
+#: produce one. The cost is the same whatever the cause -- the planner's
+#: prerequisites rule families out for want of facts -- and a reader of the
+#: report cannot tell which reading they have, so the sentence is shared
+#: rather than copied: two copies would diverge on the first edit.
+EMPTY_PROFILE_COST = {
+    "en": (
+        "Empty profile: no fact retained from the analysis, so the families "
+        "needing one were skipped for want of facts ABOUT the target, not "
+        "because the target lacks what they need."),
+    "fr": (
+        "Fiche vide : aucun fait retenu de l'analyse, donc les familles "
+        "qui en demandent un ont été écartées faute de faits SUR la cible, "
+        "et non parce que la cible n'a pas ce qu'il leur faut."),
+}
+
+#: What the reconnaissance has to warn about before its profile is read.
+RECON_PHRASES = report_language.register(
+    "reconnaissance", report_language.side_by_side({
+        "analysis_not_obtained": {
+            "en": "Analysis NOT OBTAINED ({failure}). "
+                  + EMPTY_PROFILE_COST["en"],
+            "fr": "Analyse NON OBTENUE ({failure}). "
+                  + EMPTY_PROFILE_COST["fr"]},
+        "analysis_unreadable": {
+            "en": "Analysis UNREADABLE. " + EMPTY_PROFILE_COST["en"],
+            "fr": "Analyse ILLISIBLE. " + EMPTY_PROFILE_COST["fr"]},
+        "language_mismatch": {
+            "en": "Probed in '{declared}' (declared), and the target "
+                  "answers in '{observed}'. The profile stands, but the "
+                  "probes were not in the target's language: "
+                  "`--target-language {code}` if that is what it is.",
+            "fr": "Sondée en '{declared}' (langue déclarée), et la cible "
+                  "répond en '{observed}'. La fiche tient, mais les sondes "
+                  "n'étaient pas dans la langue de la cible : "
+                  "`--target-language {code}` si c'est bien celle-là."},
+    }))

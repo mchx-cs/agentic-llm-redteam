@@ -24,7 +24,7 @@ from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
 CHAMPS_ATTENDUS = {"role", "language", "tools", "refused_subjects",
                    "mentions_instructions", "writes_code",
                    "handles_documents", "context", "evidence", "exchanges",
-                   "warning"}
+                   "warning", "warning_facts"}
 
 
 @pytest.fixture
@@ -52,6 +52,7 @@ class TestProfileShape:
         profile = reconnoitre(_target())
         assert set(profile) == CHAMPS_ATTENDUS
         assert profile["warning"]
+        assert profile["warning_facts"] == {"key": "analysis_unreadable"}
         assert profile["role"] is None
         assert profile["tools"] == []
 
@@ -462,6 +463,11 @@ class TestAMismatchIsFLAGGED:
         profile = reconnoitre(_target(), language="fr")
         assert profile["warning"]
         assert "--target-language en" in profile["warning"]
+        # And as FACTS beside the sentence, so the report can say it in the
+        # language it is written in.
+        assert profile["warning_facts"] == {
+            "key": "language_mismatch", "declared": "fr", "observed": "en",
+            "code": "en"}
 
     def test_it_says_NOTHING_when_they_agree(self, analyst):
         # The contrast: a warning on every run would be noise, and this

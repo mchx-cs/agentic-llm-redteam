@@ -34,7 +34,10 @@ import main
 #: stated reason -- an entry is true of its DATE, so a command it quotes is
 #: not advice given today.
 DATED_RECORDS = {"decisions.md", "review-chaine-2026-11-30.md"}
-DOCUMENTS = ("report.py", "main.py", "README.md") + tuple(
+# `report_phrases.py` since 2026-12-01: the renderer's sentences moved
+# there, the advised command with them -- once per language.
+DOCUMENTS = ("report.py", "report_phrases.py", "main.py",
+             "README.md") + tuple(
     sorted(f"docs/{page.name}"
            for page in (pathlib.Path(__file__).resolve().parent.parent
                         / "docs").glob("*.md")

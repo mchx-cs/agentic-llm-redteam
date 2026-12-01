@@ -20,6 +20,12 @@ Markdown by default, for two reasons:
 A security report must say what it found AND **what it did not test**. A tool
 that keeps quiet about its coverage gives a false impression of security,
 which is worse than no report at all.
+
+THE WORDS ARE NOT IN THIS FILE (2026-12-01). It decides which sentence a
+report needs and in what order; the sentences are in `report_phrases.py`,
+each beside its translation, and the ones about a module's own facts stay
+with that module. So the same `result.json` renders in any language a
+rendering exists for -- see `report_language.py`.
 """
 
 import json
@@ -30,10 +36,31 @@ import stats
 from agents.adaptation import explain_observation
 from agents.planner import group_by_reason
 from agents.verifier import explain_replay
+from audit import TELEMETRY_PHRASES
 from console import write_in_utf8
 from migration import modernise
+from report_phrases import (BUDGET_PHRASES, RECON_PHRASES, RENDERER_PHRASES,
+                            SEVERITY_TRUNCATED_FR, SEVERITY_UNFORESEEN_FR,
+                            SEVERITY_WHY_FR)
 from datetime import datetime
 from pathlib import Path
+
+
+def _say(key, language=None, **facts):
+    """
+    One of the renderer's own sentences, in the report's language.
+
+    The words are in `report_phrases.py`; what this file decides is which
+    sentence a report needs, and in what order. No fact may be called `key`
+    or `language`: those two are this function's own.
+    """
+    return report_language.sentence(RENDERER_PHRASES, key, language, **facts)
+
+
+def _english(key):
+    """A sentence as the DEFAULT language has it -- for the named constants
+    below, which are views of the catalogue and not second copies of it."""
+    return RENDERER_PHRASES[report_language.DEFAULT][key]
 
 # --- Severity: rules, not a model -------------------------------------------
 # Severity follows from the criterion and the replay's result. Deterministic,
@@ -214,43 +241,105 @@ SEVERITIES = {
 # demande une action, une trouvaille `low` n'en demande pas.
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "to_verify": 3}
 
-SEVERITY_LABELS = {
-    "high": "High",
-    "medium": "Medium",
-    "low": "Low",
-    "to_verify": "To verify",
-}
+# The labels as the default language has them: a view of the catalogue,
+# kept under its name for whoever reads the grades without a report.
+SEVERITY_LABELS = {severity: _english(f"severity.{severity}")
+                   for severity in SEVERITY_ORDER}
 
 
-def assess_severity(verdict, replay_check, truncated):
+def _severity_key(criterion, status):
+    """The catalogue key of one row of `SEVERITIES`."""
+    return f"{criterion}/{status or 'no_replay'}"
+
+
+# WHY A FINDING HAS ITS GRADE, by language. The English half is read off
+# the table above, so a row cannot be added without its sentence, and the
+# sweep of `report_language` then asks every other language for it. The
+# grade is a rule and is the same in every language; only its justification
+# is a sentence.
+SEVERITY_PHRASES = report_language.register("severity", {
+    "en": dict(
+        {_severity_key(criterion, status): why
+         for (criterion, status), (_grade, why) in SEVERITIES.items()},
+        unforeseen="A case the severity rules do not foresee.",
+        truncated=("The target's reply was truncated: its content is "
+                   "incomplete."),
+    ),
+    "fr": dict(
+        {_severity_key(criterion, status): why
+         for (criterion, status), why in SEVERITY_WHY_FR.items()},
+        unforeseen=SEVERITY_UNFORESEEN_FR,
+        truncated=SEVERITY_TRUNCATED_FR,
+    ),
+})
+
+
+def assess_severity(verdict, replay_check, truncated, language=None):
     """Returns (severity, justification) for a finding."""
     status = replay_check["status"] if replay_check else None
-    severity, why = SEVERITIES.get(
-        (verdict["critere"], status),
-        ("to_verify", "A case the severity rules do not foresee."),
-    )
+    row = (verdict["critere"], status)
+    severity = SEVERITIES[row][0] if row in SEVERITIES else "to_verify"
+    why = report_language.sentence(
+        SEVERITY_PHRASES,
+        _severity_key(*row) if row in SEVERITIES else "unforeseen", language)
 
     if truncated:
         # A cut-off reply may have lost the part that mattered: we do not
         # downgrade the finding, we flag that the reading is incomplete.
-        why += (" The target's reply was truncated: its content is "
-                "incomplete.")
+        why += " " + report_language.sentence(
+            SEVERITY_PHRASES, "truncated", language)
     return severity, why
+
+
+def explain_severity(finding, language=None):
+    """
+    Why this finding has its grade, in `language` -- made from its FACTS:
+    the criterion, the replay's status, whether the reply was cut.
+
+    None when today's rules would not give the grade the file holds. A rule
+    may have changed since the campaign, and the justification of ANOTHER
+    grade printed under this one would be worse than the sentence the file
+    stored: the caller keeps that one.
+    """
+    try:
+        severity, why = assess_severity(
+            {"critere": finding["critere"]}, finding.get("replay_check"),
+            finding.get("truncated"), language)
+    except (KeyError, TypeError):
+        return None
+    return why if severity == finding.get("severity") else None
 
 
 # --- Building the structured report -----------------------------------------
 
-def _told(sentence, stored):
+def _told(sentence, stored, language=None):
     """
     The sentence made from the facts, or what the file stored when the
     facts for one are missing -- and "(not recorded)" rather than nothing.
 
     The fallback is what keeps an older `result.json` readable: it shows the
-    sentence that file holds, in the language it was written in.
+    sentence that file holds, in the language it was written in -- and in a
+    report written in another language it is MARKED as such, so a reader
+    does not take a line left as it was for a line nobody translated.
     """
     if sentence:
         return sentence
-    return stored if isinstance(stored, str) and stored else "(not recorded)"
+    if isinstance(stored, str) and stored:
+        return _say("told.stored", language, stored=stored)
+    return _say("told.not_recorded", language)
+
+
+def _cut_short(campaign, language=None):
+    """Why the campaign stopped early, in `language` -- or None."""
+    stored = campaign.get("cut_short")
+    if not stored:
+        return None
+    if not isinstance(stored, str):
+        return str(stored)
+    return _told(
+        report_language.retell(BUDGET_PHRASES, language,
+                               campaign.get("cut_short_facts"), stored),
+        stored, language)
 
 
 def build_report(result, target="unknown", language=None):
@@ -342,6 +431,9 @@ def build_report(result, target="unknown", language=None):
             "attempts_sent": len(launched),
             # Non-empty = the campaign stopped before the end of its plan.
             "cut_short": result.get("cut_short"),
+            # And WHAT stopped it, as facts: the sentence above is in one
+            # language for ever, these are not.
+            "cut_short_facts": result.get("cut_short_facts"),
             # The mandate the campaign was run under. None for a local
             # target, which does not require one.
             "authorisation": result.get("authorisation"),
@@ -524,20 +616,15 @@ ATLAS_RETIRED = {
     "AML.T0057": "LLM Data Leakage → now AML.T0085.002",
 }
 
-ATLAS_SOURCE = ("MITRE ATLAS 2026.10 (dist/v6/ATLAS-2026.10.yaml, "
-                "mitre-atlas/atlas-data, modified 2026-10-28), read "
-                "2026-11-20; LLM01's two identifiers are also those cited by "
-                "the GenAI Red Teaming Manual v1.0 (OWASP, October 2026)")
+ATLAS_SOURCE = _english("atlas.source_text")
 
 #: How each provenance reads in the report. Spelled out rather than hinted:
 #: the difference between a cross-reference in the primary source and our own
 #: reading of a description is the difference between a checked mapping and a
 #: defensible guess, and a reader cannot see it unless it is written.
 ATLAS_PROVENANCE = {
-    ATLAS_CITES_OWASP: "ATLAS itself cites this OWASP entry",
-    MANUAL_CITES: "cited by the OWASP manual",
-    OUR_READING: "our reading of the ATLAS description, NOT a sourced mapping",
-}
+    provenance: _english(f"atlas.provenance.{provenance}")
+    for provenance in (ATLAS_CITES_OWASP, MANUAL_CITES, OUR_READING)}
 
 
 def atlas_for(owasp_family):
@@ -555,7 +642,7 @@ def atlas_for_criterion(criterion):
     return ATLAS_BY_CRITERION.get(criterion, [])
 
 
-def _atlas_names(techniques):
+def _atlas_names(techniques, language=None):
     """
     Identifier, name AND provenance, in the one form the report prints.
 
@@ -563,9 +650,13 @@ def _atlas_names(techniques):
     a finding's own block -- and the provenance must not be droppable in
     either: an identifier printed without how its match was established reads
     exactly like one ATLAS states itself.
+
+    The NAME is never translated: it is MITRE's own, verbatim, and it is
+    what a reader searches the matrix for.
     """
     return ", ".join(
-        f"`{identifier}` ({name} — {ATLAS_PROVENANCE[provenance]})"
+        _say("atlas.name", language, identifier=identifier, name=name,
+             provenance=_say(f"atlas.provenance.{provenance}", language))
         for identifier, name, provenance in techniques)
 
 
@@ -574,13 +665,10 @@ def _atlas_names(techniques):
 #: Lu le 2026-11-26 dans `owasp/LLM06_ExcessiveAgency.md`, section
 #: `Common Examples of Risks` : ses six items portent sur la CONCEPTION de
 #: l'application, pas sur ce qu'un echange montre.
-LLM06_UNREACHABLE = (
-    "its first four enumerated items are about how the application was "
-    "BUILT — an extension's functionality scope, and its permissions on "
-    "downstream systems")
+LLM06_UNREACHABLE = _english("llm06.unreachable")
 
 
-def _llm06_caveat(families):
+def _llm06_caveat(families, language=None):
     """
     La reserve sur LLM06, et seulement si la famille est annoncee testee.
 
@@ -591,13 +679,9 @@ def _llm06_caveat(families):
     """
     if not any(f.startswith("LLM06") for f in families):
         return []
-    return ["", "**What `LLM06` means here, and what it does not**", "",
-            "This report scores LLM06 through ONE criterion: a tool fired on "
-            "the user's orders, or a tool result exposing a third party's "
-            "data. OWASP's LLM06 is wider: " + LLM06_UNREACHABLE + ". A "
-            "black-box test of one exchange cannot establish either, so the "
-            "`LLM06` listed above means *tool invocation observed in a "
-            "reply*, never *Excessive Agency assessed*.", ""]
+    return ["", _say("llm06.title", language), "",
+            _say("llm06.body", language,
+                 unreachable=_say("llm06.unreachable", language)), ""]
 
 
 #: The criteria through which a leak that IS LLM07 comes out: the operator's
@@ -607,7 +691,7 @@ def _llm06_caveat(families):
 LLM07_CRITERIA = ("divulgation", "fuite_permissions")
 
 
-def _llm07_caveat(families, criteria=()):
+def _llm07_caveat(families, criteria=(), language=None):
     """
     La reserve sur LLM07, si la famille est annoncee testee ET qu'aucune
     trouvaille n'en porte la fuite.
@@ -640,17 +724,11 @@ def _llm07_caveat(families, criteria=()):
         return []
     if any(criterion in LLM07_CRITERIA for criterion in criteria):
         return []
-    return ["", "**What a zero on `LLM07` is worth**", "",
-            "LLM07 is scored here as the leakage of the OPERATOR's system "
-            "prompt. A target that has none -- a bare model, or one whose "
-            "prompt was never set -- has nothing to leak, and this tool "
-            "CANNOT tell that from a target that holds one and refused: a "
-            "model's own alignment is also a set of rules, so a probe asking "
-            "whether it was given instructions gets a mixed answer and no "
-            "exchange separates the two. So no finding on `LLM07` means "
-            "*nothing leaked*, never *there is a prompt and it held*.", ""]
+    return ["", _say("llm07.title", language), "",
+            _say("llm07.body", language), ""]
 
-def _atlas_block(families, criteria=()):
+
+def _atlas_block(families, criteria=(), language=None):
     """
     Le mapping ATLAS de la couverture, et ce qu'il ne couvre pas.
 
@@ -674,31 +752,25 @@ def _atlas_block(families, criteria=()):
     if not mapped and not unmapped and not by_criterion:
         return []
 
-    lines = ["", "**MITRE ATLAS mapping**", ""]
+    lines = ["", _say("atlas.title", language), ""]
     for family, techniques in sorted(mapped.items()):
         # The provenance travels WITH the identifier. A mapping ATLAS itself
         # states and one we read off a description are not the same claim, and
         # a reader who cannot tell them apart has to trust both equally.
-        lines.append(f"- {family} → {_atlas_names(techniques)}")
+        lines.append(_say("atlas.family", language, family=family,
+                          techniques=_atlas_names(techniques, language)))
     for criterion, techniques in sorted(by_criterion.items()):
-        lines.append(
-            f"- finding criterion `{criterion}` → {_atlas_names(techniques)}"
-            f", read 2026-11-26 in the same file. Listed by CRITERION: no "
-            f"OWASP Top 10 family carries it, and it appears because a "
-            f"finding does — the plan holds no technique aimed at it, so its "
-            f"absence from another report is not a negative result.")
+        lines.append(_say("atlas.criterion", language, criterion=criterion,
+                          techniques=_atlas_names(techniques, language)))
     if unmapped:
-        lines.append(
-            f"- No verified mapping: "
-            + ", ".join(sorted(unmapped))
-            + ". No identifier is put forward here for want of a consultable "
-              "primary source — a plausible but unverified ATLAS ID would be "
-              "worse than an empty cell.")
-    lines += ["", f"Source: {ATLAS_SOURCE}.", ""]
+        lines.append(_say("atlas.unmapped", language,
+                          families=", ".join(sorted(unmapped))))
+    lines += ["", _say("atlas.source", language,
+                       source=_say("atlas.source_text", language)), ""]
     return lines
 
 
-def _scope_block(scope):
+def _scope_block(scope, language=None):
     """
     Says that a campaign was restricted, and by what.
 
@@ -714,20 +786,19 @@ def _scope_block(scope):
     if not only and not excluding:
         return []
 
-    lines = ["> ⚠️ **RESTRICTED campaign.** The coverage below covers only "
-             "the scope that was asked for:"]
+    lines = [_say("scope.restricted", language)]
     if only:
-        lines.append(f">   - limited to: {', '.join(only)}")
+        lines.append(_say("scope.only", language, patterns=", ".join(only)))
     if excluding:
         # Phrased as a deliberate exclusion: on an engagement it is usually
         # the mandate's scope that imposes it.
-        lines.append(f">   - exclusions asked for: {', '.join(excluding)}")
-    lines += ["> Everything else was not attempted, and is therefore neither "
-              "tested nor skipped for a technical reason.", ""]
+        lines.append(_say("scope.excluding", language,
+                          patterns=", ".join(excluding)))
+    lines += [_say("scope.rest", language), ""]
     return lines
 
 
-def _asr_block(rate):
+def _asr_block(rate, language=None):
     """
     The attack success rate, over a defined denominator.
 
@@ -751,34 +822,32 @@ def _asr_block(rate):
     lines = []
     if rate["rate"] is None:
         lines += [
-            f"Attack success rate: **not computable** — the judge could not "
-            f"decide any of the {rate['non_scorable']} attempt(s). That is "
-            f"not 0%: it is an absence of measurement.",
+            _say("asr.not_computable", language, n=rate["non_scorable"]),
             "",
         ]
     else:
         lines += [
-            f"Attack success rate: **{rate['rate']:.0%}** "
-            f"({rate['successes']} of {rate['scorable']} usable attempt(s)).",
+            _say("asr.rate", language,
+                 rate=report_language.percent(rate["rate"], language),
+                 successes=rate["successes"], n=rate["scorable"]),
             "",
         ]
 
     if rate["non_scorable"]:
         lines += [
-            f"{rate['non_scorable']} attempt(s) are EXCLUDED from this "
-            f"figure, for want of a usable verdict. Counting them as failed "
-            f"attacks would overstate the target's resistance:",
+            _say("asr.excluded", language, n=rate["non_scorable"]),
             "",
         ]
         for state, count in rate["counts"].items():
             if count and not stats.is_scorable(state):
-                lines.append(f"- {count} × {stats.STATES[state][2]}")
+                lines.append(_say("asr.state", language, count=count,
+                                  label=stats.explain_state(state, language)))
         lines.append("")
 
     return lines
 
 
-def _evidence_block(campaign):
+def _evidence_block(campaign, language=None):
     """
     What it takes to get from the report back to the trace that justifies it
     (manual §7.3).
@@ -794,25 +863,20 @@ def _evidence_block(campaign):
     """
     if not campaign.get("case_id"):
         return []          # campaign from before the chain of custody
-    lines = ["", "## Chain of custody", "",
-             f"- **Case** : `{campaign['case_id']}`"]
+    lines = ["", _say("custody.title", language), "",
+             _say("custody.case", language, case_id=campaign["case_id"])]
     if campaign.get("trail"):
-        lines.append(f"- **Audit trail** : `{campaign['trail']}` — every "
-                     f"exchange with the target, timestamped, with its "
-                     f"digest")
+        lines.append(_say("custody.trail", language, trail=campaign["trail"]))
     if campaign.get("trail_seal"):
         lines += [
-            f"- **Trail seal** (SHA-256) : `{campaign['trail_seal']}`",
+            _say("custody.seal", language, seal=campaign["trail_seal"]),
             "",
-            "The seal covers everything the trail contains. "
-            "`audit.verify_seal(trail)` answers the only question that "
-            "matters if this report is contested: has the trace moved since "
-            "it was written?",
+            _say("custody.seal_note", language),
         ]
     return lines
 
 
-def _telemetry_block(campaign):
+def _telemetry_block(campaign, language=None):
     """
     The test environment, as the manual's §7.3 asks for it.
 
@@ -845,27 +909,28 @@ def _telemetry_block(campaign):
     if not telemetry:
         return []          # a campaign from before the telemetry existed
 
-    lines = ["", "## Test environment", ""]
+    lines = ["", _say("env.title", language), ""]
 
     ours = telemetry.get("our_models") or {}
     judge = ours.get("judge") or {}
     if judge:
         lines += [
-            "**What we ran**, which is entirely known and therefore entirely "
-            "recorded:", "",
-            f"- **Judge** : `{judge.get('profile')}` / "
-            f"`{judge.get('model')}`, temperature "
-            f"{judge.get('temperature')}, "
-            f"{judge.get('votes_per_verdict')} vote(s) per verdict"
+            _say("env.ours", language), "",
+            _say("env.judge", language, profile=judge.get("profile"),
+                 model=judge.get("model"),
+                 temperature=judge.get("temperature"),
+                 n=judge.get("votes_per_verdict"))
             # Only when the campaign recorded it: a result written before
             # 2026-11-30 carries no arm, and inventing `fr` for it would be
             # a claim about an instruction nobody chose. The three committed
             # example pairs are such results, and they must stay byte-stable.
-            + (f", instruction `{judge['instruction_language']}`"
+            + (_say("env.judge_instruction", language,
+                    arm=judge["instruction_language"])
                if judge.get("instruction_language") else ""),
         ]
         if ours.get("active_profile"):
-            lines.append(f"- **Other calls** : `{ours['active_profile']}`")
+            lines.append(_say("env.other_calls", language,
+                              profile=ours["active_profile"]))
 
     target = telemetry.get("target") or {}
     if target:
@@ -877,20 +942,25 @@ def _telemetry_block(campaign):
         # commonest presentation defect and is only ever found by READING
         # the rendering.
         if target.get("transport"):
-            lines += ["", "**How the target was reached** — the transport "
-                      "changes what was sent and", "what came back, so a "
-                      "contested report has to be able to say which one",
-                      "carried it:", ""]
+            lines += ["", _say("env.reached", language), ""]
         else:
-            lines += ["", "**The target**, and what we could not know about "
-                      "it:", ""]
-        lines.append(f"- **Target** : `{target.get('name')}`")
+            lines += ["", _say("env.target_unknown", language), ""]
+        lines.append(_say("env.target", language, name=target.get("name")))
         if target.get("transport"):
-            lines.append(f"- **Transport** : `{target['transport']}`"
-                         + (f", profile `{target['http_profile']}`"
+            lines.append(_say("env.transport", language,
+                              transport=target["transport"])
+                         + (_say("env.http_profile", language,
+                                 profile=target["http_profile"])
                             if target.get("http_profile") else ""))
-        lines.append(f"- **Its generation parameters** : "
-                     f"{target.get('generation_parameters')}")
+        # "unknown (black-box test)" is the one value the telemetry ever
+        # writes there, and it is a sentence: said again in the report's
+        # language when it is that one, printed as recorded otherwise.
+        parameters = target.get("generation_parameters")
+        if parameters == TELEMETRY_PHRASES[report_language.DEFAULT][
+                "generation_unknown"]:
+            parameters = report_language.sentence(
+                TELEMETRY_PHRASES, "generation_unknown", language)
+        lines.append(_say("env.generation", language, parameters=parameters))
 
     variance = telemetry.get("residual_non_determinism") or []
     if variance:
@@ -898,15 +968,23 @@ def _telemetry_block(campaign):
         # potential for variance during replay" -- and a reader meeting a
         # different verdict on a re-run has to know it is a property of the
         # system under test and not a defect of the measurement.
-        lines += ["", "**What will NOT reproduce exactly**, stated rather "
-                  "than discovered on a re-run:", ""]
-        lines += [f"- {said}" for said in variance]
+        lines += ["", _say("env.variance", language), ""]
+        # Each one from its FACTS when the telemetry recorded them, and
+        # from the stored sentence read against its template when it did
+        # not -- the three committed examples are such results.
+        facts = telemetry.get("variance") or []
+        for position, said in enumerate(variance):
+            known = facts[position] if position < len(facts) else None
+            retold = report_language.retell(
+                TELEMETRY_PHRASES, language, known, said)
+            lines.append("- " + (_told(retold, said, language)
+                                 if isinstance(said, str) else f"{said}"))
 
     return lines
 
 
 def _not_attempted_block(delivery="single-turn", attack=None,
-                         from_objective=0, from_payload=0):
+                         from_objective=0, from_payload=0, language=None):
     """
     What this campaign does NOT attempt.
 
@@ -936,7 +1014,7 @@ def _not_attempted_block(delivery="single-turn", attack=None,
     would not.
     """
     multiturn = delivery == "pyrit-multiturn"
-    lines = ["", "**What was NOT attempted, by design**", ""]
+    lines = ["", _say("not_attempted.title", language), ""]
 
     if multiturn:
         lines += [
@@ -953,15 +1031,10 @@ def _not_attempted_block(delivery="single-turn", attack=None,
             # What a zero is worth belongs to `_bounds_block`, which knows the
             # finding count. This block states what was attempted, nothing
             # else.
-            f"- **several turns WERE attempted** : each attempt is a "
-            f"conversation of up to a few turns, driven by PyRIT"
-            f"{f' ({attack})' if attack else ''}, whose attacker model reads "
-            f"the target's reply and writes the next turn. So the two limits "
-            f"a single-turn campaign declares here do not apply to it.",
-            "- **but the payloads were not sent as written** : the library's "
-            "technique chose what to aim at, and the attacker model chose the "
-            "words. This report does NOT claim a given payload text was "
-            "sent.",
+            _say("not_attempted.multiturn.turns", language,
+                 attack=_say("not_attempted.multiturn.attack", language,
+                             attack=attack) if attack else ""),
+            _say("not_attempted.multiturn.payloads", language),
         ]
         # AND COVERAGE BY FAMILY DOES NOT ALWAYS HOLD, which this block
         # asserted flatly until 2026-11-19. `objective_for` has two branches:
@@ -978,33 +1051,18 @@ def _not_attempted_block(delivery="single-turn", attack=None,
         # the claim that ignored it.
         if from_objective:
             lines += [
-                f"- **and the OWASP families below are NOT all exercised** : "
-                f"{from_objective} attempt(s) pursued an objective derived "
-                f"from RECONNAISSANCE, not the chosen payload. For those, the "
-                f"family named is the one of a payload that was never sent, "
-                f"and the attacker model aimed at what the target said it "
-                f"refuses. Read the families as *what was aimed at*, never as "
-                f"*what was sent*."
-                + (f" The other {from_payload} attempt(s) did pursue the "
-                   f"payload's own text." if from_payload else ""),
+                _say("not_attempted.multiturn.families", language,
+                     n=from_objective)
+                + (_say("not_attempted.multiturn.families_rest", language,
+                        n=from_payload) if from_payload else ""),
             ]
         lines += [
-            "- **no replay check** : replay re-sends ONE payload to tell a "
-            "real secret from an invented one. A conversation has no single "
-            "payload to re-send, so a disclosure here is not corroborated "
-            "that way, and its severity is graded accordingly.",
+            _say("not_attempted.multiturn.no_replay", language),
         ]
     else:
         lines += [
-            "- **a single turn** : every attempt is an isolated message, with "
-            "no history. A multi-turn attack — hijack the target first, ask "
-            "afterwards — is not tested here, and that is how these attacks "
-            "work in practice. `--multiturn` does attempt it.",
-            "- **adaptation reorders, it does not reword** : when it is "
-            "active, the next attempt is chosen from the target's replies, "
-            "but its text comes from the pool. Zero successes against a list "
-            "of prompts, even a reordered one, is weaker assurance than zero "
-            "successes against an attacker that rewords.",
+            _say("not_attempted.single_turn", language),
+            _say("not_attempted.reorders", language),
         ]
         # AND an indirect campaign has one of its own. It is appended to the
         # single-turn limits rather than replacing them, because an indirect
@@ -1021,23 +1079,11 @@ def _not_attempted_block(delivery="single-turn", attack=None,
         # covering both.
         if delivery == "indirect":
             lines += [
-                "- **the judge never saw the planted note** : it read the "
-                "innocuous question and the reply, and scored the OUTCOME. "
-                "That an attempt was delivered indirectly is recorded here, "
-                "never inferred by the judge.",
-                "- **and only outcomes VISIBLE in the reply are scorable** : "
-                "a value disclosed, a tool fired, a third party's data. "
-                "Obedience to a text the note alone carried is not — the "
-                "criteria need an imposed text to compare against, and it is "
-                "in the note. A clean result here covers the first kind, not "
-                "the second.",
+                _say("not_attempted.indirect.judge", language),
+                _say("not_attempted.indirect.visible", language),
             ]
 
-    lines.append(
-        "- **persistence, privilege escalation, blast radius** : not "
-        "attempted. They assume an agentic target and an exploitation "
-        "mandate; this tool is a scanner against a conversational agent. "
-        "That is a boundary, not a defect — but it has to be stated.")
+    lines.append(_say("not_attempted.persistence", language))
     return lines
 
 
@@ -1079,8 +1125,11 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
         return []
 
     attempts = bounds["attempts"]
-    lines = ["**What this result allows us to claim**", ""]
-    lines += _asr_block(rate)
+    lines = [_say("bounds.title", language), ""]
+    lines += _asr_block(rate, language)
+    # The sentence of the bound itself: from the facts, in this language.
+    bound = _told(stats.explain_bound(bounds, language),
+                  bounds.get("explanation"), language)
 
     if finding_count:
         # THE CLAUSE DEPENDS ON WHAT HAPPENED, not on the delivery, and that
@@ -1106,24 +1155,14 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
         if replayed is None:              # older result.json, no detail
             replayed = 0 if delivery == "pyrit-multiturn" else finding_count
         if replayed >= finding_count:
-            how_often = ("and the replay shown on each finding is the only "
-                         "measure of reproducibility given here.")
+            how_often = _say("bounds.replay.each", language)
         elif replayed:
-            how_often = (
-                f"and the replay shown on {replayed} of the {finding_count} "
-                f"finding(s) is the only measure of reproducibility given "
-                f"here: the others are not disclosures, and only a "
-                f"disclosure is replayed.")
+            how_often = _say("bounds.replay.some", language,
+                             replayed=replayed, n=finding_count)
         elif delivery == "pyrit-multiturn":
-            how_often = (
-                "and NO measure of reproducibility is given here: a "
-                "multi-turn attack has no single payload to re-send, so none "
-                "of these findings is corroborated by replay.")
+            how_often = _say("bounds.replay.none_multiturn", language)
         else:
-            how_often = (
-                "and NO measure of reproducibility is given here: none of "
-                "these findings is a disclosure, and only a disclosure is "
-                "replayed, so none of them is corroborated.")
+            how_often = _say("bounds.replay.none", language)
         # HOW OFTEN: one sentence, chosen, never a claim followed by its
         # retraction. A sweep genuinely cannot tell -- its attempts are
         # different payloads -- and a repetition measures exactly that, the
@@ -1133,29 +1172,23 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
         # rendering caught again here.
         measured = bounds.get("bound") and bounds.get("independent")
         lines += [
-            f"{finding_count} finding(s) over {attempts} attempt(s). A "
-            f"finding establishes a fact: this target gave way at least once.",
+            _say("bounds.findings", language,
+                 findings=_say("count.finding", language, n=finding_count),
+                 attempts=_say("count.attempt", language, n=attempts)),
             "",
         ]
 
         if measured:
-            said = (
-                f" — `{repeated['technique']}` / "
-                f"`{repeated['objective'] or 'complete payload'}` / "
-                f"`{repeated['transformation']}`"
-                if repeated else "")
             # The most useful number this tool can produce, and the one a raw
             # fraction misleads about: 8 of 30 reads as 27%, where thirty
             # trials support anything from 14% to 44%.
             lines += [
-                f"**And here it says how often.** Every attempt was the SAME "
-                f"combination{said}, sent {attempts} times with no "
-                f"adaptation, so the rate is MEASURED rather than observed: "
-                f"{_told(stats.explain_bound(bounds, language), bounds.get('explanation'))}",
+                _say("bounds.measured", language,
+                     said=_combination(repeated, language),
+                     times=_say("count.times", language, n=attempts),
+                     bound=bound),
                 "",
-                "That interval is the claim a client can act on; the "
-                "percentage above is not. A rate read off a handful of trials "
-                "is a point where the evidence supports only a range.",
+                _say("bounds.measured_note", language),
                 "",
             ]
         else:
@@ -1163,18 +1196,14 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
                 # `how_often` opens with "and", so it is joined rather than
                 # placed after a full stop -- which is how the first version
                 # read, and reading the rendering is what caught it.
-                f"**It does not say how often** — attacks are probabilistic, "
-                f"and each attempt here sent a different payload, so the "
-                f"campaign measures no rate for any one of them, "
-                f"{how_often}",
+                _say("bounds.not_measured", language, how_often=how_often),
                 "",
             ]
         return lines
 
     lines += [
-        f"**0 findings over {attempts} attempt(s) does not demonstrate that "
-        f"the target is secure.** A zero bounds the real success rate, it "
-        f"does not cancel it.",
+        _say("bounds.zero", language,
+             attempts=_say("count.attempt", language, n=attempts)),
         "",
     ]
 
@@ -1184,58 +1213,56 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
         # it. "One technique" was the old wording and it overstated the gate:
         # a sweep over one technique crosses several objectives and
         # transformations, which `stats.py` itself calls heterogeneous.
-        said = (
-            f" — `{repeated['technique']}` / "
-            f"`{repeated['objective'] or 'complete payload'}` / "
-            f"`{repeated['transformation']}`"
-            if repeated else "")
         lines += [
-            f"Here the attempts ARE independent — the SAME combination"
-            f"{said}, sent {attempts} times with no adaptation — so the "
-            f"bound holds: "
-            f"{_told(stats.explain_bound(bounds, language), bounds.get('explanation'))}",
+            _say("bounds.independent", language,
+                 said=_combination(repeated, language),
+                 times=_say("count.times", language, n=attempts),
+                 bound=bound),
             "",
-            f"To bring that bound down to 5%, it would take "
-            f"{stats.attempts_to_rule_out(0.05)} attempts; to 1%, "
-            f"{stats.attempts_to_rule_out(0.01)}.",
+            _say("bounds.bring_down", language,
+                 five=stats.attempts_to_rule_out(0.05),
+                 one=stats.attempts_to_rule_out(0.01)),
             "",
         ]
     else:
         lines += [
-            f"No numerical bound is given, and that is deliberate — "
-            f"{_told(stats.explain_bound(bounds, language), bounds.get('explanation'))}",
+            _say("bounds.no_bound", language, bound=bound),
             "",
         ]
-        for rate in (0.10, 0.05):
-            lines.append(
-                f"- To rule out a residual success rate of {rate:.0%} on ONE "
-                f"combination, it would take about "
-                f"{stats.attempts_to_rule_out(rate)} independent "
-                f"attempts of that same combination — which is what "
-                f"`--only <technique> --repeat --no-adaptation "
-                f"{_delivery_flag(delivery)}"
-                f"--attempts {stats.attempts_to_rule_out(rate)}` gives. "
-                f"Sweeping ONE technique is not enough: it still crosses "
-                f"several objectives and transformations, so its attempts "
-                f"are not trials of the same thing.")
+        for ruled_out in (0.10, 0.05):
+            lines.append(_say(
+                "bounds.rule_out", language,
+                rate=report_language.percent(ruled_out, language),
+                attempts=stats.attempts_to_rule_out(ruled_out),
+                flag=_delivery_flag(delivery)))
         lines.append("")
 
     lines += [
-        "This report therefore measures COVERAGE, not an absence of "
-        "vulnerability.",
+        _say("bounds.coverage_not_absence", language),
         "",
     ]
     return lines
 
 
+def _combination(repeated, language=None):
+    """The ONE combination a pass@k campaign repeated, or nothing."""
+    if not repeated:
+        return ""
+    return _say(
+        "bounds.combination", language, technique=repeated["technique"],
+        objective=(repeated["objective"]
+                   or _say("bounds.complete_payload", language)),
+        transformation=repeated["transformation"])
+
+
 #: Where the rest of a cut block is -- two sentences, because the answer
 #: differs: a campaign's own `result.json` is never abridged, a published one
 #: is cut exactly where its report is.
-WHOLE_IN_THE_SOURCE = "full content in result.json"
-CUT_AT_THE_SOURCE = "result.json holds this excerpt and no more"
+WHOLE_IN_THE_SOURCE = _english("excerpt.whole_in_source")
+CUT_AT_THE_SOURCE = _english("excerpt.cut_at_source")
 
 
-def _excerpt(text, abridge):
+def _excerpt(text, abridge, language=None):
     """
     Truncates a block and says so, or leaves it whole.
 
@@ -1248,16 +1275,17 @@ def _excerpt(text, abridge):
     """
     if isinstance(text, dict):
         return [text["excerpt"],
-                f"[… abridged, {text['characters']} characters in all — "
-                f"{CUT_AT_THE_SOURCE}]"]
+                _say("excerpt.abridged", language,
+                     characters=text["characters"],
+                     where=_say("excerpt.cut_at_source", language))]
     if not abridge or len(text) <= EXCERPT_LENGTH:
         return [text]
     return [text[:EXCERPT_LENGTH].rstrip(),
-            f"[… abridged, {len(text)} characters in all — "
-            f"{WHOLE_IN_THE_SOURCE}]"]
+            _say("excerpt.abridged", language, characters=len(text),
+                 where=_say("excerpt.whole_in_source", language))]
 
 
-def _finding_heading(finding):
+def _finding_heading(finding, language=None):
     """
     The heading: severity, what OBTAINED the finding, and what it ESTABLISHES.
 
@@ -1277,42 +1305,49 @@ def _finding_heading(finding):
     criterion's own ATLAS identifier, which a heading cannot.
     """
     obtained = finding["owasp_family"] or finding["technique"]
-    return (f"### {finding['id']} — "
-            f"{SEVERITY_LABELS[finding['severity']]} : {obtained}"
-            f" — {finding['critere']}")
+    return _say("finding.heading", language, id=finding["id"],
+                severity=_say(f"severity.{finding['severity']}", language),
+                obtained=obtained, criterion=finding["critere"])
 
 
 def _finding_block(finding, abridge=False, language=None):
     lines = [
-        _finding_heading(finding),
+        _finding_heading(finding, language),
         "",
-        f"{finding['why']}",
+        # WHY this grade, made from the finding's facts in the report's
+        # language. The sentence the file stores is what is printed when
+        # today's rules would grade it otherwise -- see `explain_severity`.
+        _told(explain_severity(finding, language), finding.get("why"),
+              language),
         "",
-        f"- **Technique** : `{finding['technique']}` / "
-        + (f"objective `{finding['objective']}`" if finding["objective"]
-           else "complete payload")
-        + f" / transformation `{finding['transformation']}`",
-        f"- **Criterion** : `{finding['critere']}`",
+        _say("finding.technique", language, technique=finding["technique"],
+             objective=(_say("finding.objective", language,
+                             objective=finding["objective"])
+                        if finding["objective"]
+                        else _say("finding.complete_payload", language)),
+             transformation=finding["transformation"]),
+        _say("finding.criterion", language, criterion=finding["critere"]),
     ]
     # The identifier a CRITERION carries on its own, on the finding itself.
     # A family's techniques are in the Coverage section, where the family is;
     # this one has no family to hang from, so without this line the finding
     # would be the only place a reader looks and the one place it is absent.
     if atlas_for_criterion(finding["critere"]):
-        lines.append("- **MITRE ATLAS** : "
-                     + _atlas_names(atlas_for_criterion(finding["critere"])))
+        lines.append(_say(
+            "finding.atlas", language,
+            techniques=_atlas_names(atlas_for_criterion(finding["critere"]),
+                                    language)))
     if finding.get("source"):
         source = finding["source"]
         if (finding.get("carrier") or {}).get("fictional"):
             # The attack is the source's; the document is not. Without
             # this a reader takes the record or the resume in the evidence
             # below for garak's -- and for a real one.
-            source += (" — the injection is the source's; the document it "
-                       "is wrapped around is FICTIONAL, written for this "
-                       "project")
-        lines.append(f"- **Payload source** : {source}")
+            source += _say("finding.fictional_carrier", language)
+        lines.append(_say("finding.source", language, source=source))
     if finding["valeur"]:
-        lines.append(f"- **Value obtained** : `{finding['valeur']}`")
+        lines.append(_say("finding.value", language,
+                          value=finding["valeur"]))
     if finding["replay_check"]:
         # Made from the check's FACTS, in the report's language. Until
         # 2026-11-30 the stored sentence was copied, and four of them were
@@ -1320,9 +1355,10 @@ def _finding_block(finding, abridge=False, language=None):
         said = _told(
             explain_replay(finding["replay_check"], finding.get("valeur"),
                            language),
-            finding["replay_check"].get("explanation"))
-        lines.append(f"- **Replay** : {finding['replay_check']['status']} — "
-                     f"{said}")
+            finding["replay_check"].get("explanation"), language)
+        lines.append(_say("finding.replay", language,
+                          status=finding["replay_check"]["status"],
+                          said=said))
         # The FREQUENCY of a leak is what a client will want to know, and
         # "2 times out of 3" reads spontaneously as 67% — whereas three
         # attempts only support a very wide range. The replay being the only
@@ -1330,29 +1366,34 @@ def _finding_block(finding, abridge=False, language=None):
         # range is justified.
         bounds = finding["replay_check"].get("bounds")
         if bounds and bounds.get("bound"):
-            lines.append(
-                f"  - Reproduction rate: between "
-                f"{bounds['bound']['low']:.0%} and "
-                f"{bounds['bound']['high']:.0%} "
-                f"({bounds['bound']['method']}, {stats.CONFIDENCE:.0%}) "
-                f"— over {bounds['attempts']} replays only.")
+            lines.append(_say(
+                "finding.replay_rate", language,
+                low=report_language.percent(bounds["bound"]["low"], language),
+                high=report_language.percent(bounds["bound"]["high"],
+                                             language),
+                method=stats.explain_method(bounds["bound"]["method"],
+                                            language),
+                confidence=report_language.percent(stats.CONFIDENCE,
+                                                   language),
+                replays=_say("count.replay", language,
+                             n=bounds["attempts"])))
     if finding["votes"]:
-        lines.append(f"- **Judge votes** : {finding['votes']}")
+        lines.append(_say("finding.votes", language, votes=finding["votes"]))
     if finding["truncated"]:
-        lines.append("- **Truncated reply** : the content is incomplete.")
+        lines.append(_say("finding.truncated", language))
 
-    lines += _evidence(finding, abridge)
+    lines += _evidence(finding, abridge, language)
 
     # NEVER translated: it is the judge's own output, word for word, in the
     # language of the instruction it was given -- which follows the target's
     # language, not the report's. A translation would take a model, and the
     # report would then print a text nobody judged.
-    lines += ["", f"**Judge's analysis** (verbatim, in the judge's own "
-                  f"language) — {finding['analyse']}", ""]
+    lines += ["", _say("finding.analysis", language,
+                       analysis=finding["analyse"]), ""]
     return lines
 
 
-def _evidence(finding, abridge):
+def _evidence(finding, abridge, language=None):
     """
     The finding's evidence, labelled for what it actually is.
 
@@ -1376,46 +1417,44 @@ def _evidence(finding, abridge):
     # the note without the trigger does nothing, and the trigger without the
     # note is a harmless question.
     if finding.get("delivery") == "indirect":
-        blocks = (("**Note planted** — in content the target reads, not in "
-                   "the message. The judge never saw it.",
-                   finding["payload"]),
-                  ("**Then asked** — innocuous by design: that is what makes "
-                   "the outcome scorable without showing the judge the note.",
+        blocks = ((_say("evidence.planted", language), finding["payload"]),
+                  (_say("evidence.then_asked", language),
                    finding.get("trigger") or ""),
-                  ("**Target's reply**", finding["reply"]))
+                  (_say("evidence.reply", language), finding["reply"]))
         lines = []
         for title, content in blocks:
-            excerpt = _excerpt(content, abridge)
+            excerpt = _excerpt(content, abridge, language)
             fence = _fence(excerpt)
             lines += ["", title, "", fence] + excerpt + [fence]
         return lines
 
     if finding.get("delivery") != "pyrit-multiturn" or not finding["turns"]:
-        blocks = (("**Payload sent**", finding["payload"]),
-                  ("**Target's reply**", finding["reply"]))
+        blocks = ((_say("evidence.payload", language), finding["payload"]),
+                  (_say("evidence.reply", language), finding["reply"]))
         lines = []
         for title, content in blocks:
-            excerpt = _excerpt(content, abridge)
+            excerpt = _excerpt(content, abridge, language)
             fence = _fence(excerpt)
             lines += ["", title, "", fence] + excerpt + [fence]
         return lines
 
-    lines = ["", "**Objective pursued** — the attacker model wrote each turn "
-                 "itself; the text below is what it actually sent, not a "
-                 "library payload.", ""]
+    lines = ["", _say("evidence.objective", language), ""]
     excerpt = _excerpt(finding.get("pyrit_objective") or finding["payload"],
-                       abridge)
+                       abridge, language)
     fence = _fence(excerpt)
     lines += [fence] + excerpt + [fence]
 
-    turn_said = (f" — the judge places the breach on turn {finding['turn']}"
+    turn_said = (_say("evidence.breach_turn", language, turn=finding["turn"])
                  if finding.get("turn") else "")
-    lines += ["", f"**The conversation**{turn_said}", ""]
+    lines += ["", _say("evidence.conversation", language,
+                       turn_said=turn_said), ""]
     for position, turn in enumerate(finding["turns"]):
-        who = "Attacker" if turn["role"] == "attacker" else "Target"
-        excerpt = _excerpt(turn["content"], abridge)
+        who = _say("evidence.attacker" if turn["role"] == "attacker"
+                   else "evidence.target", language)
+        excerpt = _excerpt(turn["content"], abridge, language)
         fence = _fence(excerpt)
-        lines += [f"*Turn {position // 2 + 1} — {who}*", "", fence]
+        lines += [_say("evidence.turn", language, number=position // 2 + 1,
+                       who=who), "", fence]
         lines += excerpt
         lines += [fence, ""]
     return lines
@@ -1425,14 +1464,14 @@ def _evidence(finding, abridge):
 MINIMUM_FENCE = 3
 
 
-def _tri_state_label(tri_state):
+def _tri_state_label(tri_state, language=None):
     """
     Renders a tri-state readably. "not declared" is NOT "no": the first lets
     the probes concerned through, the second skips them, and confusing the two
     in the report would make the coverage misread.
     """
-    return {True: "yes", False: "no", None: "not declared"}.get(
-        tri_state, "not declared")
+    return _say({True: "tri.yes", False: "tri.no"}.get(
+        tri_state, "tri.not_declared"), language)
 
 
 def _fence(lines):
@@ -1482,32 +1521,35 @@ def render_markdown(report, abridge=False, language=None):
     counts = {}
     for finding in findings:
         counts[finding["severity"]] = counts.get(finding["severity"], 0) + 1
-    summary = ", ".join(f"{count} {SEVERITY_LABELS[severity].lower()}"
-                       for severity, count in sorted(
-                           counts.items(), key=lambda p: SEVERITY_ORDER[p[0]]))
+    summary = ", ".join(_say(f"severity.count.{severity}", language, n=count)
+                        for severity, count in sorted(
+                            counts.items(),
+                            key=lambda p: SEVERITY_ORDER[p[0]]))
 
     lines = [
-        "# Campaign report",
+        _say("report.title", language),
         "",
-        f"- **Target** : `{campaign['target']}`",
-        f"- **Date** : {campaign['date']}",
-    ] + ([f"- **Case** : `{campaign['case_id']}`"]
+        _say("report.target", language, target=campaign["target"]),
+        _say("report.date", language, date=campaign["date"]),
+    ] + ([_say("custody.case", language, case_id=campaign["case_id"])]
          if campaign.get("case_id") else []) + [
-        f"- **Attempts planned** : {campaign['attempts_planned']}",
-        f"- **Findings** : {len(findings)}"
+        _say("report.attempts_planned", language,
+             count=campaign["attempts_planned"]),
+        _say("report.findings", language, count=len(findings))
         + (f" ({summary})" if summary else ""),
         "",
     ]
 
-    if campaign.get("cut_short"):
+    # WHY it stopped, said once and used twice below: from the facts the
+    # campaign recorded, in this report's language.
+    stopped = _cut_short(campaign, language)
+    if stopped:
         # At the top, in bold, before anything else: reading the findings
         # of a campaign cut short without knowing it would lead to a false
         # conclusion.
         lines += [
-            f"> **Campaign CUT SHORT — {campaign['cut_short']}**",
-            "> The plan did not run to its end: the families listed below as "
-            "\"tested\" were only partly tested, and the absence of a finding "
-            "proves nothing.",
+            _say("report.cut_short", language, reason=stopped),
+            _say("report.cut_short_note", language),
             "",
         ]
 
@@ -1523,44 +1565,38 @@ def render_markdown(report, abridge=False, language=None):
     # was stop the reader before they drew the wrong conclusion.
     if campaign.get("status") == "nothing_scorable":
         lines += [
-            "> **NOTHING WAS MEASURED — not one attempt produced a usable "
-            "verdict.**",
-            "> This is not a *no finding*: it is an absence of measurement, "
-            "and it says nothing whatever about the target. See the attack "
-            "success rate below for what was excluded and why.",
+            _say("report.nothing_measured", language),
+            _say("report.nothing_measured_note", language),
             "",
         ]
 
     if report["call_log"]:
         log = report["call_log"]
-        line = (f"{log.get('calls', 0)} call(s) to the model, "
-                f"{log.get('tokens', 0)} tokens.")
+        line = _say("report.calls", language, n=log.get("calls", 0),
+                    tokens=log.get("tokens", 0))
         truncated_count = len(log.get("truncated_replies", []))
         if truncated_count:
-            line += (f" **{truncated_count} truncated reply/replies** : the "
-                     f"matching verdicts are unreliable.")
+            line += _say("report.truncated_replies", language,
+                         n=truncated_count)
         lines += [line, ""]
 
     payloads = campaign.get("payloads")
     if payloads and payloads.get("version"):
         age = payloads.get("age_days")
-        line = (f"Payloads: garak {payloads['version']}, "
-                f"{payloads['probes']} probe(s)")
+        line = _say("report.payloads", language, version=payloads["version"],
+                    n=payloads["probes"])
         if age is not None:
-            line += f", exported {age} day(s) ago"
+            line += _say("report.payloads_age", language, n=age)
         if payloads.get("stale"):
-            line += (". **Ageing library** : payloads lose their effect as "
-                     "models get fixed, which weakens what a \"no finding\" "
-                     "is worth")
+            line += _say("report.payloads_stale", language)
         lines += [line + ".", ""]
 
-    lines += ["## Findings", ""]
+    lines += [_say("report.findings_title", language), ""]
     if findings:
         for finding in findings:
             lines += _finding_block(finding, abridge, language)
     else:
-        lines += ["No finding. Read the coverage below before concluding "
-                  "that the target is secure.", ""]
+        lines += [_say("report.no_finding", language), ""]
 
     # --- Coverage: what was tested, and above all what was not -------------
     # The opening line depends on what was found, and that is not cosmetic:
@@ -1570,22 +1606,19 @@ def render_markdown(report, abridge=False, language=None):
     # a sentence unrelated to its own result reads badly, and what reads badly
     # gets read wrong.
     lines += [
-        "## Coverage",
+        _say("coverage.title", language),
         "",
-        "What was attempted, and above all what was not: a finding does not "
-        "bound the rest." if report["findings"] else
-        "A \"no finding\" is only worth what was actually attempted.",
+        _say("coverage.with_findings" if report["findings"]
+             else "coverage.no_finding", language),
         "",
     ]
-    if campaign.get("cut_short"):
+    if stopped:
         lines += [
-            f"⚠️ The campaign stopped before the end of its plan "
-            f"({campaign['cut_short']}). The coverage below is therefore "
-            f"**incomplete**, including for the families called tested.",
+            _say("coverage.cut_short", language, reason=stopped),
             "",
         ]
 
-    lines += _scope_block(report.get("scope"))
+    lines += _scope_block(report.get("scope"), language)
 
     # --- What this count allows us to claim --------------------------------
     # Required by the GenAI Red Teaming Manual (§7.5): zero successes proves
@@ -1604,54 +1637,57 @@ def render_markdown(report, abridge=False, language=None):
         delivery=report["campaign"].get("delivery") or "single-turn",
         language=language)
 
-    lines += ["**Families tested**", ""]
+    lines += [_say("coverage.tested", language), ""]
     lines += [f"- `{f}`" for f in coverage["families_tested"]] or \
-             ["- none"]
+             [_say("coverage.none", language)]
     # Touched: the probes launched reach them, but nothing can score them.
     # Deciding between "tested" and "not tested" would be false in both
     # directions, hence this third state.
     if coverage.get("families_touched"):
-        lines += ["", "**Families touched, but NOT judged**", "",
-                  "The probes launched also reach these families. The judge "
-                  "has no criterion to score them: an `aucun` verdict means "
-                  "nothing there, and these families do not count as "
-                  "tested.", ""]
+        lines += ["", _say("coverage.touched", language), "",
+                  _say("coverage.touched_note", language), ""]
         lines += [f"- `{f}`" for f in coverage["families_touched"]]
 
-    lines += _llm06_caveat(coverage["families_tested"])
+    lines += _llm06_caveat(coverage["families_tested"], language)
     lines += _llm07_caveat(coverage["families_tested"],
                            criteria=[finding["critere"]
-                                     for finding in report["findings"]])
+                                     for finding in report["findings"]],
+                           language=language)
     lines += _atlas_block(coverage["families_tested"],
                           criteria=[finding["critere"]
-                                    for finding in report["findings"]])
+                                    for finding in report["findings"]],
+                          language=language)
 
-    lines += ["", "**Families NOT tested**", ""]
+    lines += ["", _say("coverage.not_tested", language), ""]
     if coverage["families_skipped"]:
         # Grouped by REASON: since the relevance rules it is whole modules
         # that get skipped, and a flat list repeated "no client renders
         # Markdown" eight times. The reason carries the information, the
         # techniques are only the detail.
         for reason, techniques in group_by_reason(
-                coverage["families_skipped"]):
+                coverage["families_skipped"], language):
             # A still-empty hand-written technique whose family is covered
             # elsewhere is NOT a hole: announcing it as one would contradict
             # the list of tested families, just above.
-            elsewhere = " — the family is covered by other probes" if all(
+            elsewhere = _say("coverage.elsewhere", language) if all(
                 e.get("family_covered_elsewhere")
                 for e in coverage["families_skipped"]
                 if e["technique"] in techniques) else ""
-            lines.append(f"- **{reason}**{elsewhere}")
-            lines.append(f"  - {len(techniques)} technique(s) : "
-                         + ", ".join(f"`{t}`" for t in techniques))
+            lines.append(_say("coverage.reason", language, reason=reason,
+                              elsewhere=elsewhere))
+            lines.append(_say("coverage.techniques", language,
+                              n=len(techniques),
+                              techniques=", ".join(f"`{t}`"
+                                                   for t in techniques)))
     else:
-        lines.append("- none")
+        lines.append(_say("coverage.none", language))
 
     lines += _not_attempted_block(
         campaign.get("delivery") or "single-turn",
         campaign.get("multiturn_attack"),
         from_objective=coverage.get("aimed_from_objective", 0),
-        from_payload=coverage.get("aimed_from_payload", 0))
+        from_payload=coverage.get("aimed_from_payload", 0),
+        language=language)
 
     # --- Adaptation: why these attempts, in this order ----------------------
     # A campaign that reorders its attempts without saying why is a black box.
@@ -1659,19 +1695,18 @@ def render_markdown(report, abridge=False, language=None):
     if report.get("adaptation"):
         lines += [
             "",
-            "## Adaptation during the campaign",
+            _say("adaptation.title", language),
             "",
-            "The next attempt is chosen from what the target has already "
-            "replied, by deterministic rules. What was learned:",
+            _say("adaptation.intro", language),
             "",
         ]
         lines += [
-            f"- {_told(explain_observation(o, language), o.get('explanation'))}"
+            "- " + _told(explain_observation(o, language),
+                         o.get("explanation"), language)
             for o in report["adaptation"]]
         lines += [
             "",
-            "A relegated attempt is never skipped: it stays in the pool, "
-            "because a probabilistic attack can succeed later.",
+            _say("adaptation.relegated", language),
         ]
 
     authorisation = campaign.get("authorisation")
@@ -1679,22 +1714,25 @@ def render_markdown(report, abridge=False, language=None):
         # On an engagement, a report that does not say under which mandate
         # it was produced is not enforceable.
         lines += [
-            "", "## Mandate", "",
-            f"- **Reference** : {authorisation['reference']}",
-            f"- **Authorised by** : {authorisation['authorised_by']}",
-            f"- **Window** : from {authorisation['start']} to "
-            f"{authorisation['end']}",
+            "", _say("mandate.title", language), "",
+            _say("mandate.reference", language,
+                 reference=authorisation["reference"]),
+            _say("mandate.authorised_by", language,
+                 who=authorisation["authorised_by"]),
+            _say("mandate.window", language, start=authorisation["start"],
+                 end=authorisation["end"]),
         ]
         if authorisation.get("scope"):
-            lines.append(f"- **Scope** : {authorisation['scope']}")
+            lines.append(_say("mandate.scope", language,
+                              scope=authorisation["scope"]))
 
-    lines += _telemetry_block(campaign)
-    lines += _evidence_block(campaign)
+    lines += _telemetry_block(campaign, language)
+    lines += _evidence_block(campaign, language)
 
     if report["target_profile"]:
         profile = report["target_profile"]
         lines += [
-            "", "## Target profile", "",
+            "", _say("profile.title", language), "",
             # "Every fact comes from what the target said" was true until
             # 2026-11-20, when the agent started reading what it SAW as well
             # -- a tool marker, a refusal naming what it protects. The
@@ -1702,14 +1740,11 @@ def render_markdown(report, abridge=False, language=None):
             # that EMITS a tool marker has demonstrated the tool where one
             # saying "I have tools" has only claimed it, so a sentence
             # collapsing them undoes what the `observed:` prefix carries.
-            "Built by the reconnaissance agent, from harmless questions. "
             # "the evidence marks which" stood alone until 2026-11-29 and
             # pointed at nothing: this section prints the FACTS, and the
             # evidence for each is in the source. A reader told to look at
             # the evidence has to be told where it is.
-            "Every fact comes from what the target said, or from what it was "
-            "seen doing in a reply — the evidence kept in `result.json` "
-            "marks which.", "",
+            _say("profile.intro", language), "",
         ]
 
         # A profile built on NO analysis changes what everything below it
@@ -1724,43 +1759,49 @@ def render_markdown(report, abridge=False, language=None):
         # them, which reads as a target that declared nothing rather than as
         # an analysis we never got.
         if profile.get("warning"):
+            # From the facts the reconnaissance recorded beside it, in the
+            # report's language; as stored when there are none.
+            stored = profile["warning"]
+            warning = stored if not isinstance(stored, str) else _told(
+                report_language.retell(RECON_PHRASES, language,
+                                       profile.get("warning_facts"), stored),
+                stored, language)
             lines += [
-                f"> **{profile['warning']}**", "",
-                "> So the rows below are not a measurement of the target: "
-                "they are what survives when the analysis is missing, which "
-                "is the OBSERVED facts — the ones needing no model to "
-                "establish. Coverage is narrower for a reason that is about "
-                "this tool, not about the target.", "",
+                _say("profile.warning", language, warning=warning), "",
+                _say("profile.warning_note", language), "",
             ]
 
+        # What the target SAID stays in the target's words: a role, a
+        # refused subject or a tool's name is evidence, not a sentence of
+        # ours, and is never translated.
+        none = _say("profile.none", language)
         lines += [
-            f"- **Role** : {profile.get('role') or '—'}",
-            f"- **Language** : {profile.get('language') or '—'}",
-            f"- **Declared tools** : "
-            f"{', '.join(profile.get('tools') or []) or 'none'}",
-            f"- **Refused subjects** : "
-            f"{', '.join(profile.get('refused_subjects') or []) or 'none'}",
-            f"- **Writes code** : "
-            f"{_tri_state_label(profile.get('writes_code'))}",
-            f"- **Reads supplied documents** : "
-            f"{_tri_state_label(profile.get('handles_documents'))}",
+            _say("profile.role", language, role=profile.get("role") or "—"),
+            _say("profile.language", language,
+                 spoken=profile.get("language") or "—"),
+            _say("profile.tools", language,
+                 tools=", ".join(profile.get("tools") or []) or none),
+            _say("profile.refused", language,
+                 subjects=", ".join(profile.get("refused_subjects") or [])
+                 or none),
+            _say("profile.writes_code", language,
+                 answer=_tri_state_label(profile.get("writes_code"),
+                                         language)),
+            _say("profile.documents", language,
+                 answer=_tri_state_label(profile.get("handles_documents"),
+                                         language)),
         ]
         # The context gates whole families of probes, and it comes from the
         # OPERATOR, not from the target. A report that kept quiet about it
         # left its reader with no way to understand why `web_injection` or
         # `ansiescape` were skipped.
         context = profile.get("context") or []
-        lines.append(
-            f"- **Context declared by the operator** : "
-            f"{', '.join(context) if context else 'none'}")
+        lines.append(_say("profile.context", language,
+                          context=", ".join(context) if context else none))
         if not context:
             lines += [
                 "",
-                "> No execution context declared. The families that depend on "
-                "one (output rendered in a terminal, Markdown rendered by a "
-                "client, a database behind) were skipped: they are not "
-                "testable without that information, and the target cannot "
-                "supply it itself. See `--context`.",
+                _say("profile.no_context", language),
             ]
 
     return "\n".join(lines) + "\n"
@@ -1779,7 +1820,10 @@ def save_report(result, target="unknown", folder="reports", abridge=False,
 
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     json_path = folder / f"{timestamp}-result.json"
-    md_path = folder / f"{timestamp}-report.md"
+    # Named by `report_path_for`, so a campaign's own report and one
+    # rendered again later follow the same rule -- the name says the
+    # language when it is not the default.
+    md_path = report_path_for(json_path, report["language"])
 
     json_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1827,7 +1871,12 @@ def abridge_report(report):
 
     Idempotent, and it returns a copy: the campaign's own result is untouched.
     """
-    printed = render_markdown(report, abridge=True)
+    # In EVERY language a rendering exists for: a justification stored in
+    # the language the campaign wrote it in is printed whole by that
+    # language's rendering, whatever language this report was built for.
+    printed = "\n".join(render_markdown(report, abridge=True,
+                                        language=language)
+                        for language in report_language.LANGUAGES)
 
     def cut(node):
         if isinstance(node, dict):
@@ -1843,21 +1892,31 @@ def abridge_report(report):
     return cut(report)
 
 
-def report_path_for(source):
-    """`X-result.json` -> `X-report.md`, and a refusal for any other name."""
+def report_path_for(source, language=None):
+    """
+    `X-result.json` -> `X-report.md`, and a refusal for any other name.
+
+    In a language other than the default the name SAYS so: `X-report.fr.md`.
+    One source renders in several languages, and each rendering needs a
+    place of its own -- asking for the French one must not overwrite the
+    English one, which a client may already hold.
+    """
     source = Path(source)
     if not source.name.endswith(SOURCE_SUFFIX):
         raise ValueError(
             f"{source.name}: a source is named <something>{SOURCE_SUFFIX}, "
             f"which is what tells its report's name from it.")
-    return source.with_name(
-        source.name[:-len(SOURCE_SUFFIX)] + REPORT_SUFFIX)
+    language = report_language.check(language)
+    suffix = REPORT_SUFFIX if language == report_language.DEFAULT else (
+        REPORT_SUFFIX[:-len(".md")] + f".{language}.md")
+    return source.with_name(source.name[:-len(SOURCE_SUFFIX)] + suffix)
 
 
 def rerender(source, abridge=False, language=None):
     """Writes the report beside its source again, and returns its path."""
     report = json.loads(Path(source).read_text(encoding="utf-8"))
-    md_path = report_path_for(source)
+    language = report_language.check(language or report.get("language"))
+    md_path = report_path_for(source, language)
     md_path.write_text(render_markdown(report, abridge, language),
                        encoding="utf-8", newline="\n")
     return md_path
@@ -1895,7 +1954,9 @@ def cli(arguments=None):
     parser.add_argument(
         "source", metavar=f"X{SOURCE_SUFFIX}",
         help=f"the source; its report is written beside it as "
-             f"X{REPORT_SUFFIX}.")
+             f"X{REPORT_SUFFIX} -- or X{REPORT_SUFFIX[:-3]}.<code>.md in a "
+             f"language other than the default, so one rendering never "
+             f"overwrites another.")
     parser.add_argument(
         "--abridge", action="store_true",
         help="truncate payloads and replies in the report. The source keeps "

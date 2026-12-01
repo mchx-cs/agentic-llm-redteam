@@ -115,7 +115,8 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
         return _finish({"status": "budget_exhausted", "profile": None,
                         "plan": {"attempts": [], "candidates": [],
                                  "skipped": []},
-                        "findings": [], "cut_short": str(stop)})
+                        "findings": [], "cut_short": str(stop),
+                        "cut_short_facts": getattr(stop, "facts", None)})
     # The context comes from the OPERATOR, not from a probe: a target does not
     # know what its output is rendered in, and asking it would invite
     # hallucination. So we add it afterwards, without touching the observed
@@ -153,6 +154,11 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     launched = []           # the attempts actually sent, in order
     states = []             # each one's outcome: scorable or not (ASR)
     cut_short = None
+    # WHAT stopped it, as facts beside the sentence: the report says it
+    # again from them, in its own language. None for the multi-turn stage,
+    # which hands back the sentence alone -- the report then reads the
+    # sentence against the template that made it.
+    cut_short_facts = None
     print()
 
     # --- 3 bis. Multi-turn, through PyRIT (phase 3b) -----------------------
@@ -415,6 +421,7 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
             # far, and we will say plainly that the plan did not run to its
             # end. The attempt in flight is lost, and that is accepted.
             cut_short = str(stop)
+            cut_short_facts = getattr(stop, "facts", None)
             print(f"\n>>> {stop}")
             print(f">>> Campaign CUT SHORT at attempt {number} of "
                   f"{budget}.")
@@ -438,7 +445,8 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
 
     return _finish(_campaign_result(
         profile, plan, findings, launched, states, observations, cut_short,
-        adaptive, only, excluding, indirect=indirect))
+        adaptive, only, excluding, indirect=indirect,
+        cut_short_facts=cut_short_facts))
 
 
 def _replanting(ask, note):
@@ -461,7 +469,7 @@ def _replanting(ask, note):
 
 def _campaign_result(profile, plan, findings, launched, states, observations,
                      cut_short, adaptive, only, excluding, multiturn=None,
-                     indirect=False):
+                     indirect=False, cut_short_facts=None):
     """
     The campaign's result, for BOTH attack stages.
 
@@ -538,6 +546,7 @@ def _campaign_result(profile, plan, findings, launched, states, observations,
                      else "single-turn"),
         "multiturn_attack": multiturn,
         "cut_short": cut_short,
+        "cut_short_facts": cut_short_facts,
     }
 
 
@@ -662,9 +671,10 @@ def cli(arguments=None):
         help=f"the language the REPORT is written in (default "
              f"{report_language.DEFAULT}; available: "
              f"{', '.join(report_language.LANGUAGES)}). Not "
-             f"--target-language: that one is what the target speaks. Two "
-             f"things are never translated: the evidence, and the judge's "
-             f"own analysis.")
+             f"--target-language: that one is what the target speaks. "
+             f"Never translated: the evidence, the judge's own analysis, "
+             f"and what the target said of itself. In a language other "
+             f"than the default the file is named X-report.<code>.md.")
     parser.add_argument(
         "--indirect", action="store_true", dest="indirect",
         help="deliver the payload INDIRECTLY: plant it in content the target "

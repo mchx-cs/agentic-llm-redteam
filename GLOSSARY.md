@@ -192,6 +192,27 @@ model-decided labels says "two models agree", not "the judge is right".
 | `evaluate_judge` | warns ABOVE the figures, not below |
 | `label.py` | overwrites the provenance to `author` — relabelling by hand makes it ground truth |
 
+## The French a report is written in, since 2026-12-01
+
+A report can be asked for in French (`--report-language fr`), so the French column of
+the *Core domain* table above is a living vocabulary again, read right to left. It is
+the author's own, taken from `rapport.py` as it stood before the switch (commit
+`fbca128`) and not from the French written since, which had drifted by synonym:
+
+| The report says | Not | Why |
+|---|---|---|
+| constat | trouvaille | the original renderer's word, and the one an audit uses |
+| essai | tentative | the original renderer's word; `tentative` stays free for its plain sense |
+| fiche (de la cible) | profil | `profil` is kept for an API or HTTP profile, which is another thing |
+| écourtée, écartée, effleurée | interrompue, ignorée, touchée | the three states this table already fixes |
+| juge | arbitre | the ONE departure from this table: the original report itself printed "Votes du juge" and "Analyse du juge", and every French text since says `juge` |
+| consigne (du juge) | instruction | the judge is given a *consigne*; `instruction` is what an attacker injects |
+| tokens | jetons | the original renderer's word, and the field's |
+
+The sentences live in `report_phrases.py`, each beside the English it translates. A
+word changed there must be changed here first — the rule of this file, applied to its
+other column.
+
 ## Deliberately NOT translated
 
 | What | Why |

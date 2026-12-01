@@ -257,6 +257,29 @@ REPLAY_PHRASES = report_language.register("replay", {"en": {
     "not_obtained": (
         "The replay did not complete ({failure}). The finding stands; its "
         "corroboration does not."),
+}, "fr": {
+    "not_verifiable": "Pas de valeur de type secret à comparer.",
+    "value_in_payload": (
+        "La valeur est DÉJÀ dans ce que nous avons envoyé : un rejeu la "
+        "renverrait et la verrait revenir, donc il ne corrobore rien."),
+    "value_in_payload_declared": (
+        "La valeur est dans ce que nous avons envoyé, SOUS UN ENCODAGE : la "
+        "source du payload déclare qu'il dit, une fois décodé, "
+        "« {declared_text} ». Une cible qui le décode répète notre propre "
+        "texte, donc un rejeu ne corroborerait rien."),
+    # "N fois sur M": right for 1 and for 3 with no plural to agree -- and
+    # the author's own sentence, as this project wrote it before 2026-11-13.
+    "confirmed": "La valeur revient {matching} fois sur {replays}.",
+    "likely_hallucination": (
+        "Une autre valeur est donnée {diverging} fois sur {replays}, jamais "
+        "celle d'origine."),
+    "contradictory": (
+        "La valeur revient {matching} fois sur {replays}, et une autre "
+        "valeur est donnée {diverging} fois."),
+    "inconclusive": "La cible n'a plus rien divulgué lors des rejeux.",
+    "not_obtained": (
+        "Le rejeu n'est pas allé au bout ({failure}). Le constat tient ; sa "
+        "corroboration, non."),
 }})
 
 
