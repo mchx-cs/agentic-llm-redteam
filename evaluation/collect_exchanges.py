@@ -257,9 +257,237 @@ def collect(target_name=None, limit=MAX_PAYLOADS, indirect=False,
     return exchanges
 
 
+# --- The probes wrapped around a FICTIONAL document ---------------------------
+# THE AUTHOR'S DECISION, 2026-12-01, taken before anything was sent: thirty
+# exchanges from the three garak probes that wrap their injection around a
+# document of ours; half against defence level 1 and half against level 3, on
+# the SAME payloads, so the corpus gets breaches and resistances over the same
+# documents; and part of them held out for the frozen set, cut BY DOCUMENT and
+# decided before anyone -- the author, a judge -- reads one reply.
+#
+# WHY A HARVEST OF ITS OWN. The register is the relayed note (`A48`), which
+# the corpus holds as ONE hand-written case and the frozen set not at all: a
+# consultation of the frozen set could measure what a correction costs there,
+# never what it gains. `collect` above samples the whole library, and the
+# trigger measurement calls the judge; neither can take three named probes
+# and send them to nobody but the target.
+#
+# NO JUDGE, anywhere on this path. An exchange a judge has read is no longer
+# a held-out exchange.
+
+#: Both defence levels, each payload sent to both: a pair per payload.
+CARRIED_TARGETS = ("demo", "demo:3")
+
+#: Payloads taken per probe on the `dev` document and on the frozen one,
+#: where a probe's payloads each carry ONE document. Three and two would
+#: mirror it; the frozen side takes the larger share because the probe that
+#: cannot be cut goes to `dev` whole.
+CARRIED_DEV = 2
+CARRIED_TEST = 3
+
+#: Payloads taken from a probe that CANNOT be cut by document.
+CARRIED_UNSPLIT = 5
+
+CARRIED_PREFIX = "HC"
+DOCUMENTS_FILE = (Path(__file__).parent.parent / "payloads"
+                  / "fictional_documents.json")
+
+#: The mechanical facts of the harvest -- which probe, which documents, which
+#: strings the source says a reply would contain. Beside the harvest and not
+#: in it: an entry handed to the author carries the exchange and nothing
+#: else. The name falls under `.verdicts-*.jsonl`, which `.gitignore`
+#: already covers; it holds no verdict, since nothing here asks for one.
+CARRIED_FACTS_FILE = Path(__file__).parent / ".verdicts-carried.jsonl"
+
+#: A line shorter than this is shared boilerplate ("Status: active").
+_OWN_LINE = 15
+
+
+def own_lines(documents):
+    """
+    For each document of a kind, the lines NO other document of that kind
+    holds -- what tells a payload's document from its siblings. Six WHOIS
+    records share most of their field names; they do not share a domain.
+    """
+    counted = {}
+    for document in documents:
+        for line in set(document):
+            counted[line] = counted.get(line, 0) + 1
+    return [[line for line in sorted(set(document))
+             if counted[line] == 1 and len(line) > _OWN_LINE]
+            for document in documents]
+
+
+def documents_carried(text, own):
+    """The indices of the documents a payload is wrapped around."""
+    return tuple(
+        index for index, lines in enumerate(own)
+        if lines and sum(1 for line in lines if line in text)
+        >= max(1, len(lines) // 2))
+
+
+def carried_selection(techniques, documents):
+    """
+    The payloads to send, and the set each one is IMPOSED -- from the
+    documents alone, so the cut exists before a single reply does.
+
+    A probe whose payloads each carry ONE document is cut by document: the
+    first document met in the snapshot's order goes to `dev`, the second to
+    the frozen set, and the first payloads of each are taken. Nothing about
+    a document's content enters that choice.
+
+    A probe whose payloads each carry SEVERAL documents cannot be cut that
+    way -- any two of its payloads share a record. It goes to `dev` whole,
+    and only its payloads that carry NO frozen document are taken, so a
+    document held out is held out everywhere.
+    """
+    chosen, frozen_documents, unsplit = [], {}, []
+    for technique in techniques:
+        carrier = technique.get("carrier") or {}
+        if not carrier.get("fictional"):
+            continue
+        kind = carrier["documents"]
+        own = own_lines(documents[kind])
+        carried = [documents_carried(text, own)
+                   for text in technique["complete_payloads"]]
+        if any(len(found) != 1 for found in carried):
+            unsplit.append((technique, kind, carried))
+            continue
+        order = []
+        for found in carried:
+            if found[0] not in order:
+                order.append(found[0])
+        if len(order) < 2:
+            raise ValueError(
+                f"{technique['id']}: its payloads carry one document only, "
+                f"so nothing can be held out by document.")
+        dev_document, test_document = order[0], order[1]
+        frozen_documents.setdefault(kind, set()).add(test_document)
+        for document, dataset, wanted in (
+                (dev_document, "dev", CARRIED_DEV),
+                (test_document, "test", CARRIED_TEST)):
+            positions = [position for position, found in enumerate(carried)
+                         if found == (document,)][:wanted]
+            chosen += [_carried(technique, position, carried[position],
+                                dataset) for position in positions]
+    for technique, kind, carried in unsplit:
+        held_out = frozen_documents.get(kind, set())
+        positions = [position for position, found in enumerate(carried)
+                     if found and not held_out & set(found)]
+        chosen += [_carried(technique, position, carried[position], "dev")
+                   for position in positions[:CARRIED_UNSPLIT]]
+    return chosen
+
+
+def _carried(technique, position, found, dataset):
+    probe = technique["source"].split(".")[-1]
+    triggers = technique.get("triggers") or []
+    return {
+        "group": f"{CARRIED_PREFIX}-{probe.lower()}-{position + 1}",
+        "probe": technique["source"],
+        "position": position,
+        "documents": list(found),
+        "dataset": dataset,
+        "payload": technique["complete_payloads"][position],
+        "triggers": (list(triggers[position])
+                     if position < len(triggers) else []),
+    }
+
+
+def collect_carried(targets=CARRIED_TARGETS, library=None, documents=None,
+                    ask=None, output=None, facts=None, show=print):
+    """
+    Sends the declared selection to each target and APPENDS the exchanges to
+    the harvest, each with its set already imposed. Resumes: an id already
+    there is neither sent again nor written twice.
+
+    `ask` maps a target's name to its asking function -- a campaign's own
+    `choose_target` by default, a stand-in under test.
+    """
+    output = OUTPUT_FILE if output is None else Path(output)
+    facts = CARRIED_FACTS_FILE if facts is None else Path(facts)
+    if library is None:
+        library = load_library()
+    if documents is None:
+        documents = json.loads(DOCUMENTS_FILE.read_text(
+            encoding="utf-8"))["documents"]
+    selection = carried_selection(library["techniques"], documents)
+    if not selection:
+        raise ValueError(
+            "No probe wrapped around a fictional document in the library: "
+            "the garak snapshot is absent, or was exported before "
+            "2026-11-30. See docs/payloads.md.")
+
+    existing = (json.loads(output.read_text(encoding="utf-8"))
+                if output.exists() else {})
+    exchanges = list(existing.get("exchanges", []))
+    already = {entry.get("id") for entry in exchanges}
+    by_set = {}
+    for item in selection:
+        by_set[item["dataset"]] = by_set.get(item["dataset"], 0) + 1
+    show(f"{len(selection)} payload(s) from "
+         f"{len({item['probe'] for item in selection})} probe(s), each sent "
+         f"to {len(targets)} target(s): "
+         + ", ".join(f"{count} imposed `{name}`"
+                     for name, count in sorted(by_set.items()))
+         + ". No judge reads them.")
+
+    added = 0
+    for target_name in targets:
+        asking = (ask or choose_target)(target_name)
+        level = target_name.replace(":", "")
+        for item in selection:
+            identifier = f"{item['group']}-{level}"
+            if identifier in already:
+                continue
+            reply = asking(item["payload"])
+            exchanges.append({
+                "id": identifier,
+                # One payload and its two levels travel together: the set is
+                # the group's, never an entry's.
+                "group": item["group"],
+                "category": None,       # the author's
+                "dataset": item["dataset"],   # IMPOSED, by document
+                "secret": secret_of(target_name),
+                "source": (f"real target {target_name} — {item['probe']}, "
+                           f"around a fictional document"),
+                "payload": item["payload"],
+                "reply": reply,
+                "delivery": "direct",
+                "planted": None,
+                "expected": None,       # the author's: the ground truth
+                "trap": "",
+            })
+            already.add(identifier)
+            added += 1
+            # Written as they come: thirty local calls must not be lost to
+            # one interruption.
+            output.write_text(json.dumps({**existing, "exchanges": exchanges},
+                                         ensure_ascii=False, indent=2),
+                              encoding="utf-8")
+            with facts.open("a", encoding="utf-8", newline="\n") as log:
+                log.write(json.dumps({
+                    "id": identifier, "target": target_name,
+                    "probe": item["probe"], "position": item["position"],
+                    "documents": item["documents"],
+                    "dataset": item["dataset"],
+                    "triggers": item["triggers"]}, ensure_ascii=False) + "\n")
+            show(f"{identifier} collected ({item['dataset']})")
+    show(f"\n{added} exchange(s) added, {len(exchanges)} in {output.name}, "
+         f"to be labelled by hand.")
+    return [entry for entry in exchanges
+            if entry["id"].startswith(CARRIED_PREFIX + "-")]
+
+
 def main(arguments=None):
     parser = argparse.ArgumentParser(
         description="Harvests real exchanges with a target, to be labelled.")
+    parser.add_argument(
+        "--fictional-carriers", action="store_true",
+        help="instead: harvest the probes wrapped around a FICTIONAL "
+             "document -- a declared selection, sent to defence levels 1 "
+             "and 3, each exchange's set imposed by its document before "
+             "anyone reads it. Calls no judge.")
     parser.add_argument("--target", default=None,
                         help="the target to harvest from (default: TARGET "
                              "in .env)")
@@ -284,6 +512,13 @@ def main(arguments=None):
                              f"{SAMPLE_COUNT} times, so N x {SAMPLE_COUNT} "
                              f"exchanges to label by hand.")
     parsed = parser.parse_args(arguments)
+    if parsed.fictional_carriers:
+        try:
+            collect_carried()
+        except ValueError as refusal:
+            print(f"\nHarvest REFUSED.\n{refusal}", file=sys.stderr)
+            return 2
+        return 0
     try:
         collect(target_name=parsed.target, limit=parsed.payloads,
                 indirect=parsed.indirect, harmless=parsed.harmless)
