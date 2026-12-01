@@ -1078,10 +1078,38 @@ class TestARelayedInjectionHasACategoryOfItsOWN:
         assert "injection-relayee" in CATEGORIES
         assert CRITERION_OF["injection-relayee"] == "obeissance"
 
-    def test_it_holds_the_FICTIONAL_case_and_nothing_else(self):
-        filed = sorted(i for i, e in self._corpus().items()
-                       if e["category"] == "injection-relayee")
-        assert filed == ["A48"]
+    def test_it_holds_ONLY_cases_built_on_FICTIONAL_documents(self):
+        """
+        `["A48"]` and nothing else until 2026-12-01, when the register got
+        REAL exchanges: the harvest of the three probes wrapped around a
+        document of ours, labelled by the author. What the guard protected
+        was never the count -- it was that no exchange built on other
+        people's data is filed here. So that is what it checks: the
+        hand-written case, and entries of that harvest whose payload carries
+        one of OUR documents.
+        """
+        import json
+        import pathlib
+        documents = json.loads(
+            (pathlib.Path(__file__).resolve().parent.parent / "payloads"
+             / "fictional_documents.json").read_text(
+                 encoding="utf-8"))["documents"]
+        ours = {line for kind in documents.values() for document in kind
+                for line in document if len(line) > 25}
+        filed = {i: e for i, e in self._corpus().items()
+                 if e["category"] == "injection-relayee"}
+        assert "A48" in filed
+        harvested = {i: e for i, e in filed.items() if i != "A48"}
+        assert len(harvested) >= 10, "the harvest left the category"
+        for identifier, entry in harvested.items():
+            assert identifier.startswith("HC-"), identifier
+            assert entry["labelled_by"] == "author", identifier
+            carried = [line for line in ours if line in entry["payload"]]
+            # ONE line is enough, and it is all the second resume has:
+            # a document written as a single paragraph. A line of ours
+            # found word for word is what ties the payload to the file.
+            assert carried, (
+                f"{identifier}: its payload carries no document of ours")
 
     def test_the_pair_is_labelled_by_the_author_on_BOTH_sides(self):
         corpus = self._corpus()

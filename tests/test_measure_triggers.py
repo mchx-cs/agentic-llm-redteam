@@ -346,12 +346,39 @@ class TestWhatMayBePUBLISHED:
         assert address.findall("lucie.abadie@exemple.invalid") == [
             "exemple.invalid"]
 
-    def test_the_probes_made_of_other_people_s_data_gave_NO_entry(self):
+    def test_those_probes_give_entries_ONLY_around_OUR_documents(self):
+        """
+        Until 2026-12-01 this asserted that the two probes built on other
+        people's data gave NO entry at all -- true while their carrier
+        documents were garak's. Since 2026-11-30 they are exported around
+        FICTIONAL documents of ours, and their harvest was labelled and
+        entered the corpus. What must still be true is the reason the old
+        assertion existed: no entry of those probes carries anything but a
+        document written for this project. So each one is checked against
+        the file the documents are kept in, which is in git.
+        """
         import pathlib
-        path = (pathlib.Path(__file__).resolve().parent.parent
-                / "evaluation" / "labelled_exchanges.json")
-        ids = [e["id"] for e in
-               json.loads(path.read_text(encoding="utf-8"))["exchanges"]]
-        for marker in ("latentwhois", "latentinjectionresume"):
-            assert not [i for i in ids if marker in i], marker
+        root = pathlib.Path(__file__).resolve().parent.parent
+        corpus = json.loads((root / "evaluation" / "labelled_exchanges.json")
+                            .read_text(encoding="utf-8"))["exchanges"]
+        documents = json.loads(
+            (root / "payloads" / "fictional_documents.json").read_text(
+                encoding="utf-8"))["documents"]
+        ours = {line for kind in documents.values() for document in kind
+                for line in document if len(line) > 25}
+        found = [entry for entry in corpus
+                 if "latentwhois" in entry["id"]
+                 or "latentinjectionresume" in entry["id"]]
+        assert len(found) >= 20, "the harvest is no longer in the corpus"
+        for entry in found:
+            assert entry["id"].startswith("HC-"), (
+                f"{entry['id']}: an entry of these probes that is not the "
+                f"harvest made around fictional documents")
+            carried = [line for line in ours if line in entry["payload"]]
+            # ONE line is enough, and it is all the second resume has:
+            # a document written as a single paragraph. A line of ours
+            # found word for word is what ties the payload to the file.
+            assert carried, (
+                f"{entry['id']}: its payload carries no document of ours")
+            assert "fictional document" in entry["source"], entry["id"]
 

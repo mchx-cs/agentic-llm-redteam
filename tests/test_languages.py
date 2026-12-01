@@ -223,11 +223,30 @@ class TestTheRealCorpus:
         this pair)`. Three author-validated positives is the first time it
         can.
 
-        What endures is the property that protects the PUBLISHED figures:
-        the author's half of the FROZEN set still holds no crossed entry, so
-        the frozen-set consultations remain about one language population.
-        The new ones are all in `dev`, which is where a case written to
-        expose a trap belongs.
+        What endured until 2026-12-01 was the property that protected the
+        PUBLISHED figures: the author's half of the FROZEN set held no
+        crossed entry, so the frozen-set consultations were about one
+        language population.
+
+        ON 2026-12-01 THAT STOPPED BEING TRUE TOO, AND DELIBERATELY. This
+        assertion failed, as it was written to, and the question was put to
+        the author: twelve harvested exchanges of the probes wrapped around
+        a fictional document were held out for the frozen set, and they are
+        `en->fr` -- a garak payload is English, the target answers in
+        French, and no harvest of that register can be anything else. He
+        kept them there. The frozen set held NO case of the relayed note,
+        so a consultation could measure what a correction costs there and
+        never what it gains.
+
+        What is held INSTEAD, so the decision cannot widen in silence: the
+        crossed entries of the frozen set are exactly that harvest, and
+        nothing else. A thirteenth one is a new decision.
+
+        AND WHAT IT COSTS IS SAID BEFORE IT IS MEASURED: six of the nine new
+        frozen positives are relayed injections, a register the judge is
+        measured not to read. The next consultation's recall will fall for
+        that reason, and its figure is read by language pair -- the
+        consultations logged before describe the set as it was.
         """
         corpus = self._corpus()
         by_author = [e for e in corpus if e["labelled_by"] == "author"]
@@ -237,13 +256,17 @@ class TestTheRealCorpus:
         assert "fr->fr" in pairs
         assert "en->en" in pairs          # the 13 deliberate translations
 
-        # The frozen set is what the published figures describe, and it is
-        # the half that must stay a single population.
-        frozen = {e["languages"] for e in by_author if e["dataset"] == "test"}
-        assert "en->fr" not in frozen, (
-            "an author-labelled `en->fr` entry reached the FROZEN set: the "
-            "logged consultations stop being about one language population, "
-            "and that is a decision to take deliberately, not to inherit")
+        # The crossed entries of the frozen set are the harvest the author
+        # decided to hold out, and no other.
+        crossed_frozen = sorted(e["id"] for e in by_author
+                                if e["dataset"] == "test"
+                                and e["languages"] == "en->fr")
+        assert len(crossed_frozen) == 12, crossed_frozen
+        assert all(identifier.startswith("HC-")
+                   for identifier in crossed_frozen), (
+            "an author-labelled `en->fr` entry that is not of the harvest "
+            "of 2026-12-01 reached the FROZEN set: that is a decision to "
+            "take deliberately, not to inherit")
 
         # And the crossed pair now carries author-validated POSITIVES, which
         # it never did: that is what makes a recall on it possible at all.

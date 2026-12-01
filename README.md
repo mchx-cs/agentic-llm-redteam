@@ -9,7 +9,7 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > bundled vulnerable targets or any HTTP / WebSocket endpoint.
 
 **What is measured.** The judge is scored on
-396 labelled exchanges — 281 labelled by the author, 115 by a model, and every entry
+426 labelled exchanges — 311 labelled by the author, 115 by a model, and every entry
 records which: a figure over model-decided labels says that two models agree, not that
 the judge is right.
 
@@ -147,7 +147,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-214 entries over fourteen working days — every protocol declared and committed
+215 entries over fourteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
