@@ -68,7 +68,10 @@ LOOKS_FILE = Path(__file__).parent / "frozen_looks.jsonl"
 #: here by adding one pair, and a layer removed there fails at import.
 LAYERS = (("four", "FOUR"), ("five", "FIVE"), ("six-v1", "SIX_V1"),
           ("six-v2", "SIX_V2"), ("six-v3", "SIX_V3"),
-          ("six-full", "SIX_FULL"), ("seven", "SEVEN"))
+          ("six-full", "SIX_FULL"), ("seven", "SEVEN"),
+          # An EXPERIMENT beside the delivered instruction, not a layer it
+          # went through: the relay clause of 2026-12-01.
+          ("relay", "RELAY"))
 
 RIGHT, WRONG, UNDECIDED = ".", "X", "?"
 

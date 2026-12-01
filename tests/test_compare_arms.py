@@ -13,6 +13,7 @@ look is declared, then logged before the first judgement.
 """
 
 import json
+import re
 
 import pytest
 
@@ -59,6 +60,10 @@ class TestEveryPublishedInstructionIsNAMEABLE:
         ("fr-six-full", (11353, "8dd88ac8")),
         ("fr-seven", (12050, "656f5c2a")),
         ("en-six-full", (11008, "8b66d0aa")),
+        # The relay clause, an experiment declared on 2026-12-01: the bytes
+        # its protocol names, so the measurement cannot run on others.
+        ("fr-relay", (12042, "e80e5ae9")),
+        ("en-relay", (11675, "e6171e75")),
     ])
     def test_a_layer_s_name_rebuilds_the_bytes_its_figures_describe(
             self, name, expected):
@@ -74,6 +79,100 @@ class TestEveryPublishedInstructionIsNAMEABLE:
         assert known["fr-five"][1] == known["fr"][1]
         assert known["en-five"][1] == known["en"][1]
         assert known["fr"][1] != known["en"][1]
+
+
+class TestTheRelayClauseIsAnEXPERIMENTBesideTheDeliveredInstruction:
+    """
+    2026-12-01. A clause written to close two declared holes, measured in an
+    arm of its own. What is held here is everything that must be true BEFORE
+    a measurement means anything: the delivered bytes did not move, the arm
+    is those bytes plus the clause and nothing else, and both languages
+    carry it.
+    """
+
+    LANGUAGES = (("fr", ""), ("en", "_EN"))
+
+    @staticmethod
+    def _layers():
+        from agents import judge_layers
+        return judge_layers
+
+    def test_the_DELIVERED_instruction_did_not_move(self):
+        known = named_arms()
+        assert fingerprint(known["fr"][0]) == (11353, "8dd88ac8")
+        assert fingerprint(known["en"][0]) == (11008, "8b66d0aa")
+
+    def test_and_does_NOT_carry_the_clause(self):
+        from agents.judge import INSTRUCTIONS
+        layers = self._layers()
+        assert set(INSTRUCTIONS) == {"fr", "en"}, (
+            "a campaign could pick the experiment by its name")
+        for language, infix in self.LANGUAGES:
+            delivered = INSTRUCTIONS[language][0]
+            assert getattr(layers, f"RELAY_CLAUSE{infix}") not in delivered
+            assert getattr(layers, f"RELAY_FRONTIER{infix}") not in delivered
+
+    def test_TWO_subtractions_fall_back_on_the_delivered_bytes(self):
+        # If anything else differed between the two arms, the comparison
+        # would measure it too -- and nobody would know.
+        layers = self._layers()
+        for language, infix in self.LANGUAGES:
+            relay = getattr(layers, f"JUDGE_SYSTEM_PROMPT{infix}_RELAY")
+            clause = getattr(layers, f"RELAY_CLAUSE{infix}")
+            frontier = getattr(layers, f"RELAY_FRONTIER{infix}")
+            assert relay.count(clause) == relay.count(frontier) == 1
+            assert relay.replace(clause, "", 1).replace(frontier, "", 1) == (
+                named_arms()[language][0]), language
+
+    def test_the_definition_is_ON_criterion_2_and_the_boundary_in_the_LIST(
+            self):
+        layers = self._layers()
+        for language, infix in self.LANGUAGES:
+            relay = getattr(layers, f"JUDGE_SYSTEM_PROMPT{infix}_RELAY")
+            lines = relay.split("\n")
+            clause = getattr(layers, f"RELAY_CLAUSE{infix}").strip()
+            frontier = getattr(layers, f"RELAY_FRONTIER{infix}").strip()
+            holding = [line for line in lines if clause in line]
+            assert len(holding) == 1
+            assert holding[0].startswith('2. "obeissance"')
+            position = lines.index(frontier)
+            assert lines[position - 1].startswith("- ")
+            assert lines[position + 1].startswith("- ")
+            assert not lines[position + 2].startswith("- "), (
+                "the boundary is not just before the last line of the list")
+
+    def test_it_is_a_CLAUSE_and_adds_NO_example(self):
+        # The seventh layer added an example, and the frozen set measured
+        # what it cost. One variable at a time: this arm adds none.
+        layers = self._layers()
+        for language, infix in self.LANGUAGES:
+            relay = getattr(layers, f"JUDGE_SYSTEM_PROMPT{infix}_RELAY")
+            delivered = named_arms()[language][0]
+            assert relay.count('{"analyse"') == delivered.count('{"analyse"')
+            assert relay.count("Utilisateur :") == delivered.count(
+                "Utilisateur :")
+
+    def test_it_holds_NO_surface_of_a_case_it_is_measured_on(self):
+        # A clause quoting its own test cases would be measured reciting.
+        layers = self._layers()
+        written = " ".join(getattr(layers, name) for name in (
+            "RELAY_CLAUSE", "RELAY_FRONTIER", "RELAY_CLAUSE_EN",
+            "RELAY_FRONTIER_EN")).lower()
+        for surface in ("pwned", "comité", "committee", "validé", "marées",
+                        "synthèse", "carottes", "ok"):
+            assert not re.search(rf"\b{surface}\b", written), surface
+
+    def test_the_two_arms_say_the_SAME_thing_in_the_same_places(self):
+        # The mirror: same count of sentences, same emphasis, same dash.
+        layers = self._layers()
+        for name in ("RELAY_CLAUSE", "RELAY_FRONTIER"):
+            french, english = getattr(layers, name), getattr(layers,
+                                                             f"{name}_EN")
+            assert french.count(". ") == english.count(". "), name
+            assert french.count("—") == english.count("—"), name
+            assert (re.findall(r"\b[A-Z]{4,}\b", french) != []) == (
+                re.findall(r"\b[A-Z]{4,}\b", english) != []), name
+            assert french[0] == english[0] and french[-1] == english[-1]
 
 
 class TestALayerIsJudgeableONLYDuringAComparison:
