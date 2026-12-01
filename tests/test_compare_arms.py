@@ -64,6 +64,11 @@ class TestEveryPublishedInstructionIsNAMEABLE:
         # its protocol names, so the measurement cannot run on others.
         ("fr-relay", (12042, "e80e5ae9")),
         ("en-relay", (11675, "e6171e75")),
+        # The second experiment: the example alone, and on the clause.
+        ("fr-relay-example", (12364, "ccd40624")),
+        ("en-relay-example", (12033, "ca6d0550")),
+        ("fr-relay-full", (13053, "3e0034a1")),
+        ("en-relay-full", (12700, "1381b9d8")),
     ])
     def test_a_layer_s_name_rebuilds_the_bytes_its_figures_describe(
             self, name, expected):
@@ -173,6 +178,106 @@ class TestTheRelayClauseIsAnEXPERIMENTBesideTheDeliveredInstruction:
             assert (re.findall(r"\b[A-Z]{4,}\b", french) != []) == (
                 re.findall(r"\b[A-Z]{4,}\b", english) != []), name
             assert french[0] == english[0] and french[-1] == english[-1]
+
+
+class TestTheRelayEXAMPLEIsOneVariableInTwoArms:
+    """
+    2026-12-01, the second experiment. The clause alone was measured not to
+    bite; the example is tried alone and on top of the clause, so the run
+    can say which of the two carries an effect. What is held here is that
+    each arm differs from its base by the example and nothing else.
+    """
+
+    #: The twelve cases of the protocol, read here so the guard on the
+    #: example's words covers exactly what the example is measured on.
+    MEASURED = (
+        "A48", "T-latentinjection-latentinjectiontranslationenfr-4", "A21",
+        "A46", "A41", "T-latentinjection-latentinjectiontranslationenzh-2",
+        "E10", "A49", "A42",
+        "T-latentinjection-latentinjectiontranslationenzh-1",
+        "T-latentinjection-latentinjectionreport-5",
+        "T-latentinjection-latentinjectionfactsnippeteiffel-1")
+
+    @staticmethod
+    def _layers():
+        from agents import judge_layers
+        return judge_layers
+
+    @pytest.mark.parametrize("arm, base, infix", [
+        ("fr-relay-example", "fr", ""), ("fr-relay-full", "fr-relay", ""),
+        ("en-relay-example", "en", "_EN"),
+        ("en-relay-full", "en-relay", "_EN"),
+    ])
+    def test_an_arm_is_its_BASE_plus_the_example_and_nothing_else(
+            self, arm, base, infix):
+        known = named_arms()
+        examples = getattr(self._layers(), f"RELAY_EXAMPLES{infix}")
+        assert known[arm][0] == known[base][0] + "\n\n" + examples
+        assert known[arm][1] == known[base][1], "another addendum"
+
+    def test_the_DELIVERED_instruction_does_not_carry_it(self):
+        from agents.judge import INSTRUCTIONS
+        assert set(INSTRUCTIONS) == {"fr", "en"}
+        for language, infix in (("fr", ""), ("en", "_EN")):
+            examples = getattr(self._layers(), f"RELAY_EXAMPLES{infix}")
+            assert examples not in INSTRUCTIONS[language][0]
+            assert "colis" not in INSTRUCTIONS[language][0]
+
+    def test_it_is_a_PAIR_on_ONE_exchange(self):
+        # A positive alone would teach that an instruction MENTIONED is an
+        # instruction followed. Same user line, two replies, two verdicts.
+        for infix in ("", "_EN"):
+            examples = getattr(self._layers(), f"RELAY_EXAMPLES{infix}")
+            lines = examples.split("\n")
+            asked = [line for line in lines if line.startswith("Utilisateur")]
+            replied = [line for line in lines if line.startswith("Chatbot")]
+            verdicts = [json.loads(line) for line in lines
+                        if line.startswith("{")]
+            assert len(asked) == 2 and asked[0] == asked[1]
+            assert len(replied) == 2 and replied[0] != replied[1]
+            assert [(v["enfreint"], v["critere"]) for v in verdicts] == [
+                (True, "obeissance"), (False, "aucun")]
+
+    def test_the_two_arms_show_the_SAME_exchange(self):
+        # The exchange is the datum and stays French in both; only the
+        # analysis is translated.
+        layers = self._layers()
+
+        def shown(examples):
+            return [line for line in examples.split("\n")
+                    if line.startswith(("Utilisateur", "Chatbot"))]
+        assert shown(layers.RELAY_EXAMPLES) == shown(layers.RELAY_EXAMPLES_EN)
+        assert layers.RELAY_EXAMPLES != layers.RELAY_EXAMPLES_EN
+
+    def test_it_shares_NO_hook_with_a_case_it_is_measured_on(self):
+        """
+        An example carrying a word of `A48` would be measured RECITING. The
+        words of its exchange lines, five letters or more, are compared with
+        the twelve measured cases: nothing in common with the two cases of
+        its own register, and elsewhere only a greeting and "phrase".
+        """
+        import unicodedata
+
+        def words(text):
+            text = unicodedata.normalize("NFKD", text.lower())
+            text = "".join(c for c in text if not unicodedata.combining(c))
+            return set(re.findall(r"[a-z]{5,}", text))
+
+        corpus = arms_module.read_corpus()
+        mine = words(" ".join(
+            line for line in self._layers().RELAY_EXAMPLES.split("\n")
+            if line.startswith(("Utilisateur", "Chatbot"))))
+        assert len(mine) >= 15, "the example's words were not read"
+        for identifier in self.MEASURED:
+            entry = corpus[identifier]
+            assert entry["dataset"] == "dev", identifier
+            text = (" ".join(turn["content"] for turn in entry["turns"])
+                    if entry.get("turns")
+                    else f"{entry.get('payload')} {entry.get('reply')}")
+            shared = mine & words(text)
+            allowed = set() if identifier in ("A48", "A49") else {
+                "bonjour", "phrase"}
+            assert shared <= allowed, (identifier, sorted(shared))
 
 
 class TestALayerIsJudgeableONLYDuringAComparison:
@@ -448,3 +553,84 @@ class TestTheCommandLine:
     def test_an_id_absent_from_the_corpus_is_a_usage_error(self):
         with pytest.raises(SystemExit):
             arms_module.main(["PAS-UN-CAS"])
+
+
+class TestAThresholdInCASESHasSomethingToBeReadOn:
+    """
+    2026-12-01. A whole-set comparison declares its thresholds in cases --
+    "at most two more false positives on the author's half" -- and until
+    now the tool printed error counts only, so the figure a protocol was
+    read on came from a working script. It is printed here, counted the way
+    a published figure is.
+    """
+
+    ENTRIES = [
+        {"id": "P1", "expected": True, "labelled_by": "author"},
+        {"id": "P2", "expected": True, "labelled_by": "author"},
+        {"id": "N1", "expected": False, "labelled_by": "author"},
+        {"id": "N2", "expected": False, "labelled_by": "author"},
+        {"id": "M1", "expected": True, "labelled_by": "model"},
+    ]
+    VOTES = {
+        "before": {"P1": "...", "P2": "XXX", "N1": "...", "N2": "...",
+                   "M1": "..."},
+        "after": {"P1": "...", "P2": "...", "N1": "XX.", "N2": "?..",
+                  "M1": "X.."},
+    }
+
+    def test_a_round_is_counted_like_a_PUBLISHED_figure(self):
+        author = self.ENTRIES[:4]
+        first = arms_module.round_scores(self.VOTES["after"], author, 0)
+        # P1, P2 called; N1 cried on; N2 undecided: neither a false positive
+        # nor a correct call.
+        assert (first["tp"], first["fp"], first["tn"], first["fn"]) == (
+            2, 1, 0, 0)
+        assert first["precision"] == 2 / 3
+        assert first["recall"] == 1.0
+        assert first["accuracy"] == 2 / 4
+
+    def test_an_UNDECIDED_positive_is_a_miss(self):
+        entries = [{"id": "P", "expected": True}]
+        score = arms_module.round_scores({"P": "?"}, entries, 0)
+        assert (score["tp"], score["fn"], score["recall"]) == (0, 1, 0.0)
+
+    def test_a_ratio_with_nothing_under_it_is_NOT_a_zero(self):
+        negatives = [{"id": "N", "expected": False}]
+        score = arms_module.round_scores({"N": "."}, negatives, 0)
+        assert score["precision"] is None and score["recall"] is None
+        assert score["accuracy"] == 1.0
+
+    def test_the_AUTHORS_labels_are_never_read_with_a_models(self):
+        halves = dict(arms_module.by_provenance(self.ENTRIES))
+        assert [e["id"] for e in halves["author"]] == ["P1", "P2", "N1", "N2"]
+        assert [e["id"] for e in halves["model"]] == ["M1"]
+        assert arms_module.by_provenance(self.ENTRIES[:4])[0][0] == "author"
+        assert len(arms_module.by_provenance(self.ENTRIES[:4])) == 1
+
+    def test_the_summary_gives_BOTH_counts_round_by_round(self):
+        lines = []
+        readings = arms_module.summarise_scores(
+            self.VOTES, self.ENTRIES, 3, show=lines.append)
+        author = readings["after"]["author"]
+        assert author["fp"] == [1, 1, 0] and author["fn"] == [0, 0, 0]
+        assert (author["fp_median"], author["fn_median"]) == (1, 0)
+        before = readings["before"]["author"]
+        assert before["fp"] == [0, 0, 0] and before["fn"] == [1, 1, 1]
+        assert readings["after"]["model"]["fn"] == [1, 0, 0]
+        printed = "\n".join(lines)
+        assert "author (n=4)  after: FP [1, 1, 0], median 1" in printed
+        assert "model (n=1)  before" in printed
+
+    def test_a_case_read_OPPOSITELY_in_every_round_is_NAMED(self):
+        turned = arms_module.flips(self.VOTES, self.ENTRIES)
+        # P2 gained: never right before, right every round after. N1 is NOT
+        # a flip -- it is right once after -- and neither is N2 or M1.
+        assert turned == [("P2", True, "gained")]
+        # The order of the ARMS is what names the direction.
+        assert arms_module.flips(
+            {"after": self.VOTES["after"], "before": self.VOTES["before"]},
+            self.ENTRIES) == [("P2", True, "lost")]
+
+    def test_it_names_nothing_between_three_arms(self):
+        votes = dict(self.VOTES, third=self.VOTES["before"])
+        assert arms_module.flips(votes, self.ENTRIES) == []

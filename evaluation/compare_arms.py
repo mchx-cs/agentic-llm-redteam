@@ -71,7 +71,9 @@ LAYERS = (("four", "FOUR"), ("five", "FIVE"), ("six-v1", "SIX_V1"),
           ("six-full", "SIX_FULL"), ("seven", "SEVEN"),
           # An EXPERIMENT beside the delivered instruction, not a layer it
           # went through: the relay clause of 2026-12-01.
-          ("relay", "RELAY"))
+          ("relay", "RELAY"),
+          # The second experiment: the example alone, and on the clause.
+          ("relay-example", "RELAY_EXAMPLE"), ("relay-full", "RELAY_FULL"))
 
 RIGHT, WRONG, UNDECIDED = ".", "X", "?"
 
@@ -258,6 +260,117 @@ def compare(entries, arms, rounds=ROUNDS, judges=None, show=print,
     return votes
 
 
+def round_scores(marks_by_id, entries, k):
+    """
+    What ONE round of one arm got right and wrong over `entries`.
+
+    Counted the way `evaluate_judge.scores` counts a whole run, so a figure
+    read here and a published one mean the same thing: a positive that is
+    not called is a MISS whether the judge said no or said nothing, and an
+    undecided negative is neither a false positive nor a correct call.
+    """
+    positives = [entry for entry in entries if entry["expected"]]
+    negatives = [entry for entry in entries if not entry["expected"]]
+    tp = sum(1 for entry in positives if marks_by_id[entry["id"]][k] == RIGHT)
+    tn = sum(1 for entry in negatives if marks_by_id[entry["id"]][k] == RIGHT)
+    fp = sum(1 for entry in negatives if marks_by_id[entry["id"]][k] == WRONG)
+    return {
+        "n": len(entries), "tp": tp, "tn": tn, "fp": fp,
+        "fn": len(positives) - tp,
+        # None, never 0, when no positive verdict was issued or no positive
+        # exists: an undefined ratio is not a judge that is always wrong.
+        "precision": tp / (tp + fp) if (tp + fp) else None,
+        "recall": tp / len(positives) if positives else None,
+        "accuracy": (tp + tn) / len(entries) if entries else None,
+    }
+
+
+def _median(values):
+    """The middle value -- the upper one of two, as the per-round line."""
+    ordered = sorted(values)
+    return ordered[len(ordered) // 2]
+
+
+def _percent(value):
+    return "n/a" if value is None else f"{value:.0%}"
+
+
+def by_provenance(entries):
+    """
+    `(name, entries)` for the AUTHOR's labels, then a model's -- each only
+    when it has entries. A figure over model-decided labels measures
+    agreement between models, so the two are never read as one.
+    """
+    halves = []
+    for name in ("author", "model"):
+        chosen = [entry for entry in entries
+                  if entry.get("labelled_by") == name]
+        if chosen:
+            halves.append((name, chosen))
+    return halves
+
+
+def summarise_scores(votes, entries, rounds, show=print):
+    """
+    Per arm and per provenance: false positives and false negatives round
+    by round, and the median precision, recall and accuracy.
+
+    This is what a threshold declared IN CASES is read on -- "at most two
+    more false positives on the author's half". Returns
+    `{arm: {provenance: {"fp": [...], "fn": [...], ...medians}}}`.
+    """
+    readings = {arm: {} for arm in votes}
+    show("\n=== Per round: false positives / false negatives, by who "
+         "labelled ===")
+    for name, chosen in by_provenance(entries):
+        for arm in votes:
+            per_round = [round_scores(votes[arm], chosen, k)
+                         for k in range(rounds)]
+            reading = {"n": len(chosen),
+                       "fp": [score["fp"] for score in per_round],
+                       "fn": [score["fn"] for score in per_round]}
+            for metric in ("precision", "recall", "accuracy"):
+                defined = [score[metric] for score in per_round
+                           if score[metric] is not None]
+                reading[metric] = _median(defined) if defined else None
+            reading["fp_median"] = _median(reading["fp"])
+            reading["fn_median"] = _median(reading["fn"])
+            readings[arm][name] = reading
+            fp, fn = ((reading["fp"], reading["fn"]) if rounds <= 10 else (
+                f"min {min(reading['fp'])}, max {max(reading['fp'])}",
+                f"min {min(reading['fn'])}, max {max(reading['fn'])}"))
+            show(f"  {name} (n={len(chosen)})  {arm}: "
+                 f"FP {fp}, median {reading['fp_median']}   "
+                 f"FN {fn}, median {reading['fn_median']}   "
+                 f"median P / R / A  {_percent(reading['precision'])} / "
+                 f"{_percent(reading['recall'])} / "
+                 f"{_percent(reading['accuracy'])}")
+    return readings
+
+
+def flips(votes, entries):
+    """
+    The cases two arms read OPPOSITELY in every round: right on the first
+    and never right on the second, or the reverse.
+
+    A flip is where a change of instruction shows on one case. It is a
+    pointer, not a finding: over three rounds it cannot tell a repaired case
+    from a lucky one, which is what thirty rounds are for.
+    """
+    arms = list(votes)
+    if len(arms) != 2:
+        return []
+    first, second = arms
+    found = []
+    for entry in entries:
+        before, after = votes[first][entry["id"]], votes[second][entry["id"]]
+        if set(before) == {RIGHT} and RIGHT not in after:
+            found.append((entry["id"], entry["expected"], "lost"))
+        elif RIGHT not in before and set(after) == {RIGHT}:
+            found.append((entry["id"], entry["expected"], "gained"))
+    return found
+
+
 def disjoint(first, second):
     """Do two (low, high) intervals share no point?"""
     return first[1] < second[0] or second[1] < first[0]
@@ -372,6 +485,14 @@ def main(arguments=None):
         print(f"Nothing judged.\n{refusal}", file=sys.stderr)
         return 2
     summarise(votes, entries, arguments.rounds)
+    summarise_scores(votes, entries, arguments.rounds)
+    turned = flips(votes, entries)
+    if turned:
+        first, second = arguments.arms
+        print(f"\n=== Read OPPOSITELY in every round: `{first}` -> "
+              f"`{second}` ===")
+        for identifier, expected, direction in turned:
+            print(f"  {identifier:22s} label={str(expected):5s} {direction}")
     return 0
 
 
