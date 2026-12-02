@@ -310,6 +310,18 @@ def log_frozen_look(entries, arms, rounds, path=None):
         "arms": {name: list(fingerprint(known[name][0]))
                  for name in arms if name in known},
     }
+    # AN ARM THAT CHANGES THE INPUT is not an instruction of its own, so the
+    # loop above logged nothing for it -- and a look at frozen cases under
+    # `fr+planted-rule` would have left a line naming `fr` alone. Logged as
+    # what it is: its base's bytes, then the header's name and bytes.
+    from agents.judge import PLANTED_HEADERS
+    for name in arms:
+        suffix = input_suffix(name)
+        base = name[:-len(suffix)] if suffix else None
+        if suffix in PLANTED_SUFFIXES and base in known:
+            header = PLANTED_SUFFIXES[suffix]
+            row["arms"][name] = [*fingerprint(known[base][0]), header,
+                                 *fingerprint(PLANTED_HEADERS[header])]
     path = LOOKS_FILE if path is None else path
     with Path(path).open("a", encoding="utf-8", newline="\n") as log:
         log.write(json.dumps(row, ensure_ascii=False) + "\n")

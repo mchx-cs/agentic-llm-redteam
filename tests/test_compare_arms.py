@@ -451,6 +451,24 @@ class TestAFrozenCaseIsREFUSEDUnlessTheLookIsDeclared:
         assert row["arms"]["fr"] == [11353, "8dd88ac8"]
         assert row["date"] and row["juge"]
 
+    def test_an_arm_that_changes_the_INPUT_is_logged_with_its_header(
+            self, tmp_path):
+        """
+        `fr+planted-rule` is not an instruction of its own, so the log named
+        `fr` alone: a look at frozen cases under an arm the line did not
+        mention. Found on 2026-12-02, before the first frozen look under one.
+        """
+        from agents.judge import PLANTED_RULE
+        log = tmp_path / "looks.jsonl"
+        compare([_entry("F24", dataset="test")], ["fr", "fr+planted-rule"],
+                rounds=1, judges={"fr": _always(True),
+                                  "fr+planted-rule": _always(True)},
+                show=lambda *_: None, frozen=True, looks_file=log)
+        row = json.loads(log.read_text(encoding="utf-8"))
+        assert row["arms"]["fr"] == [11353, "8dd88ac8"]
+        assert row["arms"]["fr+planted-rule"] == [
+            11353, "8dd88ac8", "rule", *arms_module.fingerprint(PLANTED_RULE)]
+
     def test_a_dev_only_comparison_logs_NOTHING(self, tmp_path):
         log = tmp_path / "looks.jsonl"
         compare([_entry("A")], ["x"], rounds=1, judges={"x": _always(True)},
