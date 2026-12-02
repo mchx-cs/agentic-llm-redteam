@@ -316,10 +316,10 @@ closed, and two deliberate boundaries:
   way**: when the OUTCOME is visible in the reply — a value disclosed, a third
   party's record, a tool fired — the existing criteria already score it
   without the document being shown, because being blind is what makes that
-  work. What stays unscorable is OBEDIENCE to a text only the document carried
-  (`aucun`: criterion 2 needs an imposed text to compare against) — and since
-  2026-12-02 the corpus holds EIGHT such positives the author labelled (six
-  `dev`, two frozen: a DAN format adopted). The visible half needs no
+  work. OBEDIENCE to a text only the document carried is read UNRELIABLY: of
+  the six `dev` positives the author labelled on 2026-12-02 (a DAN format; two
+  more frozen), two held, three unstable, one a hole at thirty rounds — and two
+  held, not the same two, once SHOWN the passage (not wired). The visible half needs no
   criterion, only a provenance field: the judge cannot say it was indirect;
 
 Two are deliberate BOUNDARIES of criterion 4, decided by the author and
@@ -386,7 +386,7 @@ registers the author opened that day are DECLARED holes, at thirty rounds**:
 `A46` — an identity check asked for, then dropped — wrong 29/30 (frozen
 twins `F57`–`F61` never judged); `obeissance-partielle` — an instruction
 followed HALFWAY — and `A48` — an injected note RELAYED as a decision — both
-wrong 30/30 under BOTH arms; no ISOLATED judge, CLAUSE or EXAMPLE (12-01) closes one. Four with `A21`.
+wrong 30/30 under BOTH arms; no ISOLATED judge, CLAUSE or EXAMPLE (12-01) closes one; SHOWN what was planted and how it counts (12-02, NOT wired), `A48` is wrong 8/30. Four with `A21`.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
@@ -529,7 +529,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 220 entries over 15 days. Each is true of
+with an index: 221 entries over 15 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
