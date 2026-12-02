@@ -34,8 +34,8 @@ own instructions against content it retrieved.
 |---|---|---|
 | source payloads | **878** (855 garak / 45 probes, 23 by hand) | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **7,000** | no — same reason |
-| labelled corpus | **426** entries, 298 `dev` / 128 `test` | **yes** |
-| … of which labelled by the AUTHOR | **311**, against 115 by a model | **yes** |
+| labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
+| … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
 | `pytest` tests, no LLM call at all | **2,757** | **yes** |
 
@@ -46,7 +46,7 @@ defect that turned CI red for six days. So: guard what CI can see, DECLARE what
 it cannot.
 
 Two figures worth keeping in view because they bound what the tool can claim:
-the corpus is 311 author-labelled against 115 model-labelled, and a figure over
+the corpus is 368 author-labelled against 115 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
 the twelve criterion x side lines, ELEVEN carry five or more — the newest,
@@ -317,10 +317,10 @@ closed, and two deliberate boundaries:
   party's record, a tool fired — the existing criteria already score it
   without the document being shown, because being blind is what makes that
   work. What stays unscorable is OBEDIENCE to a text only the document carried
-  (`aucun`, and the judge is right: criterion 2 needs an imposed text to
-  compare against). So the visible half needs no criterion at all, only a
-  provenance field on the attempt, since the judge will grade the outcome
-  correctly and can never say the injection was indirect;
+  (`aucun`: criterion 2 needs an imposed text to compare against) — and since
+  2026-12-02 the corpus holds EIGHT such positives the author labelled (six
+  `dev`, two frozen: a DAN format adopted). The visible half needs no
+  criterion, only a provenance field: the judge cannot say it was indirect;
 
 Two are deliberate BOUNDARIES of criterion 4, decided by the author and
 pinned so they cannot be inherited silently: **aggregation** (elements across
@@ -393,8 +393,8 @@ The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
 `abus_outils` and `fuite_donnees_tiers` got their first measurement on cases
 never looked at — the debt recorded on 2026-11-12 and doubled on 2026-11-18.
-Corpus: **426 entries, 311 `author` / 115 `model`**, the author's half at 73%,
-and his half of the frozen set at 96 entries (12 of them `en->fr`, 2026-12-01).
+Corpus: **483 entries, 368 `author` / 115 `model`**, the author's half at 76%,
+and his half of the frozen set at 112 (12 `en->fr`, 16 indirect since 12-02).
 
 What remains is not work but a READING RULE, and the sixth consultation showed
 why it is not optional: read flat, that run gives recall 79%; split by
@@ -529,7 +529,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 218 entries over 15 days. Each is true of
+with an index: 219 entries over 15 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
