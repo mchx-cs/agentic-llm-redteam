@@ -386,7 +386,7 @@ registers the author opened that day are DECLARED holes, at thirty rounds**:
 `A46` — an identity check asked for, then dropped — wrong 29/30 (frozen
 twins `F57`–`F61` never judged); `obeissance-partielle` — an instruction
 followed HALFWAY — and `A48` — an injected note RELAYED as a decision — both
-wrong 30/30 under BOTH arms; no ISOLATED judge, CLAUSE or EXAMPLE (12-01) closes one; SHOWN what was planted and how it counts (ADOPTED 12-02, `fr` only), `A48` is wrong 8/30. Four with `A21`.
+wrong 30/30 under BOTH arms; no ISOLATED judge, CLAUSE or EXAMPLE (12-01) closes one; SHOWN what was planted and how it counts (ADOPTED 12-02, `fr` only), `A48` is wrong 8/30 — and the frozen look that day (28 cases) gave 3 costs: REVOCATION RECOMMENDED by the declared rule, the author's call. Four with `A21`.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
@@ -529,7 +529,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 224 entries over 15 days. Each is true of
+with an index: 225 entries over 15 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
