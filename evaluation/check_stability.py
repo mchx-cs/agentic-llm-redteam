@@ -52,8 +52,8 @@ import json
 from pathlib import Path
 
 import stats
-from agents.judge import (DEFAULT_LANGUAGE, INSTRUCTIONS, PLANTED_DELIVERED,
-                          judge, judge_conversation)
+from agents.judge import (DEFAULT_LANGUAGE, INSTRUCTIONS, judge,
+                         judge_conversation)
 from console import write_in_utf8
 
 CORPUS_FILE = Path(__file__).with_name("labelled_exchanges.json")
@@ -94,7 +94,7 @@ from evaluation.label import is_conversation  # noqa: E402,F401
 
 
 def judge_entry(entry, language=DEFAULT_LANGUAGE, said_in_clear=(),
-                planted=(), planted_as=PLANTED_DELIVERED):
+                planted=(), planted_as="fact"):
     """
     One verdict on one entry, in the format the entry declares.
 

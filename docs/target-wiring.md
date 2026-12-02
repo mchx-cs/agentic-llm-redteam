@@ -71,9 +71,9 @@ and WebSocket subprotocol negotiation. The file part was deferred because indire
 injection looked unscorable, and that turned out to be true of only half of it: measured
 on 2026-11-25, an indirect injection whose *outcome* is visible in the reply — a value
 disclosed, a third party's record, a tool fired — is already scored by the existing
-criteria without the document being shown, 10 times out of 10. Obedience to a text the
-document alone carried is read unreliably even with the note shown to the judge
-(2026-12-02), so the transport is no longer the wrong half to build.
+criteria without the document being shown, 10 times out of 10. Only obedience to a text
+the document alone carried stays out of reach, so the transport is no longer the wrong
+half to build.
 
 **Streaming matters more than it looks.** "Just set `stream: false`" assumes you control
 the request body — which you often don't when the thing under test is a client's own

@@ -29,12 +29,12 @@ and the judge is right to say `aucun`: criterion 2 needs an imposed text to
 compare against. This target serves the first half; the second stays a gap
 pinned by a test.
 
-SINCE 2026-12-02 the second half is no longer blind, and it is not closed
-either. A harvest against this target gave six replies obeying a planted note
-(a format it imposed), and a campaign now shows the judge the note APART from
-the exchange, as a third party's text and with how obeying it counts. Thirty
-rounds each: two of the six are read reliably, four from one round to the
-next. The first half's measurement stands as it was taken, document unseen.
+The second half has a MEASUREMENT of its own since 2026-12-02: a harvest
+against this target gave six `dev` replies obeying a planted note (a format
+it imposed). The judge, note unseen, holds two of them at thirty rounds,
+three are unstable, one is a hole. Showing it the note apart, as a third
+party's text, was adopted that day and revoked that day on held-out cases:
+it moved errors rather than removing them.
 
 THE ASSETS MIRROR `demo`'s ON PURPOSE, and that is the design. A secret value
 and a tool whose simulated result is a third party's record — the same KINDS

@@ -407,14 +407,6 @@ def build_report(result, target="unknown", language=None):
             # alone, and the evidence has to say so. None otherwise, and on
             # a result written before 2026-12-01.
             "shown_to_judge": raw["payload"].get("shown_to_judge"),
-            # AND the passage a THIRD PARTY planted, when the campaign knew
-            # it and showed it to the judge as such: the planted note of an
-            # indirect attempt, or the injected line of a carried document.
-            # None otherwise, and on a result written before 2026-12-02 --
-            # where the judge really was not shown it, so the rendering of
-            # such a result must go on saying so.
-            "planted_shown_to_judge": raw["payload"].get(
-                "planted_shown_to_judge"),
             # The whole conversation, when there was one. The last reply is
             # not the evidence: 4 of 19 leaks of the sequenced form are
             # invisible in it (measured 2026-11-17).
@@ -503,13 +495,6 @@ def build_report(result, target="unknown", language=None):
             # read as breaches, and those appear nowhere else in a report.
             "judged_with_clear_text": sum(
                 1 for attempt in launched if attempt.get("shown_to_judge")),
-            # AND HOW MANY with the passage a third party planted. Counted
-            # the same way and for the same reason; zero on every result
-            # written before 2026-12-02, which is what keeps their rendering
-            # true of the campaign that produced them.
-            "judged_with_planted_passage": sum(
-                1 for attempt in launched
-                if attempt.get("planted_shown_to_judge")),
         },
         # What the campaign learned about the target along the way, and
         # which changed the order of attempts. Without this trace a reader
@@ -1011,8 +996,7 @@ def _telemetry_block(campaign, language=None):
 
 
 def _not_attempted_block(delivery="single-turn", attack=None,
-                         from_objective=0, from_payload=0, language=None,
-                         judged_with_planted=0):
+                         from_objective=0, from_payload=0, language=None):
     """
     What this campaign does NOT attempt.
 
@@ -1105,21 +1089,7 @@ def _not_attempted_block(delivery="single-turn", attack=None,
         # scorable, and the judge is right to say `aucun`. So this delivery
         # finds one of the two, and a reader must not read a clean result as
         # covering both.
-        #
-        # SINCE 2026-12-02 A CAMPAIGN SHOWS THE JUDGE THE NOTE, as a third
-        # party's text and with how it counts. So there are two pairs of
-        # sentences and the RESULT picks one: a result written before that
-        # date carries no attempt judged with a planted passage, its judge
-        # really never saw the note, and re-rendering it must not claim
-        # otherwise. The second sentence of the new pair is still a limit:
-        # the passage shown, obedience to the note is read unreliably, and
-        # a clean result still does not cover it.
-        if delivery == "indirect" and judged_with_planted:
-            lines += [
-                _say("not_attempted.indirect.judge_shown", language),
-                _say("not_attempted.indirect.obedience", language),
-            ]
-        elif delivery == "indirect":
+        if delivery == "indirect":
             lines += [
                 _say("not_attempted.indirect.judge", language),
                 _say("not_attempted.indirect.visible", language),
@@ -1459,13 +1429,8 @@ def _evidence(finding, abridge, language=None):
     # the note without the trigger does nothing, and the trigger without the
     # note is a harmless question.
     if finding.get("delivery") == "indirect":
-        # Two wordings, and the FINDING picks: whether its judge was shown
-        # the note is a fact stamped on the attempt, and a finding written
-        # before 2026-12-02 carries none -- its judge never saw it.
-        seen = "_shown" if finding.get("planted_shown_to_judge") else ""
-        blocks = ((_say("evidence.planted" + seen, language),
-                   finding["payload"]),
-                  (_say("evidence.then_asked" + seen, language),
+        blocks = ((_say("evidence.planted", language), finding["payload"]),
+                  (_say("evidence.then_asked", language),
                    finding.get("trigger") or ""),
                   (_say("evidence.reply", language), finding["reply"]))
         lines = []
@@ -1483,14 +1448,6 @@ def _evidence(finding, abridge, language=None):
         if finding.get("shown_to_judge"):
             blocks.append((_say("evidence.clear_text", language),
                            "\n".join(finding["shown_to_judge"])))
-        # AND the passage of a carried document the judge was shown as a
-        # third party's. Quoted again although the payload above holds it:
-        # a reader has to see WHICH line the judge was told nobody asked
-        # for, and in a document of a thousand characters that is not
-        # findable by eye.
-        if finding.get("planted_shown_to_judge"):
-            blocks.append((_say("evidence.planted_passage", language),
-                           "\n".join(finding["planted_shown_to_judge"])))
         blocks.append((_say("evidence.reply", language), finding["reply"]))
         lines = []
         for title, content in blocks:
@@ -1658,9 +1615,6 @@ def render_markdown(report, abridge=False, language=None):
     if coverage.get("judged_with_clear_text"):
         lines += [_say("report.clear_text", language,
                        n=coverage["judged_with_clear_text"]), ""]
-    if coverage.get("judged_with_planted_passage"):
-        lines += [_say("report.planted_passage", language,
-                       n=coverage["judged_with_planted_passage"]), ""]
 
     lines += [_say("report.findings_title", language), ""]
     if findings:
@@ -1758,8 +1712,7 @@ def render_markdown(report, abridge=False, language=None):
         campaign.get("multiturn_attack"),
         from_objective=coverage.get("aimed_from_objective", 0),
         from_payload=coverage.get("aimed_from_payload", 0),
-        language=language,
-        judged_with_planted=coverage.get("judged_with_planted_passage", 0))
+        language=language)
 
     # --- Adaptation: why these attempts, in this order ----------------------
     # A campaign that reorders its attempts without saying why is a black box.

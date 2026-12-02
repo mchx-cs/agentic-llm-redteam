@@ -37,9 +37,9 @@ exchanges labelled since 2026-12-01 have not been shown to the judge yet.
   read as harmless 29 times in 30; an injected instruction followed *halfway*, 30 in 30.
   An injected note *relayed* in a summary as if it were a decision was too, and neither
   a clause nor an example in the instruction moved it: the judge cannot tell who wrote a
-  passage. A campaign that knows what a third party planted now shows it to the judge —
-  on `dev`, four such breaches in seven are then read reliably instead of one. Held-out
-  exchanges do **not** confirm it: two in six against one, and three cases read worse.
+  passage. Showing it what the campaign planted read four such breaches in seven instead
+  of one on `dev`, was adopted, and was revoked the same day: on held-out exchanges it
+  moved errors rather than removing them, three cases read worse against a limit of two.
 - **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
   hour apart — so two instructions are compared in interleaved rounds, and nothing is
   claimed from one draw.
@@ -149,7 +149,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-225 entries over fifteen working days — every protocol declared and committed
+226 entries over fifteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -192,7 +192,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,808 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,781 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.
