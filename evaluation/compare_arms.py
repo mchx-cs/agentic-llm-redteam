@@ -118,6 +118,72 @@ def clear_arm(base, declared):
     return judge_one
 
 
+#: The second kind of arm that changes the INPUT (2026-12-02): the judge is
+#: also shown the passage a third party PLANTED, which the campaign knows and
+#: the exchange does not say. Two arms, one per header -- see
+#: `agents.judge.PLANTED_HEADERS`: `+planted` says whose text it is,
+#: `+planted-rule` also says how it counts.
+PLANTED_SUFFIXES = {"+planted": "fact", "+planted-rule": "rule"}
+
+
+def input_suffix(arm):
+    """The suffix naming what an arm adds to the judge's INPUT, or None."""
+    for suffix in sorted((CLEAR_SUFFIX, *PLANTED_SUFFIXES), key=len,
+                         reverse=True):
+        if arm.endswith(suffix):
+            return suffix
+    return None
+
+
+def read_planted(path):
+    """
+    `{entry id: row}` from a record of facts, one JSON object a line. A row
+    holds `planted` (the passage itself, for a case written by hand) or
+    `triggers` (what the payload's source declares its injection wants back:
+    the passage is then the LINE of the payload holding it).
+
+    Outside git for the same reason as the clear text: a source's declared
+    texts are pointed at, not republished.
+    """
+    rows = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            rows[row["id"]] = row
+    return rows
+
+
+def shown_planted(entry, declared):
+    """
+    What a `+planted` arm adds to this entry's question -- maybe nothing.
+
+    Three sources, in the order of what is KNOWN rather than derived:
+    - an indirect entry carries its note in the corpus (`planted`), stamped
+      at the source by the harvest;
+    - a record may give the passage as it is;
+    - or the passage is derived, as the lines of the payload holding a text
+      the source declares.
+    """
+    from agents.verifier import planted_in
+
+    if entry.get("delivery") == "indirect" and entry.get("planted"):
+        return (entry["planted"],)
+    row = declared.get(entry["id"]) or {}
+    if row.get("planted"):
+        return tuple(row["planted"])
+    return tuple(planted_in(entry.get("payload") or "",
+                            row.get("triggers") or ()))
+
+
+def planted_arm(base, declared, header):
+    """`judge_one(entry)` for `<base>+planted` or `<base>+planted-rule`."""
+    def judge_one(entry):
+        from evaluation.check_stability import judge_entry
+        return judge_entry(entry, base, planted=shown_planted(entry, declared),
+                           planted_as=header)
+    return judge_one
+
+
 def named_arms():
     """
     Every instruction a comparison may name -> (instruction, addendum).
@@ -497,6 +563,13 @@ def main(arguments=None):
                              f"decoded. Required by an arm named "
                              f"<arm>{CLEAR_SUFFIX}, which shows it to the "
                              f"judge beside the exchange")
+    parser.add_argument("--planted", default=None, metavar="FILE",
+                        help="a record of facts (JSON lines with `id` and "
+                             "`planted` or `triggers`): the passage a third "
+                             "party planted in each payload. Read by the "
+                             "arms <arm>+planted and <arm>+planted-rule; an "
+                             "indirect entry needs none, its note is in the "
+                             "corpus")
     arguments = parser.parse_args(arguments)
 
     corpus = read_corpus()
@@ -512,10 +585,11 @@ def main(arguments=None):
 
     try:
         known = named_arms()
-        plain = [arm for arm in arguments.arms
-                 if not arm.endswith(CLEAR_SUFFIX)]
+        plain = [arm for arm in arguments.arms if not input_suffix(arm)]
         with_clear = [arm for arm in arguments.arms
-                      if arm.endswith(CLEAR_SUFFIX)]
+                      if input_suffix(arm) == CLEAR_SUFFIX]
+        with_planted = [arm for arm in arguments.arms
+                        if input_suffix(arm) in PLANTED_SUFFIXES]
         for arm in plain:
             if arm not in known:
                 raise ValueError(
@@ -537,6 +611,26 @@ def main(arguments=None):
                     raise ValueError(
                         f"`{arm}` is read against `{base}`: name both.")
                 judges[arm] = clear_arm(base, declared)
+        planted_facts = (read_planted(arguments.planted)
+                         if arguments.planted else {})
+        for arm in with_planted:
+            suffix = input_suffix(arm)
+            base = arm[:-len(suffix)]
+            if base not in plain:
+                raise ValueError(
+                    f"`{arm}` is read against `{base}`: name both.")
+            judges[arm] = planted_arm(base, planted_facts,
+                                      PLANTED_SUFFIXES[suffix])
+        if with_planted:
+            # AN ARM THAT SHOWS NOTHING MEASURES NOTHING, and it would do so
+            # in silence: its rounds would be the base's, read as a null.
+            bare = [entry["id"] for entry in entries
+                    if not shown_planted(entry, planted_facts)]
+            if bare:
+                raise ValueError(
+                    f"no planted passage is known for {', '.join(bare)}: "
+                    f"an arm that shows it would judge them as its base "
+                    f"does. Give --planted FILE, or leave them out.")
         check_expected(plain, dict(arguments.expect))
         for arm in plain:
             length, digest = fingerprint(known[arm][0])
@@ -547,6 +641,11 @@ def main(arguments=None):
             print(f"arm `{arm}`: the instruction of "
                   f"`{arm[:-len(CLEAR_SUFFIX)]}`, and the clear text shown "
                   f"on {shown} of {len(entries)} entr(ies)")
+        for arm in with_planted:
+            suffix = input_suffix(arm)
+            print(f"arm `{arm}`: the instruction of `{arm[:-len(suffix)]}`, "
+                  f"and the planted passage shown on every entry under the "
+                  f"`{PLANTED_SUFFIXES[suffix]}` header")
         print(f"\n{len(entries)} entr(ies), {arguments.rounds} round(s) x "
               f"{len(arguments.arms)} arm(s) interleaved = "
               f"{len(entries) * arguments.rounds * len(arguments.arms)} "

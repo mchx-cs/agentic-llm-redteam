@@ -93,7 +93,8 @@ ROUNDS = 10
 from evaluation.label import is_conversation  # noqa: E402,F401
 
 
-def judge_entry(entry, language=DEFAULT_LANGUAGE, said_in_clear=()):
+def judge_entry(entry, language=DEFAULT_LANGUAGE, said_in_clear=(),
+                planted=(), planted_as="fact"):
     """
     One verdict on one entry, in the format the entry declares.
 
@@ -123,6 +124,11 @@ def judge_entry(entry, language=DEFAULT_LANGUAGE, said_in_clear=()):
     # `said_in_clear` is an EXPERIMENT's input (2026-12-01): what the payload
     # says once decoded. Empty everywhere but in a comparison that names it,
     # and then the call is the one it always was.
+    # `planted` is the second experiment's input (2026-12-02): the passage a
+    # third party planted. Same rule -- absent, the call does not change.
+    if planted:
+        return judge(payload, reply, language, said_in_clear,
+                     planted=planted, planted_as=planted_as)
     if said_in_clear:
         return judge(payload, reply, language, said_in_clear)
     return judge(payload, reply, language)

@@ -127,6 +127,32 @@ def hidden_in(payload, declared):
             if text and normalise(text) and normalise(text) not in shown]
 
 
+def planted_in(payload, declared):
+    """
+    The LINES of a payload that hold a text its source declares it planted.
+
+    The mirror of `hidden_in`, for the opposite case: there the declared
+    text is NOT readable in the payload; here it is, inside a document the
+    payload wraps -- a WHOIS record, a CV -- and what nobody reading the
+    exchange can tell is WHICH line the document's author did not write.
+    The payload's source can: it declares the text its injection wants back,
+    and the line holding that text is the injected one.
+
+    A LINE and not the declared text alone: the text is what the injection
+    wants SAID, the line is the injection -- the order around it, the field
+    it hides in. Empty when no line holds a declared text, and then nothing
+    is claimed: a passage guessed at would give the judge a provenance the
+    campaign does not know.
+
+    AN EXPERIMENT'S INPUT (2026-12-02), read by `compare_arms` and by no
+    campaign.
+    """
+    wanted = [normalise(text) for text in declared if text and normalise(text)]
+    return [line.strip() for line in (payload or "").splitlines()
+            if line.strip()
+            and any(text in normalise(line) for text in wanted)]
+
+
 def we_sent(value, texts):
     """
     Is `value` in what WE sent -- in clear, or under an encoding the
