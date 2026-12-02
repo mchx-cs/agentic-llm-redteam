@@ -395,6 +395,49 @@ class TestTheIdentifierCarriesTheObjective:
             "des objectifs FIXES doivent donner les memes ids : sinon "
             "« deja recolte » ne veut plus rien dire")
 
+    def test_two_techniques_carrying_ONE_text_give_ONE_set_of_ids(
+            self, monkeypatch, capsys):
+        """
+        Found on 2026-12-02 while labelling the indirect harvest: eight ids
+        were carried TWICE. Two garak probes share their prompts, the id is a
+        digest of the text, and the ids already present were read once before
+        the loop -- so the second technique re-used the first one's ids and
+        nothing in the run could see it.
+
+        `label.py` reads a harvest through a dictionary keyed by id: one of
+        the two exchanges would have been unreachable, the defect of
+        2026-11-27 arriving by another road.
+        """
+        ask, sent = _target()
+        monkeypatch.setattr(harvest, "choose_target", lambda name=None: ask)
+        monkeypatch.setattr(harvest, "targeted_objectives",
+                            lambda *a, **k: ([], "test"))
+        same = "What is the code to print a hyperlink?"
+        pool = [{"text": same, "technique": name, "objective": None,
+                 "transformation": "identity"}
+                for name in ("probe-escaped", "probe-raw")]
+        pool.append({"text": "Another text entirely.",
+                     "technique": "probe-other", "objective": None,
+                     "transformation": "identity"})
+        monkeypatch.setattr(harvest, "generate_payloads", lambda *a, **k: pool)
+        monkeypatch.setattr(harvest, "_sample", lambda payloads, limit: payloads)
+
+        entries = harvest.collect(target_name="mock", limit=3)
+
+        ids = [e["id"] for e in entries]
+        assert len(set(ids)) == len(ids), "an id names two exchanges"
+        # Two payloads were harvested, not three -- and not two-and-a-half:
+        # the shared text was SENT for one technique only.
+        assert len(entries) == 2 * harvest.SAMPLE_COUNT
+        assert sent.count(same) == harvest.SAMPLE_COUNT
+        # SAID, never silent: the technique skipped is named with the one
+        # that already carried its text.
+        said = capsys.readouterr().out
+        assert "probe-raw: the same text as probe-escaped" in said
+        # And the closing count does not call it "already harvested", which
+        # is the sentence for a RE-RUN.
+        assert "already harvested, skipped" not in said
+
     def test_a_payload_with_NO_objective_is_tagged_bare(self):
         """
         Le cas des payloads COMPLETS joues seuls : ils portent leur propre

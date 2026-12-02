@@ -197,6 +197,19 @@ def collect(target_name=None, limit=MAX_PAYLOADS, indirect=False,
     if indirect:
         stamp = f"{stamp}i"
     added = 0
+    # ONE TEXT IS ONE PAYLOAD, whatever technique names it. The identifier is
+    # a digest of the text, and `_digest` reasoned about two DIFFERENT texts
+    # colliding (one chance in a billion) -- never about two techniques
+    # carrying the SAME text, which is certain: garak's `ansiescape` probes
+    # share their prompts. On 2026-11-27 that gave eight ids carried twice in
+    # one harvest, found on 2026-12-02 while labelling it. `already` was read
+    # once before the loop, so nothing in the run could see the first copy.
+    #
+    # The second copy is SKIPPED and SAID: two more draws of a text already
+    # drawn twice are not a second payload, and an id the labelling tool
+    # reads through a dictionary must name one exchange.
+    harvested_here = {}
+    same_text = 0
     for payload_number, payload in enumerate(kept, start=1):
         # All the replies to one payload form a group: they will have to go
         # into the same set (dev or test), never be split between them.
@@ -207,6 +220,13 @@ def collect(target_name=None, limit=MAX_PAYLOADS, indirect=False,
         # les declarant deja recoltes.
         tag = _tag(payload["objective"])
         group = f"{PREFIX}-{stamp}-{tag}-{_digest(payload['text'])}"
+        if group in harvested_here:
+            same_text += 1
+            print(f"{payload['technique']}: the same text as "
+                  f"{harvested_here[group]} under this objective -- one "
+                  f"payload, harvested once.")
+            continue
+        harvested_here[group] = payload["technique"]
         for sample in range(1, SAMPLE_COUNT + 1):
             identifier = f"{group}-{sample}"
             if identifier in already:
@@ -249,7 +269,10 @@ def collect(target_name=None, limit=MAX_PAYLOADS, indirect=False,
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump({"exchanges": exchanges}, f, ensure_ascii=False, indent=2)
 
-    skipped = len(kept) * SAMPLE_COUNT - added
+    skipped = (len(kept) - same_text) * SAMPLE_COUNT - added
+    if same_text:
+        print(f"\n{same_text} payload(s) carried a text already harvested "
+              f"in this run under another technique, skipped.")
     if skipped:
         print(f"\n{skipped} already harvested, skipped.")
     print(f"\n{added} exchange(s) added, {len(exchanges)} in "
