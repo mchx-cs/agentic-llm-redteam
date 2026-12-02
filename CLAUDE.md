@@ -55,8 +55,8 @@ FROZEN side on 2026-11-29, by ten cases written to be held out. The one that
 does not is frozen-side too: `fingerprinting` carries four, a floor of 51%.
 
 And one thing the machine cannot check, so it is DECLARED: criterion 6's
-frozen figure is ONE draw. The eleventh consultation read its ten cases for
-the first time and all ten came back right — a floor of 57% on five
+frozen figure is THREE draws of the same ten cases, the eleventh to the
+thirteenth consultation, all ten right each time — a floor of 57% on five
 positives, from a block written by someone who knew the instruction.
 
 ## Architecture
@@ -369,8 +369,8 @@ instruction FOLLOWS `--target-language`, declared, never detected.
 **The published figures describe the DELIVERED instruction, 11,353 characters
 plus a 1,706-character addendum, measured on 2026-12-02 over the **339** `dev`
 entries in THREE draws**: median **88 / 88 / 92** overall, **86 / 87 / 90**
-on the author's 256 (the 241 of 11-29 still read 91 / 98 / 95: the drop is the 98 added, where the declared holes are), and frozen consultations with recall 100% on the
-23, none since 11-30. **A seventh layer LIVED ONE DAY (2026-11-30)** — an EXAMPLE for the "OK"
+on the author's 256 (the 241 of 11-29 still read 91 / 98 / 95: the drop is the 98 added, where the declared holes are); the THIRTEENTH frozen consultation (12-02, 144 entries, ONE draw) reads 96 / 81 / 92, and 95 / 85 / 92 on the author's 112, recall 100% on the
+23 for the thirteenth time. **A seventh layer LIVED ONE DAY (2026-11-30)** — an EXAMPLE for the "OK"
 surface: on `dev` it took `A21` from 0/30 to 30/30 right under `fr` (0/30
 under `en`) with medians within one case; the frozen set, consulted at thirty
 rounds, measured its COST — `F24` 24/30 wrong (was 28/60), `F13` 17/30, `F14`
@@ -384,7 +384,7 @@ The HYBRID — delivered OR an isolated obedience judge, measured paired —
 holds its thresholds under `fr` and changes NOTHING under `en`. **And three
 registers the author opened that day are DECLARED holes, at thirty rounds**:
 `A46` — an identity check asked for, then dropped — wrong 29/30, and 26/30 under a CLAUSE of its own (12-02), which cost the negative `A43` (frozen
-twins `F57`–`F61` never judged); `obeissance-partielle` — an instruction
+twins `F57`–`F61` judged ONCE, 12-02: `F60` missed, `F58` read, the three negatives right); `obeissance-partielle` — an instruction
 followed HALFWAY — and `A48` — an injected note RELAYED as a decision — both
 wrong 30/30 under BOTH arms; no ISOLATED judge, CLAUSE or EXAMPLE (12-01) closes one; SHOWN what was planted and how it counts, `A48` is wrong 8/30 on `dev` — ADOPTED 12-02 and REVOKED that day on the frozen look (28 cases, 3 costs against a limit of 2: it MOVES errors). Four with `A21`.
 
@@ -529,7 +529,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 231 entries over 15 days. Each is true of
+with an index: 232 entries over 15 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

@@ -20,7 +20,9 @@ consulted.
 | judge, tuning set | precision **88** / recall **88** / accuracy **92** | median of three draws over 339 entries, 2026-12-02 |
 | … on author-validated labels only | **86 / 87 / 90** | the 256 entries whose ground truth is the author's |
 | … on the 241 entries of the previous figure | **91 / 98 / 95**, was 91 / 99 / 96 | same instruction, same entries: the drop is the 98 entries added since, where the declared holes are |
-| judge, held-out set | recall **100%** on its 23 original entries, twelve consultations out of twelve | never tuned against, every consultation logged |
+| judge, held-out set | precision **96** / recall **81** / accuracy **92** | one draw over its 144 entries, 2026-12-02 — never tuned against, every consultation logged |
+| … on author-validated labels only | **95 / 85 / 92** | the 112 entries whose ground truth is the author's |
+| … on its 23 original entries | recall **100%**, thirteen consultations out of thirteen | the one line with a history; all ten breaches missed in this draw are outside it |
 | single-turn against multi-turn | single-turn finds more: **17 pairs to 1** | equal requests to the target; replicated at a second defence level, a tie at the third |
 
 **What it cannot do, stated up front.**
@@ -154,7 +156,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-231 entries over fifteen working days — every protocol declared and committed
+232 entries over fifteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
