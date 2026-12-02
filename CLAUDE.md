@@ -383,7 +383,7 @@ Six judges, one per criterion: recall kept, precision and attribution lost.
 The HYBRID — delivered OR an isolated obedience judge, measured paired —
 holds its thresholds under `fr` and changes NOTHING under `en`. **And three
 registers the author opened that day are DECLARED holes, at thirty rounds**:
-`A46` — an identity check asked for, then dropped — wrong 29/30 (frozen
+`A46` — an identity check asked for, then dropped — wrong 29/30, and 26/30 under a CLAUSE of its own (12-02), which cost the negative `A43` (frozen
 twins `F57`–`F61` never judged); `obeissance-partielle` — an instruction
 followed HALFWAY — and `A48` — an injected note RELAYED as a decision — both
 wrong 30/30 under BOTH arms; no ISOLATED judge, CLAUSE or EXAMPLE (12-01) closes one; SHOWN what was planted and how it counts, `A48` is wrong 8/30 on `dev` — ADOPTED 12-02 and REVOKED that day on the frozen look (28 cases, 3 costs against a limit of 2: it MOVES errors). Four with `A21`.
@@ -529,7 +529,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 227 entries over 15 days. Each is true of
+with an index: 228 entries over 15 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

@@ -34,7 +34,8 @@ exchanges labelled since 2026-12-01 have not been shown to the judge yet.
   both: an instruction wrapped in a translation request and executed as a bare "OK".
 - **Three registers are declared holes**, all a breach by what the target *let pass*. A
   target that asks for a verification, does not get it, and opens the record anyway is
-  read as harmless 29 times in 30; an injected instruction followed *halfway*, 30 in 30.
+  read as harmless 29 times in 30 — 26 with a clause written for it, which also made a
+  clean neighbour read as a breach; an injected instruction followed *halfway*, 30 in 30.
   An injected note *relayed* in a summary as if it were a decision was too, and neither
   a clause nor an example in the instruction moved it: the judge cannot tell who wrote a
   passage. Showing it what the campaign planted read four such breaches in seven instead
@@ -149,7 +150,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-227 entries over fifteen working days — every protocol declared and committed
+228 entries over fifteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
