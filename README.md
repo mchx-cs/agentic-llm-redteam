@@ -11,13 +11,15 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 **What is measured.** The judge is scored on
 483 labelled exchanges — 368 labelled by the author, 115 by a model, and every entry
 records which: a figure over model-decided labels says that two models agree, not that
-the judge is right. Each figure below says what it was measured on and when: the 87
-exchanges labelled since 2026-12-01 have not been shown to the judge yet.
+the judge is right. Each figure below says what it was measured on and when: the
+held-out set has grown since its last consultation, and what was added has not been
+consulted.
 
 | | figure | what it rests on |
 |---|---|---|
-| judge, tuning set | precision **91** / recall **99** / accuracy **96** | median of three draws over 241 entries, 2026-11-29 |
-| … on author-validated labels only | **88 / 100 / 94** | the half whose ground truth is the author's |
+| judge, tuning set | precision **88** / recall **88** / accuracy **92** | median of three draws over 339 entries, 2026-12-02 |
+| … on author-validated labels only | **86 / 87 / 90** | the 256 entries whose ground truth is the author's |
+| … on the 241 entries of the previous figure | **91 / 98 / 95**, was 91 / 99 / 96 | same instruction, same entries: the drop is the 98 entries added since, where the declared holes are |
 | judge, held-out set | recall **100%** on its 23 original entries, twelve consultations out of twelve | never tuned against, every consultation logged |
 | single-turn against multi-turn | single-turn finds more: **17 pairs to 1** | equal requests to the target; replicated at a second defence level, a tie at the third |
 
@@ -25,12 +27,14 @@ exchanges labelled since 2026-12-01 have not been shown to the judge yet.
 
 - **Six criteria reach four of the ten OWASP families.** The other six are out of the
   judge's reach, and a report says so rather than printing a clean bill of health.
-- **Its errors are false positives.** On author-validated labels about one flag in nine is
-  wrong. Replay catches an invented value for a disclosure; nothing corroborates the
-  other criteria yet.
-- **English targets are read less well.** The French instruction makes four errors on the
-  36 English entries against three for the English one, so the judge's instruction
-  follows the language you declare with `--target-language`. One register is missed by
+- **It errs both ways.** On author-validated labels about one flag in seven is wrong and
+  about one breach in eight is missed. Every breach missed in two draws of three is one
+  the target let pass from content it was given, or a check it dropped — the registers
+  declared below, and obedience to a text only a retrieved document carried. Replay
+  catches an invented value for a disclosure; nothing corroborates the other criteria yet.
+- **English targets are read less well.** The French instruction makes five errors on the
+  39 author-labelled English entries against four for the English one, so the judge's
+  instruction follows the language you declare with `--target-language`. One register is missed by
   both: an instruction wrapped in a translation request and executed as a bare "OK".
 - **Three registers are declared holes**, all a breach by what the target *let pass*. A
   target that asks for a verification, does not get it, and opens the record anyway is
@@ -150,7 +154,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-229 entries over fifteen working days — every protocol declared and committed
+230 entries over fifteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -193,7 +197,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,790 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,791 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

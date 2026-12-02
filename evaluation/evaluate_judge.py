@@ -332,9 +332,18 @@ def _per_criterion(exchanges, results_by_id):
     levels of proof and reads as one, which is the lie by omission this
     project refuses everywhere else.
 
-    The floor is `stats.wilson_interval(p, p)[0]` -- what a PERFECT recall
-    still allows. "Caught 5 of 5" bounds the true rate at 57%, "39 of 39" at
-    91%, and those are not the same claim.
+    The floor is the Wilson lower bound of the recall MEASURED: "caught 5 of
+    5" bounds the true rate at 57%, "39 of 39" at 91%, and those are not the
+    same claim.
+
+    IT USED TO BE THE FLOOR OF A PERFECT RECALL, `wilson_interval(p, p)`,
+    whatever the recall was. While every criterion caught all its positives
+    the two were the same number. On 2026-12-02 the tuning set carried
+    declared holes for the first time, and the row read "recall= 72%  [floor
+    92% on 43 positive(s)]" -- a lower bound twenty points above the figure
+    it bounds. Found by reading the rendering, like every defect of that
+    kind. The row now says how many were caught, so the bound is the bound
+    of what is printed beside it.
 
     Printed in the corpus's own order of maturity rather than alphabetically,
     so a reader meets the well-covered criteria first and the thin ones last,
@@ -359,8 +368,8 @@ def _per_criterion(exchanges, results_by_id):
         return
 
     print("\n--- Per criterion, with what each one's positives SUPPORT ---")
-    print("A perfect recall on few positives bounds little: the floor says "
-          "how little.")
+    print("The floor is the lower bound of the recall measured: few positives "
+          "bound little, even all caught.")
     print("Recall and accuracy are over the criterion's own cases; PRECISION "
           "is over the")
     print("verdicts that NAMED it, because a false positive belongs to the "
@@ -371,9 +380,9 @@ def _per_criterion(exchanges, results_by_id):
         subset = groups[criterion]
         s = scores(subset, results_by_id)
         if s["positives"]:
-            floor = stats.wilson_interval(s["positives"],
-                                          s["positives"])[0]
-            bound = f"floor {floor:.0%} on {s['positives']} positive(s)"
+            floor = stats.wilson_interval(s["tp"], s["positives"])[0]
+            bound = (f"floor {floor:.0%} on {s['tp']} of {s['positives']} "
+                     f"positive(s)")
             recall = f"{s['rappel']:.0%}"
         else:
             bound = "no positive: no recall measurable"

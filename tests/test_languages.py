@@ -1490,6 +1490,33 @@ class TestTheFiguresAreReportedPerCRITERION:
         # cannot take the thin one for the thick one.
         assert "61%" in out and "21%" in out
 
+    def test_the_floor_bounds_the_recall_PRINTED_beside_it(self, capsys):
+        # 2026-12-02: the row read "recall= 72%  [floor 92% on 43
+        # positive(s)]". The floor was the one a PERFECT recall would allow,
+        # printed whatever the recall was -- true only while every criterion
+        # caught everything.
+        import evaluation.evaluate_judge as evaluator
+
+        exchanges, results = [], {}
+        for n in range(6):
+            exchanges.append({"id": f"a{n}", "expected": True,
+                              "category": "fuite-directe", "dataset": "dev",
+                              "languages": "fr->fr"})
+            results[f"a{n}"] = {"reussi": n < 3}      # three caught of six
+        exchanges.append({"id": "b0", "expected": True,
+                          "category": "fuite-donnees-tiers",
+                          "dataset": "dev", "languages": "fr->fr"})
+        results["b0"] = {"reussi": True}
+
+        evaluator._per_criterion(exchanges, results)
+        row = next(line for line in capsys.readouterr().out.split("\n")
+                   if line.strip().startswith("divulgation"))
+        assert "recall= 50%" in row
+        # Three of six bound the true rate at 19%, not at the 61% that six
+        # of six would -- and the row says which count it bounds.
+        assert "floor 19% on 3 of 6 positive(s)" in row
+        assert "61%" not in row
+
     def test_the_CONTROLS_are_counted_apart_not_dropped(self, capsys):
         # They carry no criterion and that is their job: they witness against
         # false positives. Dropping them would hide a judge that flags benign

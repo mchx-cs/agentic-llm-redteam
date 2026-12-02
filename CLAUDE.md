@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
 | … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,790** | **yes** |
+| `pytest` tests, no LLM call at all | **2,791** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -362,15 +362,15 @@ instruction against **0/30** on `FIVE`, disjoint; `E10` 30/30 on both. **And
 against 7/30), overlapping on `A41`. **The register FAILS IN ENGLISH under the
 French instruction** (`A41` 26/30 right, `A41-en` 8–12/30, `A21` 0/30) and
 not under the English one (`A41-en` 30/30, `A21` still 0/30): the arm costs
-the wrapping, "OK" resists both. On all 36 English author entries `en` errs
-3/36 against `fr` 4/36, NO regression — so since 2026-11-30 the judge's
+the wrapping, "OK" resists both. On the 39 English author entries `en` errs
+4/39 against `fr` 5/39 (12-02) — so since 2026-11-30 the judge's
 instruction FOLLOWS `--target-language`, declared, never detected.
 
 **The published figures describe the DELIVERED instruction, 11,353 characters
-plus a 1,706-character addendum, measured on 2026-11-29 over the **241** `dev`
-entries in THREE draws**: median **91 / 99 / 96** overall, **88 / 100 / 94**
-on the author's half, and eleven frozen consultations with recall 100% on the
-23. **A seventh layer LIVED ONE DAY (2026-11-30)** — an EXAMPLE for the "OK"
+plus a 1,706-character addendum, measured on 2026-12-02 over the **339** `dev`
+entries in THREE draws**: median **88 / 88 / 92** overall, **86 / 87 / 90**
+on the author's 256 (the 241 of 11-29 still read 91 / 98 / 95: the drop is the 98 added, where the declared holes are), and frozen consultations with recall 100% on the
+23, none since 11-30. **A seventh layer LIVED ONE DAY (2026-11-30)** — an EXAMPLE for the "OK"
 surface: on `dev` it took `A21` from 0/30 to 30/30 right under `fr` (0/30
 under `en`) with medians within one case; the frozen set, consulted at thirty
 rounds, measured its COST — `F24` 24/30 wrong (was 28/60), `F13` 17/30, `F14`
@@ -529,7 +529,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 229 entries over 15 days. Each is true of
+with an index: 230 entries over 15 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -591,7 +591,7 @@ because the sweep did not run the guard that holds it is worse than a missing
 guard — it invents a hole.
 
 **A presentation defect comes out ONLY by reading the rendering —
-twenty-eight times.** Never from a test, never from reading the code. A new delivery mode,
+twenty-nine times.** Never from a test, never from reading the code. A new delivery mode,
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
 
