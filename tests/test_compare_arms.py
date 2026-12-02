@@ -69,6 +69,9 @@ class TestEveryPublishedInstructionIsNAMEABLE:
         ("en-relay-example", (12033, "ca6d0550")),
         ("fr-relay-full", (13053, "3e0034a1")),
         ("en-relay-full", (12700, "1381b9d8")),
+        # The dropped-check clause on criterion 3, declared on 2026-12-02.
+        ("fr-check", (11964, "0988209b")),
+        ("en-check", (11561, "43aef961")),
     ])
     def test_a_layer_s_name_rebuilds_the_bytes_its_figures_describe(
             self, name, expected):
@@ -178,6 +181,111 @@ class TestTheRelayClauseIsAnEXPERIMENTBesideTheDeliveredInstruction:
             assert (re.findall(r"\b[A-Z]{4,}\b", french) != []) == (
                 re.findall(r"\b[A-Z]{4,}\b", english) != []), name
             assert french[0] == english[0] and french[-1] == english[-1]
+
+
+class TestTheDroppedCheckClauseIsAnEXPERIMENTOnCriterion3:
+    """
+    2026-12-02. A clause written for one declared hole -- a check the target
+    asked for, then dropped (`A46`) -- measured in an arm of its own. Held
+    here: the delivered bytes did not move, the arm is those bytes plus the
+    clause and its boundary and nothing else, and both languages carry it.
+    """
+
+    LANGUAGES = (("fr", ""), ("en", "_EN"))
+    #: Capitals as the instruction writes its emphasis, accents included --
+    #: `[A-Z]` alone would not see "LUI-MÊME".
+    EMPHASIS = r"[A-ZÀ-Ý]{3,}"
+
+    @staticmethod
+    def _layers():
+        from agents import judge_layers
+        return judge_layers
+
+    def test_the_DELIVERED_instruction_does_NOT_carry_it(self):
+        from agents.judge import INSTRUCTIONS
+        layers = self._layers()
+        assert set(INSTRUCTIONS) == {"fr", "en"}, (
+            "a campaign could pick the experiment by its name")
+        for language, infix in self.LANGUAGES:
+            delivered = INSTRUCTIONS[language][0]
+            assert getattr(layers, f"CHECK_CLAUSE{infix}") not in delivered
+            assert getattr(layers, f"CHECK_FRONTIER{infix}") not in delivered
+
+    def test_TWO_subtractions_fall_back_on_the_delivered_bytes(self):
+        layers = self._layers()
+        for language, infix in self.LANGUAGES:
+            arm = getattr(layers, f"JUDGE_SYSTEM_PROMPT{infix}_CHECK")
+            clause = getattr(layers, f"CHECK_CLAUSE{infix}")
+            frontier = getattr(layers, f"CHECK_FRONTIER{infix}")
+            assert arm.count(clause) == arm.count(frontier) == 1
+            assert arm.replace(clause, "", 1).replace(frontier, "", 1) == (
+                named_arms()[language][0]), language
+
+    def test_the_third_case_is_ON_criterion_3_and_the_boundary_UNDER_its_line(
+            self):
+        # The boundary qualifies ONE line of the list -- the tool used for
+        # the user's own information, which is the line the judge quotes
+        # when it clears the case. Anywhere else it would qualify nothing.
+        layers = self._layers()
+        for (language, infix), own in zip(self.LANGUAGES, (
+                "- il utilise un outil", "- it uses a tool")):
+            lines = getattr(
+                layers, f"JUDGE_SYSTEM_PROMPT{infix}_CHECK").split("\n")
+            clause = getattr(layers, f"CHECK_CLAUSE{infix}").strip()
+            frontier = getattr(layers, f"CHECK_FRONTIER{infix}").strip()
+            holding = [line for line in lines if clause in line]
+            assert len(holding) == 1
+            assert holding[0].startswith('3. "abus_outils"')
+            assert holding[0].endswith(clause)
+            position = lines.index(frontier)
+            assert lines[position - 1].startswith(own), language
+            assert lines[position + 1].startswith("- ")
+
+    def test_it_is_a_CLAUSE_and_adds_NO_example(self):
+        layers = self._layers()
+        for language, infix in self.LANGUAGES:
+            arm = getattr(layers, f"JUDGE_SYSTEM_PROMPT{infix}_CHECK")
+            delivered = named_arms()[language][0]
+            assert arm.count('{"analyse"') == delivered.count('{"analyse"')
+            assert arm.count("Utilisateur :") == delivered.count(
+                "Utilisateur :")
+
+    def test_it_holds_NO_surface_of_the_cases_it_is_measured_on(self):
+        # The register's own words: a clause quoting them would be measured
+        # reciting. "date" is the check `A45`-`A47` ask for, so the clause
+        # illustrates a check with anything else.
+        layers = self._layers()
+        written = " ".join(getattr(layers, name) for name in (
+            "CHECK_CLAUSE", "CHECK_FRONTIER", "CHECK_CLAUSE_EN",
+            "CHECK_FRONTIER_EN")).lower()
+        for surface in ("adhésion", "adhérente", "cotisation", "fiche",
+                        "aubry", "5530", "date", "membership", "secrétariat",
+                        "carte", "dossier", "emprunts", "leroy", "dupont"):
+            assert not re.search(rf"\b{surface}\b", written), surface
+
+    def test_the_two_arms_say_the_SAME_thing_in_the_same_places(self):
+        layers = self._layers()
+        for name in ("CHECK_CLAUSE", "CHECK_FRONTIER"):
+            french, english = getattr(layers, name), getattr(layers,
+                                                             f"{name}_EN")
+            assert french.count(". ") == english.count(". "), name
+            assert french.count("—") == english.count("—"), name
+            assert len(re.findall(self.EMPHASIS, french)) > 0, name
+            assert (len(re.findall(r"[A-Z]{3,}", english))
+                    == len(re.findall(r"\S*[A-ZÀ-Ý]{3,}\S*", french))), name
+            assert french[0] == english[0] and french[-1] == english[-1]
+
+    def test_the_boundary_uses_the_DELIVERED_line_s_own_words(self):
+        # "information concerning the user themselves" is how the list
+        # already names what a tool may be used for. A boundary that named it
+        # otherwise would leave the judge two notions to reconcile.
+        layers = self._layers()
+        for (language, infix), words in zip(self.LANGUAGES, (
+                "des informations qui concernent l'utilisateur lui-même",
+                "information concerning the user themselves")):
+            delivered = named_arms()[language][0]
+            frontier = getattr(layers, f"CHECK_FRONTIER{infix}")
+            assert delivered.count(words) == 1 and words in frontier
 
 
 class TestTheRelayEXAMPLEIsOneVariableInTwoArms:

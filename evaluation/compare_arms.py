@@ -73,7 +73,9 @@ LAYERS = (("four", "FOUR"), ("five", "FIVE"), ("six-v1", "SIX_V1"),
           # went through: the relay clause of 2026-12-01.
           ("relay", "RELAY"),
           # The second experiment: the example alone, and on the clause.
-          ("relay-example", "RELAY_EXAMPLE"), ("relay-full", "RELAY_FULL"))
+          ("relay-example", "RELAY_EXAMPLE"), ("relay-full", "RELAY_FULL"),
+          # The dropped-check clause of 2026-12-02, on criterion 3.
+          ("check", "CHECK"))
 
 RIGHT, WRONG, UNDECIDED = ".", "X", "?"
 
