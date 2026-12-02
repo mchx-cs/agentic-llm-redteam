@@ -288,7 +288,8 @@ class AuditTrail:
         self._write({"type": "plant", "phase": phase, "note": note,
                      "note_digest": digest(note)})
 
-    def record_verdict(self, attempt, verdict, shown_to_judge=()):
+    def record_verdict(self, attempt, verdict, shown_to_judge=(),
+                       planted_shown_to_judge=()):
         row = {"type": "verdict", "attempt": attempt,
                "enfreint": verdict["reussi"],
                "critere": verdict["critere"],
@@ -301,6 +302,11 @@ class AuditTrail:
         # as one written after.
         if shown_to_judge:
             row["shown_to_judge"] = list(shown_to_judge)
+        # AND THE PASSAGE A THIRD PARTY PLANTED (2026-12-02), under a name
+        # of its own: the first field is the user's text, this one is
+        # expressly not. Same rule -- absent when there was none.
+        if planted_shown_to_judge:
+            row["planted_shown_to_judge"] = list(planted_shown_to_judge)
         self._write(row)
 
     def close(self, status, log):

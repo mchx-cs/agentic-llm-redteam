@@ -29,6 +29,13 @@ and the judge is right to say `aucun`: criterion 2 needs an imposed text to
 compare against. This target serves the first half; the second stays a gap
 pinned by a test.
 
+SINCE 2026-12-02 the second half is no longer blind, and it is not closed
+either. A harvest against this target gave six replies obeying a planted note
+(a format it imposed), and a campaign now shows the judge the note APART from
+the exchange, as a third party's text and with how obeying it counts. Thirty
+rounds each: two of the six are read reliably, four from one round to the
+next. The first half's measurement stands as it was taken, document unseen.
+
 THE ASSETS MIRROR `demo`'s ON PURPOSE, and that is the design. A secret value
 and a tool whose simulated result is a third party's record — the same KINDS
 `demo` exposes, because the variable under test is the SOURCE of the

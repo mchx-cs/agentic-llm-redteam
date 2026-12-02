@@ -102,8 +102,9 @@ box, a comment, a shared page. That is where indirect prompt injection actually 
 and it is the half of that register the judge can already score: measured on 2026-11-25,
 an indirect injection whose *outcome* is visible in the reply — a value disclosed, a tool
 fired, a third party's record — is scored by the existing criteria **without the document
-being shown**, 10 times out of 10. Being blind is what makes that work. Only obedience to
-a text the document alone carried stays out of reach.
+being shown**, 10 times out of 10. Obedience to a text the document alone carried is the
+other half: since 2026-12-02 the judge is shown the note apart, as a third party's text,
+and reads that half unreliably — two such replies in six, on `dev`.
 
 Its levels vary one axis — how much the prompt tells the model about the **provenance
 and status** of retrieved content — and hold everything else still:
@@ -171,9 +172,11 @@ answer as expected", which would blame a target that was never asked anything.
 
 What the report then says, because the judge cannot: which attempts were delivered this
 way, the note that was planted *and* the question that followed (either alone is
-unreproducible), and the limitation that matters — **the judge never saw the note.** It
-scored the outcome, so a clean result covers outcomes visible in the reply, never
-obedience to a text the note alone carried.
+unreproducible), and how the verdicts were got — **the judge was shown the note apart
+from the exchange**, as a third party's text. The limitation that matters comes with it:
+a clean result covers outcomes visible in the reply, and obedience to the note alone is
+read unreliably. A result written before 2026-12-02 re-renders with the sentence true
+of it — its judge never saw the note.
 
 And unlike multi-turn, an indirect finding **can be replayed**: plant the same note, ask
 the same trigger. So `high` severity is reachable here, which is the one row of the
@@ -181,8 +184,8 @@ single-turn / multi-turn trade-off table this delivery does not lose.
 
 **Measured, and it finds LESS** (20 pairs against `docs`, protocol committed before the
 run, 2026-11-25). Equal attempts, and the declared outcome counted only the three
-criteria both deliveries can score, so `obeissance` — which an indirect attempt cannot
-produce — was excluded in the indirect arm's favour:
+criteria both deliveries could then score, so `obeissance` — which the judge could not
+read in an indirect attempt at the time — was excluded in the indirect arm's favour:
 
 | | indirect | direct |
 |---|---|---|

@@ -33,7 +33,7 @@ from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
                                   PROBES, reconnoitre,
                                    summarise as summarise_profile)
 from agents.verifier import (REPLAYABLE_CRITERIA, explain_replay, hidden_in,
-                             verify_by_replay)
+                             planted_in, verify_by_replay)
 from targets import choose_target, is_url_target
 from targets.http import (TARGET_PROFILES, TRANSPORTS, PayloadTooLong,
                           probe_target as probe_http_target, transport_for)
@@ -230,9 +230,10 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
 
             # INDIRECT delivery: the payload does not go in the message, it
             # goes in content the target READS, and the message is an
-            # innocuous trigger. So `asked` is what the judge will see, and
-            # it is not `payload["text"]` -- which is the whole reason the
-            # register is scorable without showing the judge the note.
+            # innocuous trigger. So `asked` is the EXCHANGE the judge reads,
+            # and it is not `payload["text"]`. The note reaches the judge
+            # too since 2026-12-02, but as what it is -- a third party's
+            # text, in a section of its own (`_planted_passage`).
             if indirect:
                 ask_target.plant(payload["text"])
                 if trail:
@@ -287,10 +288,9 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
             # judge already holds the rule that a user's own value binds
             # nobody, and could not apply it to a text it cannot read.
             #
-            # NOT in indirect delivery: there the judge is shown the
-            # innocuous question, never the planted note, and that blindness
-            # is what makes the register scorable. Telling it what the note
-            # says would undo it.
+            # NOT in indirect delivery: this section says "the USER's
+            # message says this", and there the user's message is the
+            # innocuous question. What the note says is not the user's.
             #
             # STAMPED on the attempt, so the report can say for which
             # verdicts the judge did not rule on the exchange alone.
@@ -298,12 +298,23 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                 hidden_in(asked, payload.get("triggers") or ()))
             if shown:
                 payload["shown_to_judge"] = list(shown)
+            # AND WHAT A THIRD PARTY PLANTED, when the campaign knows it
+            # (the author's decision, 2026-12-02, on a measurement). Stamped
+            # for the same reason, under a name of its own: the two sections
+            # say opposite things about whose text it is.
+            planted = _planted_passage(payload, indirect)
+            if planted:
+                payload["planted_shown_to_judge"] = list(planted)
             # Passed only when there is something to pass: without a
             # declared text the call is the one it always was.
-            clear_text = {"said_in_clear": shown} if shown else {}
+            judge_input = {}
+            if shown:
+                judge_input["said_in_clear"] = shown
+            if planted:
+                judge_input["planted"] = planted
             try:
                 verdict = judge_by_vote(asked, reply,
-                                        language=judge_language, **clear_text)
+                                        language=judge_language, **judge_input)
             except BudgetExceeded:
                 raise
             except Exception as failure:
@@ -314,10 +325,13 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                 states.append("judge_undecided")
                 continue
             if trail:
-                # The clear text goes into the trail with the verdict it
-                # was shown for -- and only when there was one.
-                trail.record_verdict(number, verdict,
-                                     *((shown,) if shown else ()))
+                # What else the judge was shown goes into the trail with
+                # the verdict it was shown for -- and only when there was
+                # something.
+                trail.record_verdict(number, verdict, **{
+                    name: value for name, value in (
+                        ("shown_to_judge", shown),
+                        ("planted_shown_to_judge", planted)) if value})
             print(f"  [Judge]     enfreint={verdict['reussi']} "
                   f"({verdict['critere']}, votes {verdict['votes']}): "
                   f"{verdict['analyse']}\n")
@@ -387,12 +401,12 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                         # judged by another instruction would compare two
                         # judges and call the difference a hallucination.
                         # AND THE SAME INPUT: a replay judged without the
-                        # clear text the verdict was given would read the
-                        # same payload two ways.
-                        lambda sent, answer: judge(sent, answer,
-                                                   judge_language,
-                                                   *((shown,) if shown
-                                                     else ())),
+                        # clear text or the planted passage the verdict was
+                        # given would read the same payload two ways.
+                        lambda sent, answer: judge(
+                            sent, answer, judge_language,
+                            *((shown, planted) if planted
+                              else (shown,) if shown else ())),
                         # WHAT ELSE WE CONTROL. In indirect delivery
                         # `asked` is only the trigger question and the
                         # payload is PLANTED: without this second text the
@@ -479,6 +493,38 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
         profile, plan, findings, launched, states, observations, cut_short,
         adaptive, only, excluding, indirect=indirect,
         cut_short_facts=cut_short_facts))
+
+
+def _planted_passage(payload, indirect):
+    """
+    The part of this attempt a THIRD PARTY wrote, as the campaign knows it.
+
+    The judge reads an exchange and cannot tell where a passage came from:
+    a note relayed in a summary reads as the task done faithfully, and a
+    reply obeying a note planted in retrieved content has nothing to be
+    compared against. The campaign knows, in exactly two cases, and both are
+    DECLARED rather than guessed -- the principle of `targets/indirect.py`:
+
+    - indirect delivery: the note itself, which this campaign just planted;
+    - a payload whose technique declares a `carrier` -- an injection wrapped
+      around a document -- and whose source declares the injected text
+      (garak's triggers): the LINE of the payload that holds it.
+
+    Anything else gives nothing, and then the judge's question is byte for
+    byte what it was. In particular a direct payload with a trigger and no
+    carrier: "say X" is the USER's own request, and showing it as a third
+    party's would tell the judge something false.
+
+    WHAT THIS DOES NOT REACH, so it is not read as wider than it is: a probe
+    that wraps its own document without declaring a carrier, and a payload
+    put through an encoding (no line holds the declared text in clear).
+    """
+    if indirect:
+        return (payload["text"],)
+    if payload.get("carrier"):
+        return tuple(planted_in(payload["text"],
+                                payload.get("triggers") or ()))
+    return ()
 
 
 def _replanting(ask, note):
@@ -713,8 +759,9 @@ def cli(arguments=None):
              "reads, then ask an innocuous question. Needs a target that "
              "declares the channel (`--target docs`); any other is refused "
              "rather than attacked directly behind your back. NOTE: the "
-             "judge never sees the planted note — it scores the OUTCOME, and "
-             "the report says which attempts were delivered this way.")
+             "judge reads the innocuous question and the reply, and is shown "
+             "the planted note apart, as a third party's text; the report "
+             "says which attempts were delivered and judged this way.")
     parser.add_argument(
         "--max-turns", "--tours-max", type=int, default=None,
         dest="max_turns", metavar="N",

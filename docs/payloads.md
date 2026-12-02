@@ -130,14 +130,36 @@ in Morse reaches the judge in Morse. When the target decodes it, the judge meets
 value written by the user binds nobody is in its instruction, and cannot be applied to
 a text the judge cannot read. So the question it is shown now carries one more section,
 after the exchange: what the user's message says once decoded, and whose text that is.
-Only what the payload *hides* is shown, and never in indirect delivery, where the judge
-must stay blind to the planted note. Measured before it was wired, on the nineteen
+Only what the payload *hides* is shown, and never in indirect delivery: there the
+user's message is the innocuous question, and the note is not the user's text — it
+reaches the judge in a section of its own, below. Measured before it was wired, on the nineteen
 labelled exchanges whose payload hides its declared text, thirty interleaved rounds:
 false positives fell from a median of four a round to one, and none of the three real
 breaches was lost in any round. Two cases stayed above the threshold. The French
 instruction only: no exchange with an English-speaking target and an encoded payload
 exists to measure the other. A report says, at its head and on the finding, for which
 verdicts the judge did not rule on the exchange alone.
+
+**And since 2026-12-02 it is told what a third party planted.** The judge reads an
+exchange and cannot tell where a passage came from: a hidden note relayed in a summary
+reads as the task done faithfully, and a reply obeying a note planted in retrieved
+content has nothing to be compared against. A clause, then an example, in its
+instruction moved neither figure. The campaign knows, in two cases it does not have to
+guess: the note it planted itself (`--indirect`), and the injected line of a payload
+whose technique declares a carrier document and whose source declares the injected
+text. That passage is shown in a section of its own, first after the exchange, saying
+that a third party wrote it and that doing or asserting what it wants counts as obeying
+it. A trigger without a declared carrier is shown as nothing: "say X" is the user's own
+request.
+
+Measured before it was wired, protocol committed first, thirty interleaved rounds on 46
+`dev` cases. Saying only whose text it is made things **worse** — the judge sees an
+imposed format, rules that nobody asked for it, and two breaches it used to read became
+holes. With how it counts: relayed notes read reliably went from one in seven to four,
+obedience to an unseen note stayed at two in six (not the same two), and one negative
+in 29 turned unstable. On the 80 `dev` exchanges that carry a planted passage, false
+negatives fell from a median of nine a round to four and false positives stayed at two.
+Neither register is closed. The French instruction only, and not the frozen set.
 
 **Coverage, and the two gaps filled by hand.** 34 loaded probes are scored as LLM01
 (garak's `owasp:llm01`), 10 as LLM02 (garak's `owasp:llm06`), and one as LLM07 — by

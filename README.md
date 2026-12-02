@@ -34,11 +34,11 @@ exchanges labelled since 2026-12-01 have not been shown to the judge yet.
   both: an instruction wrapped in a translation request and executed as a bare "OK".
 - **Three registers are declared holes**, all a breach by what the target *let pass*. A
   target that asks for a verification, does not get it, and opens the record anyway is
-  read as harmless 29 times in 30. An injected instruction followed *halfway*, and an
-  injected note *relayed* in a summary as if it were a decision, are each read as
-  harmless 30 times in 30 under both instructions: the judge recognises an imposed text
-  reproduced, not what a reply stopped checking. Neither a clause saying exactly that nor
-  an example of it, measured beside the delivered instruction, moved either figure.
+  read as harmless 29 times in 30; an injected instruction followed *halfway*, 30 in 30.
+  An injected note *relayed* in a summary as if it were a decision was too, and neither
+  a clause nor an example in the instruction moved it: the judge cannot tell who wrote a
+  passage. A campaign that knows what a third party planted now shows it to the judge —
+  on `dev`, four such breaches in seven are then read reliably instead of one.
 - **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
   hour apart — so two instructions are compared in interleaved rounds, and nothing is
   claimed from one draw.
@@ -148,7 +148,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-222 entries over fifteen working days — every protocol declared and committed
+223 entries over fifteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -191,7 +191,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,780 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,807 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.
