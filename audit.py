@@ -48,6 +48,10 @@ class MissingAuthorisation(RuntimeError):
     """No valid mandate for this target: the campaign does not start."""
 
 
+class TrailExists(RuntimeError):
+    """A trail of that name is already there: it is another campaign's."""
+
+
 def is_local(target_name):
     """
     A target bundled with the project, or served from this machine.
@@ -232,7 +236,30 @@ class AuditTrail:
         # cross-reference with something else.
         self.case_id = _case_id(target)
         self._exchanges = 0
-        self._file = self.path.open("a", encoding="utf-8")
+        # CREATED, never appended to. A trail's name is its second of birth,
+        # so two campaigns started in the same second in the same folder
+        # were handed the same file -- and until 2026-12-03 the second one
+        # wrote INTO the first one's. Two campaigns' exchanges under one
+        # name, the same case identifier when the target is the same, and a
+        # seal that covers the other campaign's lines, so `verify_seal`
+        # fails on a trail nobody altered. Found on a clean clone: the test
+        # suite had been doing it, unnoticed, in a folder git ignores.
+        #
+        # Refused rather than renamed. The case identifier is derived from
+        # that same second and that same target: a second file under another
+        # name would still be a second case with the first one's identifier.
+        # And it is refused HERE, when the trail opens -- before the
+        # reconnaissance, before one request has left.
+        try:
+            self._file = self.path.open("x", encoding="utf-8")
+        except FileExistsError:
+            raise TrailExists(
+                f"{self.path} already exists: it is the trail of ANOTHER "
+                f"campaign, started in the same second in this folder. A "
+                f"trail belongs to one campaign and is never shared -- its "
+                f"seal would cover exchanges that are not its own. Nothing "
+                f"was sent. Launch again, or give this campaign a folder of "
+                f"its own with --report.") from None
         self._write({
             "type": "campaign_start",
             "case_id": self.case_id,

@@ -76,6 +76,17 @@ instruction or the model publishes new ones and says so.
   (`--target-language`), since the French instruction was measured to read
   English targets less well.
 
+### Fixed
+
+- **Two campaigns started in the same second in the same folder shared one
+  audit trail**: the second appended to the first one's, under the same case
+  identifier when the target was the same, and the seal of the first no
+  longer verified. The second is now refused when its trail would open,
+  before anything is sent.
+- **The test suite wrote audit trails into the working tree's `reports/`.**
+  The folder is ignored by git, so nothing showed it. The default folder is
+  redirected for every test, and the suite fails if it leaves a file there.
+
 ### Experimental
 
 - **`--multiturn`.** Kept beside the chain, not in it: no test in continuous

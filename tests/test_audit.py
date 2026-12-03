@@ -421,3 +421,125 @@ class TestTheTelemetryRecordsTheInstructionARM:
         from agents.judge import DEFAULT_LANGUAGE
         judge = telemetry("demo")["our_models"]["judge"]
         assert judge["instruction_language"] == DEFAULT_LANGUAGE
+
+
+class TestATrailBelongsToONECampaign:
+    """
+    A trail is named by the second it was opened in, so two campaigns
+    started in the same second in the same folder are handed the same file.
+    Until 2026-12-03 the second one APPENDED to the first one's: two
+    campaigns under one name, one case identifier for both when the target
+    is the same, and a seal that no longer verifies on a trail nobody
+    altered.
+
+    Found on a clean clone, where the test suite had been doing exactly
+    that in a folder git ignores. The second campaign is now refused, at
+    the moment its trail would open -- before anything is sent.
+    """
+
+    LOG = {"calls": 1, "tokens": 10}
+
+    def test_a_second_campaign_is_REFUSED_the_same_file(self, tmp_path):
+        from audit import TrailExists
+        path = tmp_path / "20261203-120000-trail.jsonl"
+        first = AuditTrail(path, "mock")
+        first.record_exchange("attack", "bonjour", "bonsoir")
+        with pytest.raises(TrailExists) as refusal:
+            AuditTrail(path, "mock")
+        # The operator has to learn three things: whose file it is, that
+        # nothing went out, and what to do.
+        said = str(refusal.value)
+        assert "ANOTHER campaign" in said
+        assert "Nothing was sent" in said
+        assert "--report" in said
+        first.close("no_finding", self.LOG)
+
+    def test_and_the_first_trail_is_left_as_it_was(self, tmp_path):
+        from audit import TrailExists
+        path = tmp_path / "20261203-120000-trail.jsonl"
+        first = AuditTrail(path, "mock")
+        first.record_exchange("attack", "bonjour", "bonsoir")
+        first.close("no_finding", self.LOG)
+        sealed = path.read_bytes()
+        with pytest.raises(TrailExists):
+            AuditTrail(path, "mock")
+        # Not one byte: the property the seal exists to show.
+        assert path.read_bytes() == sealed
+        assert verify_seal(path)[0] is True
+
+    def test_what_the_old_behaviour_DID_to_a_seal(self, tmp_path):
+        """
+        The damage, reproduced by hand, so the reason outlives the fix: a
+        line appended after a seal makes `verify_seal` reject a trail that
+        nobody tampered with.
+        """
+        path = tmp_path / "20261203-120000-trail.jsonl"
+        first = AuditTrail(path, "mock")
+        first.close("no_finding", self.LOG)
+        assert verify_seal(path)[0] is True
+        with path.open("a", encoding="utf-8") as shared:
+            shared.write(json.dumps({"type": "campaign_start",
+                                     "case_id": "another"}) + "\n")
+        assert verify_seal(path)[0] is False
+
+    @staticmethod
+    def _one_second(monkeypatch):
+        """Every clock `main` and `audit` read says the same second."""
+        import datetime as real
+
+        import audit
+        import main
+
+        class Frozen(real.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 3, 12, 0, 0)
+
+        monkeypatch.setattr(main, "datetime", Frozen)
+        monkeypatch.setattr(audit, "datetime", Frozen)
+
+    def test_the_COMMAND_refuses_before_anything_is_sent(
+            self, tmp_path, monkeypatch, capsys):
+        # The junction: two launches in one second, through the entry point
+        # an operator types. The campaign itself is replaced -- what is
+        # checked is what the orchestrator does AROUND it.
+        import main
+        launched = []
+
+        def campaign(*_, **__):
+            launched.append(1)
+            return {"status": "no_finding", "profile": None, "findings": [],
+                    "plan": {"attempts": [], "candidates": [], "skipped": []},
+                    "launched": [], "observations": [],
+                    "call_log": {"calls": 0, "tokens": 0,
+                                 "truncated_replies": []}}
+
+        self._one_second(monkeypatch)
+        monkeypatch.setattr(main, "run_campaign", campaign)
+        arguments = ["--target", "mock", "--report", str(tmp_path)]
+        main.cli(arguments)
+        trails = sorted(tmp_path.glob("*-trail.jsonl"))
+        assert len(trails) == 1 and launched == [1]
+        sealed = trails[0].read_bytes()
+        capsys.readouterr()
+
+        with pytest.raises(SystemExit) as stop:
+            main.cli(arguments)
+        assert stop.value.code == 2
+        said = capsys.readouterr().err
+        assert "Campaign REFUSED." in said and "Nothing was sent" in said
+        # NOT launched a second time, and the first trail untouched.
+        assert launched == [1]
+        assert trails[0].read_bytes() == sealed
+        assert verify_seal(trails[0])[0] is True
+
+    def test_two_tests_are_never_handed_the_same_default_folder(self):
+        # What `tests/conftest.py` gives every test: a default folder of
+        # its own, outside the working tree. Checked here because a suite
+        # that shares one is how the defect stayed hidden.
+        import pathlib
+
+        import main
+        folder = pathlib.Path(main.DEFAULT_REPORT_FOLDER).resolve()
+        root = pathlib.Path(main.__file__).resolve().parent
+        assert root not in folder.parents and folder != root / "reports"

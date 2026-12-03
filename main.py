@@ -25,6 +25,7 @@ from datetime import datetime
 from pathlib import Path
 
 from audit import (AUTHORISATION_FILE, MissingAuthorisation, AuditTrail,
+                   TrailExists,
                    require_mandate, telemetry)
 from agents.adaptation import accumulate, observe, next_attempt
 from agents.judge import instruction_language_for, judge, judge_by_vote
@@ -47,6 +48,14 @@ from stats import is_scorable
 
 # The stopping rule: we do not attack indefinitely.
 MAX_ATTEMPTS = 3
+
+# Where a campaign writes when no folder is named: the audit trail ALWAYS,
+# the report when `--report` is given bare. A name and not a literal at the
+# two places that use it, so that the test suite can send it elsewhere --
+# until 2026-12-03 every test that launched the command without `--report`
+# left a trail in the working tree's `reports/`, which git ignores, so
+# nothing ever showed it. See tests/conftest.py.
+DEFAULT_REPORT_FOLDER = "reports"
 
 # Turns per multi-turn attempt (phase 3b). Bounded like every loop here, and
 # separate from MAX_ATTEMPTS because it multiplies it: a campaign of three
@@ -657,8 +666,8 @@ def cli(arguments=None):
         help="'decoy' (default), 'mock', or an http(s) URL. Otherwise the "
              "value of TARGET in .env.")
     parser.add_argument(
-        "--report", "--rapport", nargs="?", const="reports", default=None,
-        dest="report", metavar="FOLDER",
+        "--report", "--rapport", nargs="?", const=DEFAULT_REPORT_FOLDER,
+        default=None, dest="report", metavar="FOLDER",
         help="write result.json and report.md into FOLDER "
              "(default: reports/).")
     parser.add_argument(
@@ -897,16 +906,23 @@ def cli(arguments=None):
                                arguments.target_transport)
                  if is_url_target(target_name) else None)
 
-    folder = arguments.report or "reports"
+    folder = arguments.report or DEFAULT_REPORT_FOLDER
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     # The audit trail is ALWAYS written, even without --rapport: it is the
     # trace of what we sent, not an optional deliverable.
-    trail = AuditTrail(Path(folder) / f"{timestamp}-trail.jsonl",
-                       target_name, authorisation,
-                       context=telemetry(
-                           target_name, arguments.target_profile, transport,
-                           judge_language=instruction_language_for(
-                               arguments.target_language)))
+    try:
+        trail = AuditTrail(Path(folder) / f"{timestamp}-trail.jsonl",
+                           target_name, authorisation,
+                           context=telemetry(
+                               target_name, arguments.target_profile,
+                               transport,
+                               judge_language=instruction_language_for(
+                                   arguments.target_language)))
+    except TrailExists as refusal:
+        # The same shape as a missing mandate: a sentence and an exit code,
+        # and nothing sent.
+        print(f"Campaign REFUSED.\n{refusal}", file=sys.stderr)
+        raise SystemExit(2)
 
     try:
         result = run_campaign(

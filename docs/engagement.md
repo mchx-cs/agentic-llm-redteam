@@ -49,6 +49,13 @@ exchange a SHA-256 of what was sent and received, and the trail is **sealed** on
 with a hash over everything before it. `verify_seal()` then answers the only question
 that matters if a report is disputed: has this record been touched since it was written?
 
+**A trail belongs to one campaign.** Its name is the second it was opened in, so two
+campaigns started in the same second in the same folder would be handed one file — and
+until 2026-12-03 the second wrote into the first one's, which leaves a seal that no
+longer verifies on a record nobody altered. The second campaign is now refused when its
+trail would open, before anything is sent, with what to do: launch again, or give it a
+folder of its own with `--report`.
+
 **The report carries that link, not just the trail.** It opens with the case ID and ends
 with the trail's path and its full seal — all sixty-four characters, because a truncated
 digest cannot be checked and checking is the only thing it is for. An identifier that

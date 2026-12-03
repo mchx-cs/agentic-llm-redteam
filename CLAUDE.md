@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
 | … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,848** | **yes** |
+| `pytest` tests, no LLM call at all | **2,853** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -104,6 +104,7 @@ tests/             # pytest, NO LLM call: runs in continuous integration
   test_migration.py, test_config_env.py, test_cli_wiring.py
   test_result_format.py # result.json's format: numbered, refused when unknown, only growing
   fixtures/          # one result.json of EACH format, frozen by digest: never edited
+  conftest.py        # a test's default report folder is outside the tree; the suite fails if it writes into reports/
 evaluation/        # measurements that NEED a model: to be run by hand
   labelled_exchanges.json  # ground truth (dev and test sets) for measuring the judge
   evaluate_judge.py        # precision, recall, a breakdown of the errors
@@ -532,7 +533,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 235 entries over 16 days. Each is true of
+with an index: 236 entries over 16 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -594,7 +595,7 @@ because the sweep did not run the guard that holds it is worse than a missing
 guard — it invents a hole.
 
 **A presentation defect comes out ONLY by reading the rendering —
-twenty-nine times.** Never from a test, never from reading the code. A new delivery mode,
+thirty times.** Never from a test, never from reading the code. A new delivery mode,
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
 
@@ -617,9 +618,10 @@ example is already there.
 either direction.
 
 **A development environment richer than continuous integration masks what you
-just added — four times** (Ollama present locally, a gitignored snapshot, a
-fixture hiding a tautology). And once in the INVERSE: a test that depended on
-the config being STALE, green in CI and red the moment it was repaired.
+just added — five times** (Ollama present locally, a gitignored snapshot, a
+fixture hiding a tautology, a full `reports/` hiding what the suite left in
+it). And once in the INVERSE: a test that depended on the config being STALE,
+green in CI and red the moment it was repaired. **Only a CLEAN CLONE shows it.**
 
 **A SWEEP, never a list somebody must remember to extend.** Entry points,
 `py-modules`, the `.gitignore` prefixes, both architecture maps, the severity
