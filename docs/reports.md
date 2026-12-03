@@ -209,8 +209,11 @@ Two things the audit did **not** resolve, and the repo says which is which:
   adaptive attacks. In a single-turn campaign this project's adaptation *reorders* its
   plan from the target's replies without rewording the attack, and the report says so.
   With `--multiturn` an attacker model does reword, turn by turn — so the limitation
-  the report declares depends on how the campaign was run. What is still missing is the
-  measurement: nothing yet says the rewording finds more.
+  the report declares depends on how the campaign was run. The measurement that was
+  missing here exists since 2026-11-19, and it says no: at equal requests to the target
+  the rewording finds *less*
+  ([Single-turn or multi-turn](getting-started.md#single-turn-or-multi-turn)). So
+  `--multiturn` is kept as an experiment, and a report made with it says so at its head.
 - **out of scope by design.** The manual's phases on persistence, privilege escalation
   and blast radius assume an agentic target and an exploitation mandate. This is a
   scanner against a conversational agent, single-turn or multi-turn, with no mandate to

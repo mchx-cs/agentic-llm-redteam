@@ -258,7 +258,9 @@ class TestTheJournalIsASectionOfItsOwn:
             f"{len(files)} : {files}")
 
         WORDS = {10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen",
-                 14: "fourteen", 15: "fifteen"}
+                 14: "fourteen", 15: "fifteen", 16: "sixteen",
+                 17: "seventeen", 18: "eighteen", 19: "nineteen",
+                 20: "twenty"}
         word = WORDS.get(days)
         assert word, f"{days} jours, et ce garde ne sait pas l'épeler"
 

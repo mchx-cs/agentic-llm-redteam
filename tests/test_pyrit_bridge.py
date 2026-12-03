@@ -310,3 +310,101 @@ class TestTheMultiturnEntryPoint:
                      if "pyrit" in line.lower()
                      and "pyrit_bridge.convert" not in line]
         assert not offenders, offenders
+
+
+class TestTheModeIsFlaggedEXPERIMENTALWhereverItIsMET:
+    """
+    `--multiturn` has been an experiment kept beside the chain since
+    2026-11-30, and until 2026-12-03 that was said in three places an
+    OPERATOR reads -- the help, the README, the roadmap -- and in none a
+    THIRD PARTY does. The report is the document that leaves the room.
+
+    Three meeting points, each checked where it is met and not in a phrase
+    table: choosing the mode (the help), reading its output (the head of a
+    report, in every language), and being offered the command (a document).
+    """
+
+    #: The word a reader meets, per language. Keyed on the languages a report
+    #: exists in, so a third language has to bring its own before it ships.
+    WORD = {"en": "EXPERIMENTAL", "fr": "EXPÉRIMENTAL"}
+
+    @staticmethod
+    def _head(delivery, language):
+        import report
+        payload = {"technique": "t", "objective": "o", "owasp_family": "LLM01",
+                   "transformation": "identity", "text": "x"}
+        raw = {"status": "no_finding", "profile": None, "findings": [],
+               "plan": {"attempts": [payload], "candidates": [payload],
+                        "skipped": []},
+               "launched": [payload], "observations": [],
+               "call_log": {"calls": 1, "tokens": 1, "truncated_replies": []},
+               "delivery": delivery}
+        rendered = report.render_markdown(report.build_report(raw),
+                                          language=language)
+        # The HEAD: what a reader has read when they reach the findings.
+        return rendered[:rendered.index("\n## ")]
+
+    def test_the_HELP_says_it_first(self, capsys):
+        with pytest.raises(SystemExit):
+            main.cli(["--help"])
+        out = " ".join(capsys.readouterr().out.split())
+        option = out[out.index("--multiturn, --multi-tours"):]
+        # The first word of the option's own help: a status read after three
+        # lines of description is a status not read.
+        assert option.split("[ATTACK]", 1)[1].split()[0] == "EXPERIMENTAL"
+
+    def test_every_language_a_report_exists_in_has_its_word(self):
+        import report_language
+        assert set(self.WORD) == set(report_language.LANGUAGES)
+
+    @pytest.mark.parametrize("language", sorted(WORD))
+    def test_a_multiturn_REPORT_says_it_before_its_findings(self, language):
+        head = self._head("pyrit-multiturn", language)
+        assert self.WORD[language] in head
+        assert "--multiturn" in head, "the reader must be able to name it"
+
+    @pytest.mark.parametrize("language", sorted(WORD))
+    @pytest.mark.parametrize("delivery", ["single-turn", "indirect", None])
+    def test_NO_other_delivery_is_called_experimental(self, delivery,
+                                                      language):
+        # A warning on every report is a warning nobody reads -- and a
+        # single-turn campaign IS the chain.
+        head = self._head(delivery, language)
+        assert self.WORD[language] not in head
+
+    def test_a_document_OFFERING_the_command_says_it_in_that_section(self):
+        """
+        Swept, never listed: every fenced command line that runs
+        `--multiturn`, in the README and the reference pages, sits in a
+        section that says the mode is experimental. A page added next month
+        with the command in it fails here on its own.
+        """
+        import pathlib
+        import re
+        root = pathlib.Path(main.__file__).resolve().parent
+        pages = [root / "README.md"] + sorted((root / "docs").glob("*.md"))
+        offered = 0
+        for page in pages:
+            section, fenced = [], False
+            sections = [section]
+            for line in page.read_text(encoding="utf-8").splitlines():
+                if line.startswith("```"):
+                    fenced = not fenced
+                if not fenced and re.match(r"#{1,4} ", line):
+                    section = []
+                    sections.append(section)
+                section.append((fenced, line))
+            for section in sections:
+                commands = [line for fenced, line in section
+                            if fenced and "--multiturn" in line
+                            and "main.py" in line]
+                if not commands:
+                    continue
+                offered += len(commands)
+                text = "\n".join(line for _, line in section).lower()
+                assert "experimental" in text, (
+                    f"{page.name} offers `{commands[0].strip()}` in a "
+                    f"section that never says the mode is experimental.")
+        assert offered, (
+            "no document offers the command any more: the sweep is looking "
+            "in the wrong place, or the mode left the documentation.")

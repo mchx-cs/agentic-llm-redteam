@@ -1659,6 +1659,20 @@ def render_markdown(report, abridge=False, language=None):
             "",
         ]
 
+    # WHICH MODE produced what follows, when it is the one the tool itself
+    # marks experimental. At the top for the same reason as the two blocks
+    # above: the status of the instrument is read BEFORE its findings, or it
+    # is read as a footnote. From `delivery`, which every multi-turn result
+    # has carried since 2026-11-17 -- so a result kept from before this
+    # sentence existed renders with it, which is the point of keeping facts
+    # and not sentences.
+    if campaign.get("delivery") == "pyrit-multiturn":
+        lines += [
+            _say("report.experimental", language),
+            _say("report.experimental_note", language),
+            "",
+        ]
+
     if report["call_log"]:
         log = report["call_log"]
         line = _say("report.calls", language, n=log.get("calls", 0),

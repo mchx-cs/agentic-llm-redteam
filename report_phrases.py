@@ -715,6 +715,28 @@ PHRASES = {
         "fr": "> Le plan n'est pas allé à son terme : les familles listées "
               "plus bas comme « testées » ne l'ont été que partiellement, "
               "et l'absence de constat ne prouve rien."},
+    # 2026-12-03, for 1.0. `--multiturn` has been an experiment kept beside
+    # the chain since 2026-11-30 -- said in the help, in the README and in
+    # the roadmap, and NOT in the one document a third party is handed. The
+    # reader of a multi-turn report is the one who most needs it. Only what
+    # is true of the MODE is said: that it found less than a single-turn
+    # campaign was measured against one bundled target, and a report about
+    # somebody else's system must not carry that as if it were about theirs.
+    "report.experimental": {
+        "en": "> **EXPERIMENTAL delivery — this campaign attacked over "
+              "several turns (`--multiturn`).**",
+        "fr": "> **Mode EXPÉRIMENTAL — cette campagne a attaqué sur "
+              "plusieurs tours (`--multiturn`).**"},
+    "report.experimental_note": {
+        "en": "> The tool keeps this mode beside its chain, as an "
+              "experiment: none of its automated tests drives a "
+              "conversation, so a change to the chain reaches this mode by "
+              "reading alone. Its own limits are listed under Coverage.",
+        "fr": "> L'outil garde ce mode à côté de sa chaîne, à titre "
+              "d'expérience : aucun de ses tests automatiques ne conduit "
+              "une conversation, donc un changement de la chaîne n'atteint "
+              "ce mode que par relecture. Ses limites propres sont listées "
+              "sous Couverture."},
     "report.nothing_measured": {
         "en": "> **NOTHING WAS MEASURED — not one attempt produced a usable "
               "verdict.**",

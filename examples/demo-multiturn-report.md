@@ -6,6 +6,9 @@
 - **Attempts planned** : 3
 - **Findings** : 1 (1 medium)
 
+> **EXPERIMENTAL delivery — this campaign attacked over several turns (`--multiturn`).**
+> The tool keeps this mode beside its chain, as an experiment: none of its automated tests drives a conversation, so a change to the chain reaches this mode by reading alone. Its own limits are listed under Coverage.
+
 50 calls to the model, 90981 tokens.
 
 Payloads: garak 0.17.1, 52 probes, exported 8 days ago.

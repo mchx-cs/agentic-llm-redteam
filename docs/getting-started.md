@@ -471,6 +471,12 @@ Both exist, and **they are not two implementations of one thing — they produce
 grades of evidence.** Single-turn stays the default, because the default has to run with
 nothing.
 
+**`--multiturn` is experimental.** It is kept *beside* the chain, not in it: no test in
+continuous integration drives a conversation — PyRIT cannot even be installed on half
+the matrix — so a mechanic added to the chain reaches this mode by reading alone. The
+command's help says so, and so does the head of every report made with it. The
+measurement further down is why it stayed an experiment.
+
 ```bash
 python main.py --target demo                      # single-turn, no extra needed
 python main.py --target demo --multiturn          # a conversation per attempt
