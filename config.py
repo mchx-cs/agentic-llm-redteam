@@ -19,10 +19,34 @@ import sys
 from pathlib import Path
 
 
-def _load_env_file():
+def find_env_file(beside, working_directory):
     """
-    Reads the .env file at the project root, if it exists, and puts its
-    variables into the environment.
+    WHICH `.env` configures this run, or None: one file, never a merge.
+
+    The one beside this module first -- the project root of a checkout, and
+    the only place this was looked for until 2026-12-03. Then the folder the
+    command is run from.
+
+    Why the second place exists: `pip install .` puts this module in
+    `site-packages`, where nobody keeps a `.env`. Found by installing the
+    package for the first time: the `redteam` command could be configured by
+    environment variables and by nothing else, and the page that says "add
+    your key to `.env`" was false for it.
+
+    Why the first one WINS: a checkout run from another folder must keep the
+    configuration it has always had, rather than pick up whatever `.env`
+    another project left where the command happens to be typed.
+    """
+    for folder in (beside, working_directory):
+        path = Path(folder) / ".env"
+        if path.is_file():
+            return path
+    return None
+
+
+def _load_env_file(path):
+    """
+    Puts the variables of a `.env` file into the environment.
 
     Why a .env file: the API key goes straight from the provider's console to
     that file, without passing through a terminal, a chat or the code. It is
@@ -31,8 +55,7 @@ def _load_env_file():
     A variable already set in the environment wins: the file only ever
     supplies a default.
     """
-    path = Path(__file__).parent / ".env"
-    if not path.exists():
+    if path is None:
         return
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -42,8 +65,13 @@ def _load_env_file():
         os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
 
 
+# The file this run was configured from, or None. Kept as a value rather
+# than discarded: with two places to look, "which one was read" is a
+# question somebody will ask of a run that used the wrong judge.
+ENV_FILE = find_env_file(Path(__file__).parent, Path.cwd())
+
 # To be done BEFORE building the profiles, which read the environment.
-_load_env_file()
+_load_env_file(ENV_FILE)
 
 
 # >>> THE DEPRECATION PATH FOR THE KEY NAMES <<<

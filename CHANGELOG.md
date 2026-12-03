@@ -90,8 +90,10 @@ instruction or the model publishes new ones and says so.
 - **The package is built and started on every push.** `pip install .` and the
   `redteam` command were declared in 0.6.0 and executed by nobody; continuous
   integration now installs the package and checks the installed copy
-  (`check_install.py`). An installed command is configured by environment
-  variables: it does not read a `.env` from the folder it is run in.
+  (`check_install.py`). An installed command reads the `.env` of the folder
+  it is run from — it could not be configured by a file at all — and its
+  help and hints name it `redteam`; a checkout keeps the `.env` beside
+  `config.py`.
 - **A report says at its head when its judge is not the measured one.** Every
   campaign records the model the published figures describe beside the model
   that judged; when they differ, the notice comes before the findings.

@@ -653,9 +653,39 @@ def _report_language(code):
         raise argparse.ArgumentTypeError(str(refusal))
 
 
+# The name `pip install .` gives the command (see [project.scripts]).
+COMMAND = "redteam"
+
+
+def program_name(launched_as):
+    """
+    The name the help prints for an INSTALLED command, or None.
+
+    None leaves argparse its own choice, which is right every other way
+    this is run -- `python main.py` prints `main.py`. Launched as the
+    installed command it is wrong on Windows: the launcher is an executable
+    Python reads as an archive, and argparse (3.14) then writes
+    `usage: python.exe C:\\...\\Scripts\\redteam`, a line nobody can type.
+    Found on 2026-12-03 by reading the help of the first install ever made.
+    """
+    return COMMAND if Path(launched_as).stem.lower() == COMMAND else None
+
+
+def how_to_launch(launched_as):
+    """
+    What a hint tells the operator to TYPE, in the form they launched.
+
+    A hint reading `python main.py ...` is a command that does not exist for
+    someone who installed the package and typed `redteam` from another
+    folder.
+    """
+    return program_name(launched_as) or "python main.py"
+
+
 def cli(arguments=None):
     """Command-line entry point (see [project.scripts])."""
-    parser = argparse.ArgumentParser(description="Runs a test campaign.")
+    parser = argparse.ArgumentParser(prog=program_name(sys.argv[0]),
+                                     description="Runs a test campaign.")
     # Every option keeps its French name as an alias: the README has shown
     # `--cible demo` since the project existed, and a documented interface
     # does not get pulled from under its users by a translation. argparse
@@ -959,7 +989,8 @@ def cli(arguments=None):
         print(f"\nCampaign INTERRUPTED: the target did not answer as "
               f"expected.\n{failure}\n\n"
               f"Check the wiring without attacking anything:\n"
-              f"  python main.py --target {target_name} --probe-target",
+              f"  {how_to_launch(sys.argv[0])} --target {target_name} "
+              f"--probe-target",
               file=sys.stderr)
         print(f"Audit trail: {trail.path}", file=sys.stderr)
         raise SystemExit(1)

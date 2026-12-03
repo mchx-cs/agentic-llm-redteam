@@ -23,10 +23,10 @@ single dependency, so the command above works everywhere the project supports.
 **Installed as a command.** `pip install .` gives the same tool under the name `redteam`
 (`redteam --target demo --report`), usable from any folder. Continuous integration builds
 the package and starts the command on every push ([`check_install.py`](../check_install.py));
-a whole campaign from an installed copy was run once, by hand, on 2026-12-03. One
-difference to know: the `.env` file is read beside `config.py`, which an install puts in
-`site-packages` — so an installed command takes its configuration from environment
-variables, not from a `.env` in the folder you run it from.
+a whole campaign from an installed copy was run once, by hand, on 2026-12-03. An
+installed command reads the `.env` of the folder you run it from. A checkout keeps the
+one beside `config.py`, which always wins when it exists: one file configures a run,
+never a merge of two, and a variable already set in the environment wins over both.
 
 **Verification is split in two, and the split matters.**
 

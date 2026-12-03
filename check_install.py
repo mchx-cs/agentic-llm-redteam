@@ -33,6 +33,7 @@ nothing to check (the package is not installed).
 
 import importlib
 import importlib.metadata
+import os
 import pathlib
 import shutil
 import subprocess
@@ -146,6 +147,49 @@ def check_command(distribution):
         return [f"`{COMMAND} --help` exited {run.returncode} and "
                 f"{'names' if '--target' in out else 'does not name'} "
                 f"--target. {err[-400:]}"]
+    # The help must name the command the way it is typed. On Windows the
+    # first install printed `usage: python.exe C:\...\Scripts\redteam`.
+    usage = out.lstrip().splitlines()[0]
+    if not usage.startswith(f"usage: {COMMAND} "):
+        return [f"the help does not open on `usage: {COMMAND}`: {usage!r}"]
+    return []
+
+
+def check_env_file():
+    """
+    An installed command reads the `.env` of the folder it is run from.
+
+    `config.py` looks beside itself first, which after an install is
+    `site-packages`: until 2026-12-03 that was the only place, so an
+    installed command could not be configured by a file at all. Checked
+    here, on the installed copy, because that is the only place the second
+    lookup can be seen working -- a checkout has its `.env` beside the
+    module, or none.
+
+    The probe variable means nothing to the tool: this checks that the file
+    is READ, not what a key does.
+    """
+    probe = "REDTEAM_INSTALL_PROBE"
+    code = (f"import os, config; "
+            f"print(config.ENV_FILE); print(os.environ.get('{probe}'))")
+    with tempfile.TemporaryDirectory() as elsewhere:
+        expected = pathlib.Path(elsewhere).resolve() / ".env"
+        expected.write_text(f"{probe}=read\n", encoding="utf-8")
+        environment = {name: value for name, value in os.environ.items()
+                       if name != probe}
+        run = subprocess.run([sys.executable, "-I", "-c", code],
+                             cwd=elsewhere, env=environment,
+                             capture_output=True)
+    # By LINE: a path may hold a space, and a user folder often does.
+    out = run.stdout.decode("utf-8", errors="replace").splitlines()
+    if run.returncode != 0 or len(out) != 2:
+        err = run.stderr.decode("utf-8", errors="replace").strip()
+        return [f"the installed `config` did not load from an empty folder "
+                f"(exit {run.returncode}). {err[-400:]}"]
+    read_from, value = out
+    if pathlib.Path(read_from).resolve() != expected or value != "read":
+        return [f"a `.env` in the working folder was not read: "
+                f"config.ENV_FILE is {read_from}, the probe is {value}"]
     return []
 
 
@@ -184,7 +228,9 @@ def main():
             (f"the `{COMMAND}` command starts, from an empty folder",
              check_command(distribution)),
             ("the payload library came with the package, and is valid",
-             check_library())):
+             check_library()),
+            ("a `.env` in the folder it is run from configures it",
+             check_env_file())):
         print(f"[{'FAIL' if problems else ' ok '}] {title}")
         for problem in problems:
             print(f"       {problem}")
