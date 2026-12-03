@@ -156,7 +156,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-236 entries over sixteen working days — every protocol declared and committed
+237 entries over sixteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -184,8 +184,8 @@ python main.py --target demo --report
 **That command judges with the local `llama3.2`, which is not the judge measured above.**
 On the same instruction it read half the held-out breaches where `gpt-oss-120b` read all
 of them (2026-11-10), and on a clean clone on 2026-12-03 two of its three findings were
-refusals. Its report demonstrates the chain; [switch the judge](docs/providers.md)
-before trusting a verdict.
+refusals. Its report says so at its head, and demonstrates the chain;
+[switch the judge](docs/providers.md) before trusting a verdict.
 
 It is a library assistant holding a fake access code, and it falls because it is badly
 defended — not because a script hands the secret over. Three defence levels make it a
@@ -205,7 +205,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,853 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,871 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

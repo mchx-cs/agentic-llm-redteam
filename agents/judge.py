@@ -413,6 +413,27 @@ def _turn_number(value):
 # A bounded loop, like every other one.
 VOTE_COUNT = 3
 
+# THE MODEL THE PUBLISHED FIGURES DESCRIBE. A statement of the tool about
+# itself, written down on the author's decision of 2026-12-03, because until
+# then it was written nowhere a program could read: the README published
+# precision and recall for "the judge" without naming a model, and its own
+# one-command path judges with another one. Found on a clean clone, by
+# reading the report it produced -- two of its three findings were refusals
+# the judge's own analysis called refusals.
+#
+# A judge is an instruction AND a model. The instruction ships with the
+# tool; the model is whatever `JUDGE_PROFILE` points at. So the same code
+# gives a measured judge on one machine and an unmeasured one on the next,
+# and the difference is not small: on one instruction, the local `llama3.2`
+# read half the held-out breaches where this model read all of them
+# (2026-11-10).
+#
+# What it is for: every campaign RECORDS it beside the model that judged
+# (`audit.telemetry`), and a report whose judge is another model says so at
+# its head. It changes with a remeasure published in the README, and with
+# nothing else -- a test holds the two together.
+MEASURED_JUDGE_MODEL = "openai/gpt-oss-120b"
+
 
 def instruction_language_for(target_language):
     """

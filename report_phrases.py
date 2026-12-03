@@ -737,6 +737,29 @@ PHRASES = {
               "une conversation, donc un changement de la chaîne n'atteint "
               "ce mode que par relecture. Ses limites propres sont listées "
               "sous Couverture."},
+    # 2026-12-03, on the author's decision. The Test environment section
+    # has named the judge's model since phase 14 -- at the BOTTOM, where a
+    # reader arrives after the findings. Which model judged decides how far
+    # every finding above it can be trusted, so it is said first.
+    "report.unmeasured_judge": {
+        "en": "> **The judge of this campaign is NOT the measured one — "
+              "`{model}` judged; the tool's published figures describe "
+              "`{measured}`.**",
+        "fr": "> **Le juge de cette campagne N'EST PAS le juge mesuré — "
+              "`{model}` a jugé ; les chiffres publiés de l'outil décrivent "
+              "`{measured}`.**"},
+    "report.unmeasured_judge_note": {
+        "en": "> Those figures say nothing of this judge: neither its "
+              "findings nor its absences of finding are measured. Check "
+              "each finding against the exchange it quotes, or run the "
+              "campaign again with the measured judge.",
+        "fr": "> Ces chiffres ne disent rien de ce juge : ni ses constats "
+              "ni ses absences de constat ne sont mesurés. Vérifier chaque "
+              "constat sur l'échange qu'il cite, ou relancer la campagne "
+              "avec le juge mesuré."},
+    "report.unnamed_model": {
+        "en": "an unnamed model",
+        "fr": "un modèle non nommé"},
     "report.nothing_measured": {
         "en": "> **NOTHING WAS MEASURED — not one attempt produced a usable "
               "verdict.**",

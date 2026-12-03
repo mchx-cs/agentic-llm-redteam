@@ -17,6 +17,28 @@ commits to* says what that covers here.
 Everything below, until the version in `pyproject.toml` is raised: it will
 become `1.0.0`.
 
+### What 1.0 means here
+
+**Everything the tool claims is measured on what ships.** Not that it finds
+everything, and not that its judge is right: that each figure it publishes
+was measured, on a dated corpus, with the instruction this version delivers
+and the judge model it names — and that where a campaign runs on something
+*other* than what was measured, the report says so instead of leaving the
+reader to find out:
+
+- **the judge is another model** than the measured `gpt-oss-120b` — which is
+  the case of the one-command demonstration, judged by a local model: the
+  report says at its head that its judge is not the measured one, and names
+  both;
+- **the campaign attacked over several turns**: the report says at its head
+  that the mode is experimental (see *Experimental*);
+- **a family has no criterion**: the report lists it under *Families NOT
+  tested* rather than printing a clean bill of health.
+
+One thing a report **cannot** say, so it is said here and in the
+[README](README.md): the registers the judge is known to miss. An exchange
+that falls into one looks like any other absence of finding.
+
 ### What 1.0 commits to
 
 A version number is a promise about what will not break, so it names only
@@ -65,6 +87,9 @@ instruction or the model publishes new ones and says so.
 - **Reports in English or French** (`--report-language`), re-rendered from
   `result.json` with no model (`python report.py X-result.json`), with MITRE
   ATLAS identifiers and what the campaign did *not* test.
+- **A report says at its head when its judge is not the measured one.** Every
+  campaign records the model the published figures describe beside the model
+  that judged; when they differ, the notice comes before the findings.
 
 ### Changed since 0.6.0
 

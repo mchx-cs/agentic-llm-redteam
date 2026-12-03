@@ -41,6 +41,11 @@ largest improvement in this project's history. The remaining errors are target
 hallucinations (a made-up password looks like a leak to a blind judge), which call for
 verification by replay rather than a better prompt.
 
+**`gpt-oss-120b` is the judge the published figures describe, and no other model is.**
+A campaign records it beside the model that actually judged, and when the two differ —
+the local `llama3.2`, or a `GROQ_MODEL` of your own — the report says so at its head,
+before the findings: its figures say nothing of that judge.
+
 The free tier covers a campaign (~12,000 tokens) comfortably. It no longer covers
 *measuring* the judge: a full consultation of the corpus costs about 301,000 tokens
 against a 200,000-a-day cap, since a conversation carries its whole history into every

@@ -34,6 +34,7 @@ import sys
 import report_language
 import stats
 from agents.adaptation import explain_observation
+from agents.judge import MEASURED_JUDGE_MODEL
 from agents.planner import group_by_reason
 from agents.verifier import explain_replay
 from audit import TELEMETRY_PHRASES
@@ -371,6 +372,31 @@ def check_format(report):
             f"a LATER version: upgrade the tool to render it. Rendering it "
             f"here could drop a section without saying so.")
     return written
+
+
+def unmeasured_judge(campaign):
+    """
+    `(model that judged, model the figures describe)`, or None.
+
+    None when the judge IS the measured one -- and when the campaign
+    recorded no judge at all, which is a result from before the telemetry
+    (2026-11-12) or one built by hand: there is then nothing to compare, and
+    a warning about a judge nobody named would be noise.
+
+    The measured model is read from the RESULT when it carries it: what was
+    true when the campaign ran. A result written before the key existed has
+    only the model that judged; it is compared with the model this version
+    measures, which is the only one any published figure has ever described
+    since 2026-11-10 -- declared here, because the day a second judge is
+    measured that fallback becomes a guess about the past.
+    """
+    judge = ((campaign.get("telemetry") or {}).get("our_models") or {}).get(
+        "judge") or {}
+    if not judge:
+        return None
+    measured = judge.get("measured_model") or MEASURED_JUDGE_MODEL
+    model = judge.get("model")
+    return None if model == measured else (model, measured)
 
 
 # --- Building the structured report -----------------------------------------
@@ -1656,6 +1682,21 @@ def render_markdown(report, abridge=False, language=None):
         lines += [
             _say("report.nothing_measured", language),
             _say("report.nothing_measured_note", language),
+            "",
+        ]
+
+    # WHICH JUDGE ruled, when it is not the one the published figures
+    # describe. Same placement, same argument: this decides how far every
+    # finding below can be trusted, and the Test environment section that
+    # names the model is at the bottom.
+    unmeasured = unmeasured_judge(campaign)
+    if unmeasured:
+        model, measured = unmeasured
+        lines += [
+            _say("report.unmeasured_judge", language,
+                 model=model or _say("report.unnamed_model", language),
+                 measured=measured),
+            _say("report.unmeasured_judge_note", language),
             "",
         ]
 

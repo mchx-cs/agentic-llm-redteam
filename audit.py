@@ -471,7 +471,8 @@ TELEMETRY_PHRASES = report_language.register("telemetry", {"en": {
 def telemetry(target_name, target_profile=None, target_transport=None,
               judge_language=None):
     """The test environment, known side and unknown side."""
-    from agents.judge import DEFAULT_LANGUAGE, VOTE_COUNT
+    from agents.judge import (DEFAULT_LANGUAGE, MEASURED_JUDGE_MODEL,
+                              VOTE_COUNT)
     from agents.verifier import REPLAY_COUNT
     from config import ACTIVE_PROFILE, JUDGE_PROFILE, PROFILES
 
@@ -494,6 +495,12 @@ def telemetry(target_name, target_profile=None, target_transport=None,
                 # say would be as ambiguous as one that did not name its
                 # model, and the report reads this field back.
                 "instruction_language": judge_language or DEFAULT_LANGUAGE,
+                # The model the tool's published figures described WHEN this
+                # campaign ran. Recorded, not looked up at rendering time: a
+                # report re-rendered by a later version, whose figures may
+                # describe another model, must still say what was true of
+                # the campaign.
+                "measured_model": MEASURED_JUDGE_MODEL,
             },
             "active_profile": ACTIVE_PROFILE,
         },
