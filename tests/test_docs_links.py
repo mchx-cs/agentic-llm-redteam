@@ -27,8 +27,13 @@ LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
 
 def _pages():
-    """The README, then every maintained page of `docs/`. Swept, not listed."""
-    return [ROOT / "README.md"] + sorted(
+    """
+    The README and the changelog, then every maintained page of `docs/`.
+
+    The two at the root are named: the root also holds CLAUDE.md and the
+    glossary, which are not pages a visitor navigates by. `docs/` is swept.
+    """
+    return [ROOT / "README.md", ROOT / "CHANGELOG.md"] + sorted(
         page for page in (ROOT / "docs").glob("*.md")
         if page.name not in DATED_RECORDS)
 
@@ -101,6 +106,9 @@ def test_every_reference_page_is_REACHABLE_from_the_README():
 
 
 def test_and_each_page_leads_BACK(tmp_path):
+    # The way back is relative to where the page STANDS: `../README.md`
+    # from `docs/`, `README.md` from the root, where the changelog is.
     for page in _pages()[1:]:
-        assert "../README.md" in _links(page), (
+        back = "README.md" if page.parent == ROOT else "../README.md"
+        assert back in _links(page), (
             f"{page.name} does not link back to the README it came from")

@@ -207,7 +207,7 @@ the local 3B judge voted "none" three times on that exchange *while describing t
 finding in its own analysis*. The measured judge scores it correctly. Same ceiling
 documented back in October, now on a third criterion.
 
-**Fifteen hand-written payloads are a maintenance debt, not an asset**, and the tooling
+**The fifteen hand-written payloads of these two gaps are a maintenance debt, not an asset**, and the tooling
 says so: `garak_source --version` reports when a garak probe is loaded under LLM06, so
 the hand-written ones can be re-read — and states what it cannot see, since no tag will
 ever announce an LLM07 probe. Detection automatic, decision human —

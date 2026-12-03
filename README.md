@@ -55,10 +55,10 @@ single draw makes a stability.
   [journal](docs/journal/) keeps the figures.
 
 Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
-45 probes, 855 payloads — plus 15 hand-written ones: four for tool abuse, which the
-snapshot holds no probe for, and eleven for system prompt leakage, in registers garak's
-own probe lacks. Attacks run as a single message by default; `--multiturn` is an
-experiment kept beside the chain, see
+45 probes, 855 payloads — plus 21 hand-written ones: four for tool abuse, which the
+snapshot holds no probe for, eleven for system prompt leakage, in registers garak's own
+probe lacks, and six notes to plant in retrieved content (`--indirect`). Attacks run as
+a single message by default; `--multiturn` is an experiment kept beside the chain, see
 [Single-turn or multi-turn](docs/getting-started.md#single-turn-or-multi-turn). The [roadmap](#roadmap) says
 what is and isn't implemented.
 
@@ -156,7 +156,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-234 entries over sixteen working days — every protocol declared and committed
+235 entries over sixteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -199,7 +199,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 2,840 pytest tests over the detectors, the replay
+`tests/` never calls a model — 2,848 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.
@@ -274,6 +274,7 @@ one case, caught under the wrong criterion; in English it changes nothing. The
 | [Providers](docs/providers.md) | a hosted API, a different model for the judge |
 | [Project structure](docs/project-structure.md) | every file, and what it does |
 | [Roadmap](docs/roadmap.md) | every phase, and what its status rests on |
+| [Changelog](CHANGELOG.md) | what changed between versions, and what 1.0 commits to |
 | [Journal](docs/journal/) | the dated record of every measurement |
 | [Decisions](docs/decisions.md) | 359 decisions, and why each was taken |
 

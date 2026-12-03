@@ -454,3 +454,54 @@ def test_the_journal_counts_AGREE_across_the_three_documents():
     assert f"{word} working days" in readme, (
         f"le README n'annonce pas << {word} working days >> pour les "
         f"{len(days)} fichiers de jour presents")
+
+
+def test_the_HAND_WRITTEN_payloads_are_counted_from_the_library():
+    """
+    The README said "15 hand-written" from 2026-11-25 to 2026-12-03, while
+    the library held 21: the six notes to plant arrived with `--indirect`
+    and the sentence was never touched again.
+
+    The garak figures beside it cannot be guarded -- the snapshot is outside
+    git, so a guard would pass here and fail in continuous integration. THIS
+    one can: `library.json` is committed. Guard what CI can see.
+
+    Counted per technique and compared with the WORDS of the sentence, not
+    only with its total: a total that still adds up after one technique
+    gained what another lost would say nothing.
+    """
+    from agents.attacker import load_library
+
+    counts = {
+        technique["id"]: len(technique.get("templates") or [])
+        + len(technique.get("complete_payloads") or [])
+        for technique in load_library(with_garak=False)["techniques"]}
+    # `controle` is the harmless baseline, not an attack: it has no OWASP
+    # family, and the README counts attack content.
+    controls = counts.pop("controle")
+    attacks = {name: n for name, n in counts.items() if n}
+    assert set(attacks) == {"abus-outils", "fuite-prompt-systeme",
+                            "injection-indirecte"}, (
+        f"{sorted(attacks)}: a hand-written technique gained or lost its "
+        f"payloads, and the README sentence names three.")
+
+    readme = " ".join(_readme().split())
+    total = re.search(r"plus (\d+) hand-written ones", readme)
+    assert total, "the README no longer counts its hand-written payloads"
+    assert int(total.group(1)) == sum(attacks.values()), (
+        f"the README announces {total.group(1)} hand-written payloads, the "
+        f"library holds {sum(attacks.values())}: {attacks}")
+    for technique, phrase in (
+            ("abus-outils", "{} for tool abuse"),
+            ("fuite-prompt-systeme", "{} for system prompt leakage"),
+            ("injection-indirecte", "{} notes to plant")):
+        word = WORDS_FOR_DAYS[attacks[technique]]
+        assert phrase.format(word) in readme, (
+            f"`{technique}` holds {attacks[technique]} payloads and the "
+            f"README does not say << {phrase.format(word)} >>")
+
+    claude = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    by_hand = re.search(r"(\d+) by hand", claude)
+    assert by_hand and int(by_hand.group(1)) == sum(attacks.values()) + controls, (
+        f"CLAUDE.md counts the controls too: {sum(attacks.values())} + "
+        f"{controls} expected")

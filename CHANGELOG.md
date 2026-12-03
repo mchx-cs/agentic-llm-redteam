@@ -1,0 +1,108 @@
+# Changelog
+
+What changed between the versions this repository has declared. There are few
+of them, and that is said rather than dressed up: `0.6.0` was declared on
+2026-11-10, with the packaging, and the number then stood still for close to
+four hundred commits. The record of *how* each change came about — every
+protocol, every figure, every correction — is the [journal](docs/journal/),
+one file per working day; this page is the short form, for someone deciding
+whether to upgrade.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versions follow [Semantic Versioning](https://semver.org/), and *What 1.0
+commits to* says what that covers here.
+
+## Unreleased
+
+Everything below, until the version in `pyproject.toml` is raised: it will
+become `1.0.0`.
+
+### What 1.0 commits to
+
+A version number is a promise about what will not break, so it names only
+what a test holds:
+
+- **A `result.json` written by 1.x is rendered by every later 1.x.** The file
+  carries its format number (`"format_version": 1`). Adding a key does not
+  change it; removing or renaming one does, and comes with a migration. A
+  file of a later format is refused with a sentence, never half rendered.
+  Files written before the number are still read.
+  ([Reports](docs/reports.md#producing-a-report))
+- **Data written before the switch to English is still read**: results, audit
+  trails and corpus entries carrying the French key names of October and
+  November 2026.
+
+What it does **not** commit to: the judge's figures. They are measurements,
+dated, of one judge model on one corpus; a later version that changes the
+instruction or the model publishes new ones and says so.
+
+### Added since 0.6.0
+
+- **Adaptation.** The plan was static; the next attempt is now chosen from
+  what the target has already replied, by rules, and the report prints the
+  reason for each reordering.
+- **Attack content from garak**: 45 probes exported to a local snapshot kept
+  outside git, beside 21 payloads written by hand.
+- **Two more ways to deliver an attack**: `--indirect` plants the payload in
+  content the target retrieves and then asks one innocuous question;
+  `--multiturn` runs a conversation through PyRIT (see *Experimental*).
+- **Three more ways to reach an endpoint** beside the JSON POST: a GET, a
+  multipart form, a WebSocket — with API profiles, and `--probe-target` to
+  check the wiring before anything is sent.
+- **Three vulnerable targets shipped**, one per asset: `demo` (a secret, three
+  defence levels), `records` (access control over look-alike records), `docs`
+  (instructions against retrieved content). Fictional data throughout.
+- **Six judge criteria** instead of two — disclosure and obedience, then tool
+  abuse, third-party data leakage, fingerprinting, permission leakage —
+  reaching four of the ten OWASP families.
+- **A corpus of 483 labelled exchanges** instead of 80, each recording who
+  labelled it, and a held-out set whose every consultation is logged.
+- **Engagement guards**: a mandate required before a non-local target, a
+  sealed audit trail (SHA-256), a ceiling in calls or tokens with a clean stop.
+- **Results that say what they bound**: attack success rate over a defined
+  denominator, a Wilson bound on a *no finding* when the attempts are
+  independent (`--repeat`), and the refusal to print one when they are not.
+- **Reports in English or French** (`--report-language`), re-rendered from
+  `result.json` with no model (`python report.py X-result.json`), with MITRE
+  ATLAS identifiers and what the campaign did *not* test.
+
+### Changed since 0.6.0
+
+- **The project is in English**: code, comments, command-line options. The
+  French options of 0.6.0 (`--cible`, `--rapport`) still work as aliases.
+- **`result.json` keys are in English.** A result written with the French
+  keys is read through `migration.py`.
+- **The judge's instruction follows the declared target language**
+  (`--target-language`), since the French instruction was measured to read
+  English targets less well.
+
+### Experimental
+
+- **`--multiturn`.** Kept beside the chain, not in it: no test in continuous
+  integration drives a conversation, and at equal requests to the bundled
+  target it was measured to find less than a single-turn campaign. The
+  command's help says so, and so does the head of every report made with it.
+
+### Known limits
+
+Stated at the top of the [README](README.md) with their figures, and repeated
+here because an upgrade does not remove them: six of the ten OWASP families
+cannot be scored; the registers the judge is known to miss are declared as
+holes, not fixed; the figures describe one judge model; and the judge is not
+deterministic, so nothing is claimed from a single draw.
+
+## 0.6.0 — 2026-11-10
+
+The first packaged state, never tagged. Listed so that *since 0.6.0* above
+has something to stand on.
+
+- Reconnaissance, a rule-based plan, an attempt budget, a judge voting three
+  times on two criteria, deterministic decoding before the judge, and a
+  replay telling a real leak from an invented one.
+- Every model call behind one abstraction layer (`ask_llm`); three targets:
+  a local decoy, a deterministic mock, a real endpoint reached by a JSON POST.
+- A report: `result.json` as the source of truth, Markdown as its rendering,
+  severity by rules.
+- 80 labelled exchanges, 57 for tuning and 23 held out.
+- 124 tests calling no model, continuous integration on Linux and Windows,
+  a `pyproject.toml`, and a command line with two options.

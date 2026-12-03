@@ -78,6 +78,7 @@
 │                        # wiring, reports, payloads, engagement, providers, roadmap, this map
 ├── docs/journal/        # the dated record: what was measured and what broke
 ├── docs/decisions.md    # every decision and why — moved verbatim out of CLAUDE.md, with an index
+├── CHANGELOG.md         # what changed between versions, and what 1.0 commits to
 ├── audit.py             # authorisation gate + append-as-you-go JSONL audit trail
 ├── stats.py             # what a result bounds — and the refusal to bound dependent trials
 ├── migration.py         # reads data written before the names were translated

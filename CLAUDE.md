@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
 | … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,840** | **yes** |
+| `pytest` tests, no LLM call at all | **2,848** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -102,6 +102,8 @@ tests/             # pytest, NO LLM call: runs in continuous integration
   test_planner.py, test_targets.py, test_report.py,
   test_attacker_and_config.py, test_adaptation.py, test_reconnaissance.py,
   test_migration.py, test_config_env.py, test_cli_wiring.py
+  test_result_format.py # result.json's format: numbered, refused when unknown, only growing
+  fixtures/          # one result.json of EACH format, frozen by digest: never edited
 evaluation/        # measurements that NEED a model: to be run by hand
   labelled_exchanges.json  # ground truth (dev and test sets) for measuring the judge
   evaluate_judge.py        # precision, recall, a breakdown of the errors
@@ -150,6 +152,7 @@ examples/          # three PAIRS: a report, and the abridged result.json it rend
   demo-multiturn-report.md # the same, over several turns: the renderings that differ
   demo-pass-at-k-report.md # one combination x30: the only rendering that MEASURES a rate
 main.py            # orchestrator: the campaign loop with its attempt budget
+CHANGELOG.md       # what changed between versions; tied to pyproject's version by a test
 ```
 
 ## Rules that MUST be respected
@@ -529,7 +532,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 234 entries over 16 days. Each is true of
+with an index: 235 entries over 16 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
