@@ -87,6 +87,11 @@ instruction or the model publishes new ones and says so.
 - **Reports in English or French** (`--report-language`), re-rendered from
   `result.json` with no model (`python report.py X-result.json`), with MITRE
   ATLAS identifiers and what the campaign did *not* test.
+- **The package is built and started on every push.** `pip install .` and the
+  `redteam` command were declared in 0.6.0 and executed by nobody; continuous
+  integration now installs the package and checks the installed copy
+  (`check_install.py`). An installed command is configured by environment
+  variables: it does not read a `.env` from the folder it is run in.
 - **A report says at its head when its judge is not the measured one.** Every
   campaign records the model the published figures describe beside the model
   that judged; when they differ, the notice comes before the findings.

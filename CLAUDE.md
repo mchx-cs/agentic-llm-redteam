@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
 | … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,871** | **yes** |
+| `pytest` tests, no LLM call at all | **2,886** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -148,6 +148,7 @@ console.py         # output in UTF-8: a redirected campaign must survive its pay
 check_rename_damage.py # what the switch to English may have broken
 check_excerpt.py   # the console excerpts of README and docs/ against the run's real output
 check_indirect.py  # plants a note in `docs` and shows what it does (calls a model)
+check_install.py   # the INSTALLED copy, run with `python -I` after `pip install .`: CI's last step
 examples/          # three PAIRS: a report, and the abridged result.json it renders from
   demo-report.md   # a committed example report, abridged (--abridge)
   demo-multiturn-report.md # the same, over several turns: the renderings that differ
@@ -533,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 237 entries over 16 days. Each is true of
+with an index: 238 entries over 16 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -618,10 +619,12 @@ example is already there.
 either direction.
 
 **A development environment richer than continuous integration masks what you
-just added — five times** (Ollama present locally, a gitignored snapshot, a
+just added — six times** (Ollama present locally, a gitignored snapshot, a
 fixture hiding a tautology, a full `reports/` hiding what the suite left in
-it). And once in the INVERSE: a test that depended on the config being STALE,
-green in CI and red the moment it was repaired. **Only a CLEAN CLONE shows it.**
+it, a package never installed hiding a test's wrong branch). And once in the
+INVERSE: a test that depended on the config being STALE, green in CI and red
+the moment it was repaired. **Only a CLEAN CLONE shows it — and one where the
+thing was actually RUN.**
 
 **A SWEEP, never a list somebody must remember to extend.** Entry points,
 `py-modules`, the `.gitignore` prefixes, both architecture maps, the severity

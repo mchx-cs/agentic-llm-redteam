@@ -164,7 +164,12 @@ class TestNoWrapperDeclaresACapabilityBYHAND:
         found = []
         for path in sorted(ROOT.rglob("*.py")):
             relative = path.relative_to(ROOT).as_posix()
-            if relative.startswith((".venv", "tests/")):
+            # `build/` is what `pip install .` leaves in a checkout: COPIES
+            # of the modules, target adapters included, under a path this
+            # sweep does not recognise as theirs. Found on 2026-12-03 by
+            # running the suite in a clone where the package had just been
+            # installed -- eleven false alarms, from a folder git ignores.
+            if relative.startswith((".venv", "tests/", "build/")):
                 continue
             # Every target adapter declares its own capabilities; that is
             # what "declared, not guessed" means.

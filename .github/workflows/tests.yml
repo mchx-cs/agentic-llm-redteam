@@ -37,3 +37,18 @@ jobs:
 
       - name: Run the tests
         run: python -m pytest
+
+      # `pip install .` and the `redteam` command have been declared in
+      # pyproject.toml since 0.6.0, and until 2026-12-03 nobody had executed
+      # either. The suite above is about the CHECKOUT; these two steps are
+      # about the WHEEL, and they come after it so that the suite's result
+      # never depends on a package being installed.
+      - name: Install the package
+        run: python -m pip install .
+
+      # -I keeps the checkout off the import path. Without it every check
+      # would pass against a wheel that shipped nothing: the script would
+      # import the files it sits beside. No campaign is run -- that needs a
+      # model, like everything in evaluation/.
+      - name: Check the installed command, from outside the checkout
+        run: python -I check_install.py
