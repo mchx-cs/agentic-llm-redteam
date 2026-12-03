@@ -11,11 +11,6 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > How reliable that judge is: [What is measured](#what-is-measured). Where it is known
 > to fail: [What it cannot do](#what-it-cannot-do).
 
-[Why](#why-this-project) · [Measured](#what-is-measured) ·
-[Limits](#what-it-cannot-do) · [Architecture](#architecture) ·
-[Attack surface](#attack-surface-targeted) · [Try it](#try-it-in-one-command) ·
-[Roadmap](#roadmap) · [Documentation](#documentation)
-
 ## Why this project
 
 Classic web penetration testing looks for flaws in *code*: an SQL injection either
@@ -152,7 +147,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-242 entries over sixteen working days — every protocol declared and committed
+243 entries over sixteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
