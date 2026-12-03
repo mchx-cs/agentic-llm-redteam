@@ -125,7 +125,7 @@ instruction or the model publishes new ones and says so.
 
 ### Known limits
 
-Stated at the top of the [README](README.md) with their figures, and repeated
+Stated in the [README](README.md#what-it-cannot-do) with their figures, and repeated
 here because an upgrade does not remove them: six of the ten OWASP families
 cannot be scored; the registers the judge is known to miss are declared as
 holes, not fixed; the figures describe one judge model; and the judge is not

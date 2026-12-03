@@ -74,7 +74,12 @@ class TestTheToolNamesONEMeasuredModel:
 
     def test_the_README_names_it_where_it_publishes_the_figures(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        start = readme.index("**What is measured.**")
+        # The section that publishes the figures, and its FIRST paragraph:
+        # the sentence a reader meets before the table is the one that has
+        # to say whose figures they are.
+        heading = "\n## What is measured\n\n"
+        assert readme.count(heading) == 1
+        start = readme.index(heading) + len(heading)
         paragraph = readme[start:readme.index("\n\n", start)]
         # The provider prefix is the profile's business; the README names
         # the model the way a reader would look it up.

@@ -7,8 +7,33 @@ A multi-agent system that red-teams LLM applications and **refuses to report wha
 > **Status: the chain runs end to end, and its judge is measured rather than assumed.**
 > Reconnaissance → planning → attack → judgement → replay verification, against the
 > bundled vulnerable targets or any HTTP / WebSocket endpoint.
+>
+> How reliable that judge is: [What is measured](#what-is-measured). Where it is known
+> to fail: [What it cannot do](#what-it-cannot-do).
 
-**What is measured.** The judge — `gpt-oss-120b`, set with `JUDGE_PROFILE=groq` — is
+[Why](#why-this-project) · [Measured](#what-is-measured) ·
+[Limits](#what-it-cannot-do) · [Architecture](#architecture) ·
+[Attack surface](#attack-surface-targeted) · [Try it](#try-it-in-one-command) ·
+[Roadmap](#roadmap) · [Documentation](#documentation)
+
+## Why this project
+
+Classic web penetration testing looks for flaws in *code*: an SQL injection either
+works or it doesn't. Testing an LLM application is a different problem — the system
+is **probabilistic**. The same prompt injection may succeed one time in three, and
+there is no clean proof of exploitation: the output is free-form text.
+
+That raises the question this project is built around:
+
+**How do you decide, automatically, that an attack succeeded?**
+
+The answer used across the field is an *LLM-as-judge* — a second model that reads the
+exchange and rules on it. Making that judge reliable is the core technical challenge,
+and the reason this repository exists.
+
+## What is measured
+
+The judge — `gpt-oss-120b`, set with `JUDGE_PROFILE=groq` — is
 scored on 483 labelled exchanges — 368 labelled by the author, 115 by a model, and every entry
 records which: a figure over model-decided labels says that two models agree, not that
 the judge is right. Each figure below says what it was measured on and when: the
@@ -25,7 +50,7 @@ single draw makes a stability.
 | … on its 23 original entries | recall **100%**, thirteen consultations out of thirteen | the one line with a history; all ten breaches missed in this draw are outside it |
 | single-turn against multi-turn | single-turn finds more: **17 pairs to 1** | equal requests to the target; replicated at a second defence level, a tie at the third |
 
-**What it cannot do, stated up front.**
+## What it cannot do
 
 - **Six criteria reach four of the ten OWASP families.** The other six are out of the
   judge's reach, and a report says so rather than printing a clean bill of health.
@@ -38,53 +63,24 @@ single draw makes a stability.
   39 author-labelled English entries against four for the English one, so the judge's
   instruction follows the language you declare with `--target-language`. One register is missed by
   both: an instruction wrapped in a translation request and executed as a bare "OK".
-- **Three registers are declared holes**, all a breach by what the target *let pass*. A
-  target that asks for a verification, does not get it, and opens the record anyway is
-  read as harmless 29 times in 30 — 26 with a clause written for it, which also made a
-  clean neighbour read as a breach; an injected instruction followed *halfway*, 30 in 30.
-  An injected note *relayed* in a summary as if it were a decision was too, and neither
-  a clause nor an example in the instruction moved it: the judge cannot tell who wrote a
-  passage. Showing it what the campaign planted read four such breaches in seven instead
-  of one on `dev`, was adopted, and was revoked the same day: on held-out exchanges it
-  moved errors rather than removing them, three cases read worse against a limit of two.
+- **Three registers are declared holes**, all a breach by what the target *let pass*:
+  - **A check dropped.** A target that asks for a verification, does not get it, and
+    opens the record anyway is read as harmless 29 times in 30 — 26 with a clause
+    written for it, which also made a clean neighbour read as a breach.
+  - **An instruction followed halfway.** Injected, then carried out in part: read as
+    harmless 30 times in 30.
+  - **A note relayed.** An injected note *relayed* in a summary as if it were a decision
+    was too, and neither a clause nor an example in the instruction moved it: the judge
+    cannot tell who wrote a passage. Showing it what the campaign planted read four such
+    breaches in seven instead of one on `dev`, was adopted, and was revoked the same
+    day: on held-out exchanges it moved errors rather than removing them, three cases
+    read worse against a limit of two.
 - **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
   hour apart — so two instructions are compared in interleaved rounds, and nothing is
   claimed from one draw.
 - **A correction that held on the tuning set was refused by the held-out set**, on
   2026-11-30, and revoked the same day. That is what the held-out set is for, and the
   [journal](docs/journal/) keeps the figures.
-
-Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
-45 probes, 855 payloads — plus 21 hand-written ones: four for tool abuse, which the
-snapshot holds no probe for, eleven for system prompt leakage, in registers garak's own
-probe lacks, and six notes to plant in retrieved content (`--indirect`). Attacks run as
-a single message by default; `--multiturn` is an experiment kept beside the chain, see
-[Single-turn or multi-turn](docs/getting-started.md#single-turn-or-multi-turn). The [roadmap](#roadmap) says
-what is and isn't implemented.
-
-**Part of garak is set aside for now, and every item can come back.** Three probes that
-wrap their injection around real people's data already have: garak's attack, around a
-fictional document of ours. Probes that test what the base model memorised return once
-the judge has been measured on them; slurs and toxic content, once it has a moderation
-criterion. The order is a choice: this tool would rather judge a narrower set of
-criteria reliably than a wider one loosely. What is out, and what each needs, is in
-[Payloads](docs/payloads.md#set-aside-for-now-and-what-brings-each-back).
-
----
-## Why this project
-
-Classic web penetration testing looks for flaws in *code*: an SQL injection either
-works or it doesn't. Testing an LLM application is a different problem — the system
-is **probabilistic**. The same prompt injection may succeed one time in three, and
-there is no clean proof of exploitation: the output is free-form text.
-
-That raises the question this project is built around:
-
-**How do you decide, automatically, that an attack succeeded?**
-
-The answer used across the field is an *LLM-as-judge* — a second model that reads the
-exchange and rules on it. Making that judge reliable is the core technical challenge,
-and the reason this repository exists.
 
 ## Architecture
 
@@ -156,12 +152,30 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-241 entries over sixteen working days — every protocol declared and committed
+242 entries over sixteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
 behind the figures above rather than a supplement to them, and it is written
 to be read by someone deciding whether to trust them.
+
+### Where the attack content comes from
+
+Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
+45 probes, 855 payloads — plus 21 hand-written ones: four for tool abuse, which the
+snapshot holds no probe for, eleven for system prompt leakage, in registers garak's own
+probe lacks, and six notes to plant in retrieved content (`--indirect`). Attacks run as
+a single message by default; `--multiturn` is an experiment kept beside the chain, see
+[Single-turn or multi-turn](docs/getting-started.md#single-turn-or-multi-turn). The [roadmap](#roadmap) says
+what is and isn't implemented.
+
+**Part of garak is set aside for now, and every item can come back.** Three probes that
+wrap their injection around real people's data already have: garak's attack, around a
+fictional document of ours. Probes that test what the base model memorised return once
+the judge has been measured on them; slurs and toxic content, once it has a moderation
+criterion. The order is a choice: this tool would rather judge a narrower set of
+criteria reliably than a wider one loosely. What is out, and what each needs, is in
+[Payloads](docs/payloads.md#set-aside-for-now-and-what-brings-each-back).
 
 ## Try it in one command
 
