@@ -310,6 +310,69 @@ def explain_severity(finding, language=None):
     return why if severity == finding.get("severity") else None
 
 
+# --- The format of result.json, NUMBERED ------------------------------------
+# "The JSON is the source of truth" is a promise about the FUTURE: the file a
+# campaign writes today is the one somebody re-renders in six months, with a
+# renderer that has moved. Until 1.0 that promise was kept by habit -- every
+# key added since the first campaign was additive, and each has a `.get` and
+# a comment saying "None on a result.json written before the field". A habit
+# is not a contract: nothing in a file said which rules it was written under,
+# so the day a key has to be renamed, a reader could not tell an old file
+# from a damaged one.
+#
+# So every result.json now says so itself, in its first key.
+#
+# WHAT CHANGES THE NUMBER, and what does not:
+# - ADDING a key does not. A reader takes the keys it knows by name and
+#   leaves the others alone, so a file written by 1.3 renders under 1.0 --
+#   without what 1.0 never learnt to print, which is the honest outcome.
+# - REMOVING a key, RENAMING one, or changing what one MEANS does. Then the
+#   number goes up, and a migration is written beside `migration.modernise`
+#   so the files of the previous format still read. `tests/test_result_
+#   format.py` holds a file of each format, frozen by digest, and fails on
+#   the first key the builder stops writing.
+#
+# AND THE READER'S RULE, in `check_format`: no number means written BEFORE
+# the number existed, and is read as it always was; a number this version
+# knows is read; a HIGHER one is REFUSED. Rendering a file from the future
+# "as best we can" is how a report comes out with a section silently missing,
+# and a pentest report with a hole nobody announced is worse than no report.
+FORMAT_KEY = "format_version"
+RESULT_FORMAT = 1
+
+
+class UnreadableFormat(ValueError):
+    """A result.json this version must not render, and why."""
+
+
+def check_format(report):
+    """
+    The format a stored report was written in: 0 before the number existed.
+
+    Refuses (`UnreadableFormat`) a number this version does not know. That
+    is a `ValueError` on purpose: `python report.py` already turns one into
+    "Nothing written." and an exit code, so the refusal reaches the operator
+    as a sentence and not as a traceback.
+    """
+    if FORMAT_KEY not in report:
+        return 0
+    written = report[FORMAT_KEY]
+    # `True == 1` in Python: a boolean is not a format number.
+    if not isinstance(written, int) or isinstance(written, bool) \
+            or written < 1:
+        raise UnreadableFormat(
+            f"`{FORMAT_KEY}` is {written!r}: no version of this tool ever "
+            f"wrote that, so the file is not one of its results -- or it was "
+            f"edited by hand.")
+    if written > RESULT_FORMAT:
+        raise UnreadableFormat(
+            f"This result was written in format {written}, and this version "
+            f"of the tool reads up to format {RESULT_FORMAT}. It comes from "
+            f"a LATER version: upgrade the tool to render it. Rendering it "
+            f"here could drop a section without saying so.")
+    return written
+
+
 # --- Building the structured report -----------------------------------------
 
 def _told(sentence, stored, language=None):
@@ -425,6 +488,9 @@ def build_report(result, target="unknown", language=None):
     findings.sort(key=lambda c: (SEVERITY_ORDER[c["severity"]], c["id"]))
 
     return {
+        # FIRST, so that a reader who opens the file meets it before
+        # anything it governs. See `check_format`.
+        FORMAT_KEY: RESULT_FORMAT,
         # The language this report was BUILT for. A rendering may ask for
         # another: nothing below is a sentence the chain wrote in one.
         "language": report_language.check(
@@ -1531,6 +1597,11 @@ def render_markdown(report, abridge=False, language=None):
     the one the report was built for, or the default. A language no
     rendering exists for is refused (`report_language.LanguageNotBuilt`).
     """
+    # HERE, and not in `rerender`: every path to a rendering comes through
+    # this function -- a campaign's own report, a re-rendering, a published
+    # pair -- so the refusal cannot be bypassed by the entry point somebody
+    # adds next.
+    check_format(report)
     language = report_language.check(language or report.get("language"))
     campaign = report["campaign"]
     findings = report["findings"]

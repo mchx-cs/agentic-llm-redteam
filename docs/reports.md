@@ -30,6 +30,27 @@ source beside them until 2026-11-29, and the cost showed: a caveat added to the 
 reached none of the three, and repairing them was recorded as needing three paid
 campaigns. The sources were in `reports/`, which git ignores, all along.
 
+**The format of `result.json` is numbered**, in its first key: `"format_version": 1`.
+The promise that a file kept today re-renders later is a promise about a renderer that
+will have moved, so the file says which rules it was written under and the reader
+applies three:
+
+| the file says | the reader |
+|---|---|
+| nothing | reads it — it was written before the number existed, and every key added since the first campaign is optional |
+| a format this version knows | reads it |
+| a higher one | **refuses**, with the two numbers and what to do. Rendering a file from a later version "as best we can" is how a report comes out with a section silently missing |
+
+*Adding* a key does not change the number: a reader takes the keys it knows and leaves
+the rest. *Removing* one, *renaming* one or changing what one means does, and the
+previous format then gets a migration. That is held by a test and not by this
+paragraph: one file of each format is frozen under
+[`tests/fixtures/`](../tests/fixtures/), by digest, and must keep rendering; and a
+campaign run in continuous integration — the real orchestrator against the
+deterministic `mock` target, no model — must keep writing every key the frozen file of
+the current format holds. The three committed examples carry no number: they were
+written on 2026-11-29, before it, and are read by the first row.
+
 A campaign's own `result.json` cannot be committed as it stands — it holds the complete
 payloads, garak's among them, and the target's complete replies. `report.py <campaign
 result> --publish examples/<name>` writes the pair: the source cut exactly where its

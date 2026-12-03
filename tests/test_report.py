@@ -976,9 +976,16 @@ class TestTheDataSchemaIsPINNED:
     # that makes it.
     # `language` was ADDED on 2026-11-30: the language the report was built
     # for. Additive -- an older file has none and renders in the default.
+    # `format_version` was ADDED on 2026-12-03, and it is what turns this
+    # habit of additive changes into a rule a reader can rely on: see
+    # `report.check_format`, and tests/test_result_format.py for the half
+    # this class cannot do -- it pins the names written TODAY, which fails on
+    # an addition as loudly as on a removal, and says nothing of a file
+    # written last month.
     SCHEMA_RAPPORT = {"campaign", "target_profile", "coverage", "findings",
                       "call_log", "adaptation", "scope", "bounds",
-                      "success_rate", "repeated", "language"}
+                      "success_rate", "repeated", "language",
+                      "format_version"}
 
     # `delivery` and `multiturn_attack` were ADDED on 2026-11-17 with phase
     # 3b's orchestrator, and this test failed first -- which is what it is
