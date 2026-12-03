@@ -21,10 +21,10 @@ what each file does; neither is repeated here.
 The full campaign **reconnaissance → planning → attack → judgement → replay**
 runs end to end locally, the next attempt is chosen from what the target has
 already replied (phase 3a), and a campaign can attack over SEVERAL TURNS
-(`--multiturn`, phase 3b) or PLANT each payload in retrieved content and then
-ask one fixed innocuous question (`--indirect`). It reaches an endpoint by a
-JSON POST, a GET, a `multipart` form or a WebSocket (`--target-transport`).
-The report is written in English or in French (`--report-language`).
+(`--multiturn`, EXPERIMENTAL) or PLANT each payload in retrieved content and
+ask one innocuous question (`--indirect`). It reaches an endpoint by a JSON
+POST, a GET, a `multipart` form or a WebSocket. The report is in English or
+French, from a `result.json` whose FORMAT is numbered (`format_version`: 1).
 
 THREE vulnerable targets ship with it, one per ASSET: `demo` a secret string,
 `records` access control over look-alike records, `docs` the integrity of its
