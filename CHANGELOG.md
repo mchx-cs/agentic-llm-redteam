@@ -12,10 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/), and *What 1.0
 commits to* says what that covers here.
 
-## Unreleased
-
-Everything below, until the version in `pyproject.toml` is raised: it will
-become `1.0.0`.
+## 1.0.0 — 2026-12-03
 
 ### What 1.0 means here
 
