@@ -429,8 +429,17 @@ def test_the_journal_counts_AGREE_across_the_three_documents():
         f"l'index liste {len(rows)} jour(s) pour {len(days)} fichier(s) "
         f"presents : un jour ecrit sans sa ligne d'index, ou l'inverse")
 
+    # THE SENTENCE, not the number. The journal reached 241 entries on
+    # 2026-12-03, and 241 is also a figure of the corpus ("the 241 entries of
+    # the previous figure"): matching `241 entries` alone counted that line
+    # too, and refused a commit over a collision of two unrelated numbers.
+    # The opposite failure was there as well, and silent: in CLAUDE.md a
+    # bare number could have been satisfied by the corpus figure the day the
+    # journal's own count went stale. Both documents say `N entries over`.
+    stated = f"{entries} entries over"
+
     claude = _claude_md()
-    assert f"{entries} entries" in claude, (
+    assert stated in claude, (
         f"CLAUDE.md n'annonce pas les {entries} entrees que son propre index "
         f"compte : corriger CLAUDE.md, pas ce test")
 
@@ -439,7 +448,7 @@ def test_the_journal_counts_AGREE_across_the_three_documents():
     # porte plus de nombre -- une copie de moins a laisser mentir, ce qui
     # est arrive le 2026-11-28 avec les deux.
     readme = _readme()
-    found = readme.count(f"{entries} entries")
+    found = readme.count(stated)
     assert found == 1, (
         f"<< {entries} entries >> apparait {found} fois dans le README au "
         f"lieu de 1 : la section methode le porte, et elle seule")

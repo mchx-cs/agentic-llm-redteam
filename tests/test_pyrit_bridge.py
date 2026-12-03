@@ -348,10 +348,18 @@ class TestTheModeIsFlaggedEXPERIMENTALWhereverItIsMET:
         with pytest.raises(SystemExit):
             main.cli(["--help"])
         out = " ".join(capsys.readouterr().out.split())
-        option = out[out.index("--multiturn, --multi-tours"):]
+        # WHERE the option's names end, in a form every supported Python
+        # prints. argparse writes `--multiturn, --multi-tours [ATTACK]` since
+        # 3.13 and `--multiturn [ATTACK], --multi-tours [ATTACK]` before; the
+        # first version of this test read the newer form only, was written
+        # on 3.14, and turned continuous integration red on 3.10 the day the
+        # release was pushed. Both forms end on the LAST alias and its
+        # argument, and the usage line never prints an alias.
+        names_end = "--multi-tours [ATTACK]"
+        assert out.count(names_end) == 1
         # The first word of the option's own help: a status read after three
         # lines of description is a status not read.
-        assert option.split("[ATTACK]", 1)[1].split()[0] == "EXPERIMENTAL"
+        assert out.split(names_end, 1)[1].split()[0] == "EXPERIMENTAL"
 
     def test_every_language_a_report_exists_in_has_its_word(self):
         import report_language

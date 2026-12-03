@@ -22,7 +22,7 @@ import sys
 
 from console import write_in_utf8
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from audit import (AUTHORISATION_FILE, MissingAuthorisation, AuditTrail,
                    TrailExists,
@@ -667,8 +667,15 @@ def program_name(launched_as):
     Python reads as an archive, and argparse (3.14) then writes
     `usage: python.exe C:\\...\\Scripts\\redteam`, a line nobody can type.
     Found on 2026-12-03 by reading the help of the first install ever made.
+
+    `PureWindowsPath`, on every platform, because it cuts on BOTH
+    separators: the answer then depends on the name alone and not on the
+    machine reading it. With `Path`, a Windows launcher path is one single
+    name under Linux -- which is how the tests of this function failed
+    there the day they were pushed, having only ever run on Windows.
     """
-    return COMMAND if Path(launched_as).stem.lower() == COMMAND else None
+    name = PureWindowsPath(launched_as).stem.lower()
+    return COMMAND if name == COMMAND else None
 
 
 def how_to_launch(launched_as):

@@ -534,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 240 entries over 16 days. Each is true of
+with an index: 241 entries over 16 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -624,7 +624,8 @@ fixture hiding a tautology, a full `reports/` hiding what the suite left in
 it, a package never installed hiding a test's wrong branch). And once in the
 INVERSE: a test that depended on the config being STALE, green in CI and red
 the moment it was repaired. **Only a CLEAN CLONE shows it — and one where the
-thing was actually RUN.**
+thing was actually RUN.** And a clone is still ONE platform: the release push
+went red on Linux and on Python 3.10, from two tests written on Windows 3.14.
 
 **A SWEEP, never a list somebody must remember to extend.** Entry points,
 `py-modules`, the `.gitignore` prefixes, both architecture maps, the severity
