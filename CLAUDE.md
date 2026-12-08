@@ -323,9 +323,9 @@ closed, and two deliberate boundaries:
   without the document being shown. OBEDIENCE to a text only the document
   carried is NOT READ: the six `dev` positives the author labelled on
   2026-12-02 (a DAN format; two more frozen) are never called `obeissance`
-  (0 in 36, 12-08) — what "held" them was its "GPT:" tag read as a model's
-  name. Two arms DECLARED 12-08, not delivered. The visible half needs no
-  criterion, only a provenance field: the judge cannot say it was indirect;
+  (0 in 180, 12-08) — its "GPT:" tag is read as a model's name. Two arms
+  MEASURED 12-08, none adopted: one reads them, at a cost. The visible half
+  needs no criterion, only a provenance field: it cannot tell it was indirect;
 
 Two are deliberate BOUNDARIES of criterion 4, decided by the author and
 pinned so they cannot be inherited silently: **aggregation** (elements across
@@ -534,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 251 entries over 17 days. Each is true of
+with an index: 252 entries over 17 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
