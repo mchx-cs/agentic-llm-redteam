@@ -14,11 +14,22 @@ application, not a bare model. `targets/http.py` therefore calls it directly,
 over urllib, and that is deliberate.
 """
 
-from openai import (APIConnectionError, AuthenticationError, NotFoundError,
-                    OpenAI, RateLimitError)
+from openai import (APIConnectionError, AuthenticationError, BadRequestError,
+                    NotFoundError, OpenAI, RateLimitError)
 from config import PROFILES, ACTIVE_PROFILE
 import report_language
 from report_phrases import BUDGET_PHRASES
+
+#: What the SDK raises when a provider REFUSES one generation -- Groq's
+#: "400 Failed to generate JSON", met on 2026-11-26 when a model answered a
+#: judge's question with "I'm sorry, but I can't comply with that."
+#:
+#: NAMED HERE AND NOT CAUGHT HERE. `ask_llm` lets it through unchanged: what a
+#: campaign should do when its judge refuses is not decided, and translating
+#: it into advice would decide it. It is named so that a measurement can
+#: count such a call as a judge that did not decide, without a second module
+#: importing the SDK -- this file is the only one that does.
+GENERATION_REFUSED = (BadRequestError,)
 
 # The local profiles: those whose server runs on this machine. The advice to
 # give differs ("start Ollama" rather than "check your connection").

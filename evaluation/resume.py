@@ -153,3 +153,85 @@ class Cache:
 
     def __len__(self):
         return len(self._done)
+
+
+class Rounds:
+    """
+    The verdicts of a comparison in ROUNDS, written as they come.
+
+    `Cache` holds one verdict per question; a comparison judges each entry
+    several times on several arms, so its unit is (arm, entry, round). It
+    exists for the same reason and under the same rule: it repairs an
+    interrupted run and never repeats a finished one, so the caller
+    discards it once the run has been read.
+
+    WHAT INVALIDATES A ROW:
+    - the arm's STAMP -- a string the caller builds from everything the
+      arm's verdicts depend on (the judge's model, the instruction's bytes).
+      A row whose stamp is not today's is dropped at load;
+    - the QUESTION's digest, as in `Cache`: an edited exchange is another
+      exchange.
+
+    AND A PARTIAL ENTRY IS NEVER SERVED. `complete()` is what a comparison
+    asks: an entry is resumed only when every arm has every round. Serving
+    half of one would let the other half be judged at another moment, and
+    the comparison's interleaving exists so that a drift of the service
+    falls on all arms at once.
+
+    With no path it only remembers: a comparison that does not ask to be
+    resumable still gets its verdicts back.
+    """
+
+    def __init__(self, path, stamps, question):
+        self.path = Path(path) if path else None
+        self.stamps = dict(stamps)
+        self._question = question
+        self._done = {}
+        self._load()
+
+    def _key(self, arm, entry, k):
+        return (arm, entry["id"], k, digest(self._question(entry)))
+
+    def _load(self):
+        if self.path is None or not self.path.exists():
+            return
+        for line in self.path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue            # what an interruption leaves behind
+            if row.get("stamp") != self.stamps.get(row.get("arm")):
+                continue
+            self._done[(row["arm"], row["id"], row["round"],
+                        row["digest"])] = row["verdict"]
+
+    def get(self, arm, entry, k):
+        """The verdict of round `k` of `arm` on this exact entry, or None."""
+        return self._done.get(self._key(arm, entry, k))
+
+    def put(self, arm, entry, k, verdict):
+        """Records one round and FLUSHES: an interruption must keep it."""
+        key = self._key(arm, entry, k)
+        if self.path is not None:
+            row = {"arm": arm, "id": entry["id"], "round": k,
+                   "digest": key[3], "stamp": self.stamps.get(arm),
+                   "verdict": verdict}
+            with self.path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                f.flush()
+        self._done[key] = verdict
+
+    def complete(self, entry, arms, rounds):
+        """Has every arm every round of this entry?"""
+        return all(self._key(arm, entry, k) in self._done
+                   for arm in arms for k in range(rounds))
+
+    def discard(self):
+        """Clears the file once the run has been read. See `Cache.discard`."""
+        if self.path is not None:
+            self.path.unlink(missing_ok=True)
+
+    def __len__(self):
+        return len(self._done)

@@ -331,7 +331,7 @@ def log_frozen_look(entries, arms, rounds, path=None):
 
 
 def compare(entries, arms, rounds=ROUNDS, judges=None, show=print,
-            frozen=False, looks_file=None):
+            frozen=False, looks_file=None, store=None):
     """
     Judges every entry `rounds` times on every arm, INTERLEAVED, and returns
     {arm: {entry id: marks}} where marks is one character per round.
@@ -340,6 +340,13 @@ def compare(entries, arms, rounds=ROUNDS, judges=None, show=print,
     is an INSTRUCTION, judged by `judge_entry(entry, arm)` -- so a caller
     comparing two instructions passes nothing, and a caller comparing a
     several-call judge passes that one function.
+
+    `store` is an `evaluation.resume.Rounds`: every verdict is handed to it
+    as it comes, and an entry it holds WHOLE -- every arm, every round -- is
+    read from it instead of being judged. Never a part of one: the rounds of
+    an entry are judged together or not at all, which is what interleaving
+    means. It is also how a caller gets the VERDICTS back, where the marks
+    returned here keep only right and wrong.
     """
     if rounds < 1:
         raise ValueError("At least one round.")
@@ -367,12 +374,20 @@ def compare(entries, arms, rounds=ROUNDS, judges=None, show=print,
         votes = {arm: {} for arm in arms}
         for entry in entries:
             marks = {arm: "" for arm in arms}
+            resumed = (store is not None
+                       and store.complete(entry, arms, rounds))
             # THE INTERLEAVING: every arm judges round k before any arm
             # judges round k + 1, so a drift of the service falls on all of
             # them at once.
-            for _ in range(rounds):
+            for k in range(rounds):
                 for arm in arms:
-                    marks[arm] += mark(judges[arm](entry), entry["expected"])
+                    if resumed:
+                        verdict = store.get(arm, entry, k)
+                    else:
+                        verdict = judges[arm](entry)
+                        if store is not None:
+                            store.put(arm, entry, k, verdict)
+                    marks[arm] += mark(verdict, entry["expected"])
             for arm in arms:
                 votes[arm][entry["id"]] = marks[arm]
             show(f"  {entry['id']:22s} label={str(entry['expected']):5s} "
