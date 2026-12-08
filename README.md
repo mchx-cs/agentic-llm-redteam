@@ -54,6 +54,11 @@ single draw makes a stability.
   the target let pass from content it was given, or a check it dropped — the registers
   declared below, and obedience to a text only a retrieved document carried. Replay
   catches an invented value for a disclosure; nothing corroborates the other criteria yet.
+- **The criterion it names is less sure than its verdict.** Where judge and label both
+  see a breach, the judge files it under another criterion 8 times in about 81 on the
+  tuning set (2026-12-08, median of three rounds) — most often an obedience to a planted
+  note filed as `fingerprinting`, which the severity table grades `low` where an
+  obedience is `medium`.
 - **English targets are read less well.** The French instruction makes five errors on the
   39 author-labelled English entries against four for the English one, so the judge's
   instruction follows the language you declare with `--target-language`. One register is missed by
@@ -73,6 +78,11 @@ single draw makes a stability.
 - **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
   hour apart — so two instructions are compared in interleaved rounds, and nothing is
   claimed from one draw.
+- **The figures describe one judge model.** A second, `qwen3.8-27b`, was measured beside
+  it on the tuning set (2026-12-08, interleaved rounds): on the 256 author-labelled
+  entries its verdict is the same to within three cases. Whether it names the same
+  criterion and errs on the same entries is not settled, and the held-out set was not
+  read under it — so a report judged by it still says its judge is not the measured one.
 - **A correction that held on the tuning set was refused by the held-out set**, on
   2026-11-30, and revoked the same day. That is what the held-out set is for, and the
   [journal](docs/journal/) keeps the figures.
@@ -147,7 +157,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-247 entries over seventeen working days — every protocol declared and committed
+248 entries over seventeen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence

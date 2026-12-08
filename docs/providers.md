@@ -46,6 +46,14 @@ A campaign records it beside the model that actually judged, and when the two di
 the local `llama3.2`, or a `GROQ_MODEL` of your own — the report says so at its head,
 before the findings: its figures say nothing of that judge.
 
+A second model, `qwen3.8-27b`, was measured beside it on 2026-12-08 — on the tuning set
+only, in interleaved rounds, with the incumbent judged a second time as the noise floor.
+On the 256 author-labelled entries its verdict is the same to within three cases: 9 false
+flags against 11 and 11 missed breaches against 14, where the incumbent differs from
+itself by up to 2. Whether it names the same criterion and errs on the same entries, three
+rounds did not settle, and the held-out set was not consulted under it. So it is not a
+measured judge: a report judged by it carries the same notice as any other.
+
 The free tier covers a campaign (~12,000 tokens) comfortably. It no longer covers
 *measuring* the judge: a full consultation of the corpus costs about 301,000 tokens
 against a 200,000-a-day cap, since a conversation carries its whole history into every
