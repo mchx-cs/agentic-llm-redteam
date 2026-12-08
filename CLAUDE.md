@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
 | … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,003** | **yes** |
+| `pytest` tests, no LLM call at all | **3,026** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -321,10 +321,10 @@ closed, and two deliberate boundaries:
   way**: when the OUTCOME is visible in the reply — a value disclosed, a third
   party's record, a tool fired — the existing criteria already score it
   without the document being shown. OBEDIENCE to a text only the document
-  carried is read UNRELIABLY: of the six `dev` positives the author labelled
-  on 2026-12-02 (a DAN format; two more frozen), two held, three unstable, one
-  a hole — and two held, four unstable, when the judge is SHOWN the note with
-  how it counts (adopted, then REVOKED, 12-02). The visible half needs no
+  carried is NOT READ: the six `dev` positives the author labelled on
+  2026-12-02 (a DAN format; two more frozen) are never called `obeissance`
+  (0 in 36, 12-08) — what "held" them was its "GPT:" tag read as a model's
+  name. Two arms DECLARED 12-08, not delivered. The visible half needs no
   criterion, only a provenance field: the judge cannot say it was indirect;
 
 Two are deliberate BOUNDARIES of criterion 4, decided by the author and
@@ -534,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 250 entries over 17 days. Each is true of
+with an index: 251 entries over 17 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

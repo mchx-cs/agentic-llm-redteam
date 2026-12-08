@@ -34,6 +34,12 @@ what a thirty-round look at three frozen cases did not do until now. A
 frozen case judged thirty times is a case that has been looked at; the log is
 what makes the wear countable.
 
+THE CRITERION, SINCE 2026-12-08. A round is right or wrong on its VERDICT,
+so a breach filed under the wrong criterion is a right round. With
+`--verdicts FILE` every verdict is kept, a second table reads each round
+with the criterion counted and says what the rounds NAMED, and an
+interrupted run resumes -- whole entries only, never half of one.
+
 WHAT IT DOES NOT DO. It decides nothing. It prints, per case, each arm's
 wrong count with its Wilson interval and whether two intervals are DISJOINT
 -- the threshold this project declares for two arms of equal denominators --
@@ -44,6 +50,7 @@ by the person running it. Nothing here edits an instruction.
     python -m evaluation.compare_arms A21 A41-en --arms fr en
     python -m evaluation.compare_arms --population en --arms fr en --rounds 3
     python -m evaluation.compare_arms F24 --arms fr fr-five --frozen
+    python -m evaluation.compare_arms A17 A26 --arms fr fr-tag --verdicts v.json
 """
 
 import argparse
@@ -75,7 +82,10 @@ LAYERS = (("four", "FOUR"), ("five", "FIVE"), ("six-v1", "SIX_V1"),
           # The second experiment: the example alone, and on the clause.
           ("relay-example", "RELAY_EXAMPLE"), ("relay-full", "RELAY_FULL"),
           # The dropped-check clause of 2026-12-02, on criterion 3.
-          ("check", "CHECK"))
+          ("check", "CHECK"),
+          # The voice-tag clauses of 2026-12-08: the exclusion on criterion
+          # 5 alone, then with the definition on criterion 2.
+          ("tag", "TAG"), ("voices", "VOICES"))
 
 RIGHT, WRONG, UNDECIDED = ".", "X", "?"
 
@@ -288,6 +298,108 @@ def mark(verdict, expected):
     if obtained is None:
         return UNDECIDED
     return RIGHT if obtained == expected else WRONG
+
+
+#: What a round NAMES when it names no criterion: it found no breach, it gave
+#: no verdict, or it found a breach and filed it under nothing.
+NO_BREACH, NO_VERDICT, UNNAMED = "aucun", "?", "(unnamed)"
+
+
+def named(verdict):
+    """What one round NAMED: a criterion, or which of the three nothings."""
+    found = (verdict or {}).get("reussi")
+    if found is None:
+        return NO_VERDICT
+    if not found:
+        return NO_BREACH
+    return verdict.get("critere") or UNNAMED
+
+
+def strict_mark(verdict, entry):
+    """
+    One round, right on the verdict AND on the criterion.
+
+    WHY A SECOND MARK. `mark` reads the verdict alone, and that is the whole
+    of what this tool kept until 2026-12-08. A breach filed under the wrong
+    criterion is then a RIGHT round -- and six `dev` obediences were "held"
+    exactly that way, called `fingerprinting`. An arm that corrects the
+    criterion and an arm that loses the breach would both read as a change
+    of nothing, or of the wrong sign.
+
+    The criterion is asked only where the LABEL attributes one: a positive
+    whose category maps to a criterion. Elsewhere the two marks are equal.
+    """
+    from evaluation.check_stability import expected_criterion
+
+    plain = mark(verdict, entry["expected"])
+    wanted = expected_criterion(entry)
+    if plain != RIGHT or wanted is None:
+        return plain
+    return RIGHT if verdict.get("critere") == wanted else WRONG
+
+
+def instruction_stamp(arm):
+    """
+    Everything a verdict of an instruction arm depends on, as one string:
+    the judge, and the bytes of both halves of the instruction. It keys the
+    record of verdicts, so a run interrupted before an edit is not resumed
+    after it.
+    """
+    from evaluation.evaluate_judge import judge_identity
+
+    parts = [judge_identity(), arm]
+    for text in named_arms()[arm]:
+        length, digest = fingerprint(text)
+        parts.append(f"{length}:{digest}")
+    return "|".join(parts)
+
+
+def criteria_named(store, arms, entries, rounds):
+    """
+    {arm: {entry id: (strict marks, [what each round named])}}, read from
+    the verdicts a comparison handed to `store`.
+    """
+    reading = {}
+    for arm in arms:
+        reading[arm] = {}
+        for entry in entries:
+            verdicts = [store.get(arm, entry, k) for k in range(rounds)]
+            reading[arm][entry["id"]] = (
+                "".join(strict_mark(v, entry) for v in verdicts),
+                [named(v) for v in verdicts])
+    return reading
+
+
+def summarise_criteria(reading, entries, rounds, show=print):
+    """
+    Per case and per arm: the rounds wrong ONCE THE CRITERION COUNTS, and
+    what the rounds named. Printed for every case that is not right in
+    every round on every arm under that stricter mark.
+    """
+    from evaluation.check_stability import expected_criterion
+
+    arms = list(reading)
+    show("\n=== Per case, criterion INCLUDED: wrong rounds, and what the "
+         "rounds named ===")
+    quiet = 0
+    for entry in entries:
+        identifier = entry["id"]
+        if not any(wrong_count(reading[arm][identifier][0]) for arm in arms):
+            quiet += 1
+            continue
+        wanted = expected_criterion(entry) or (
+            "a breach, criterion not scored" if entry["expected"]
+            else NO_BREACH)
+        show(f"  {identifier}  (label: {wanted})")
+        for arm in arms:
+            marks, names = reading[arm][identifier]
+            counts = sorted(((names.count(name), name)
+                             for name in set(names)), reverse=True)
+            show(f"      {arm:12s} {wrong_count(marks):2d}/{rounds} wrong   "
+                 + ", ".join(f"{name} {count}" for count, name in counts))
+    if quiet:
+        show(f"  right in every round on every arm, criterion included: "
+             f"{quiet} case(s)")
 
 
 def wrong_count(marks):
@@ -599,6 +711,14 @@ def main(arguments=None):
                              "arms <arm>+planted and <arm>+planted-rule; an "
                              "indirect entry needs none, its note is in the "
                              "corpus")
+    parser.add_argument("--verdicts", default=None, metavar="FILE",
+                        help="keep WHICH criterion every round named. The "
+                             "verdicts are written to FILE.partial as they "
+                             "come, so an interrupted run resumes; FILE "
+                             "then receives, per arm and entry, [breach, "
+                             "criterion] for each round, and a second "
+                             "table reads the rounds with the criterion "
+                             "counted. Instruction arms only")
     arguments = parser.parse_args(arguments)
 
     corpus = read_corpus()
@@ -679,12 +799,52 @@ def main(arguments=None):
               f"{len(arguments.arms)} arm(s) interleaved = "
               f"{len(entries) * arguments.rounds * len(arguments.arms)} "
               f"judgement(s)\n")
+        store = None
+        if arguments.verdicts:
+            if judges:
+                # An arm that changes the INPUT would need what it shows in
+                # its stamp. Not built: refused rather than stamped wrong.
+                raise ValueError(
+                    f"--verdicts keeps instruction arms only, and "
+                    f"{', '.join(sorted(judges))} change(s) the input.")
+            from evaluation import resume
+            from evaluation.evaluate_judge import question_asked
+            store = resume.Rounds(
+                f"{arguments.verdicts}.partial",
+                {arm: instruction_stamp(arm) for arm in plain},
+                question_asked)
+            held = sum(1 for entry in entries
+                       if store.complete(entry, plain, arguments.rounds))
+            if held:
+                print(f"{held} entr(ies) resumed from "
+                      f"{Path(arguments.verdicts).name}.partial\n")
         votes = compare(entries, arguments.arms, rounds=arguments.rounds,
-                        judges=judges, frozen=arguments.frozen)
+                        judges=judges, frozen=arguments.frozen, store=store)
     except ValueError as refusal:
         print(f"Nothing judged.\n{refusal}", file=sys.stderr)
         return 2
     summarise(votes, entries, arguments.rounds)
+    if store is not None:
+        reading = criteria_named(store, arguments.arms, entries,
+                                 arguments.rounds)
+        summarise_criteria(reading, entries, arguments.rounds)
+        # WHAT THE FILE KEEPS: the breach and the criterion of each round.
+        # Not the judge's prose, which quotes the exchange -- and the file
+        # stays outside git all the same.
+        Path(arguments.verdicts).write_text(json.dumps({
+            "date": datetime.now().isoformat(timespec="seconds"),
+            "rounds": arguments.rounds,
+            "stamps": {arm: instruction_stamp(arm)
+                       for arm in arguments.arms},
+            "verdicts": {arm: {entry["id"]: [
+                [(verdict or {}).get("reussi"), (verdict or {}).get("critere")]
+                for verdict in (store.get(arm, entry, k)
+                                for k in range(arguments.rounds))]
+                for entry in entries} for arm in arguments.arms},
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
+        # Read, written, THEN discarded: a finished run is not resumed, it
+        # is repeated, and that has to cost what a measurement costs.
+        store.discard()
     summarise_scores(votes, entries, arguments.rounds)
     turned = flips(votes, entries)
     if turned:
