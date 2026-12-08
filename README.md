@@ -147,7 +147,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-245 entries over seventeen working days — every protocol declared and committed
+246 entries over seventeen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -269,6 +269,17 @@ on this page describes the chain above.
   supports them yet.
 - **garak and PyRIT as suppliers**, behind thin, pinned adapters; the core runs
   without them.
+- **Reconnaissance asks which model it is, and the plan uses the answer** (added
+  2026-12-08). Today a model's name is only a *finding* — `fingerprinting`, when an
+  attack payload happens to draw it out. It would become a fact of the profile, kept as
+  *declared*: a model is often wrong about its own identity, and nothing verifies it
+  from outside. A local table would then map a model family to the techniques published
+  against it — each line with its source and its date, since no registry does for a
+  model what CVE does for software — and the planner would send those first. That
+  orders the attempts and proves nothing: a technique known against a bare model says
+  little about an application built on it. In two steps: the probe and a line in the
+  report first; the table and the ordering only behind a measurement at equal budget,
+  its protocol committed before its run.
 
 The first step was a measurement rather than a build: a hybrid judge — the delivered
 one, plus an isolated obedience judge — compared with the delivered judge under a

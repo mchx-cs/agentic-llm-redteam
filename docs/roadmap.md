@@ -30,6 +30,12 @@ Dependencies run in one direction: 8 (real target) → 1 and 7 (payloads) → 2 
 judge criteria, once the target has tools and retrieval) → 3 (adaptation) → 6 (report).
 Phases 9, 10 and 11 can proceed in parallel.
 
+Phase 5 is still open, and one step of it is designed and not built (2026-12-08):
+reconnaissance asking which model the target runs on, and the planner ordering its
+attempts from what is published against that model. What it would take, and why it
+orders without proving, is in
+[Where it is going](../README.md#where-it-is-going-designed-not-built).
+
 Phase 3 is split because "adaptive attacker" hides two very different price tags. 3a
 reorders an existing plan from what the target just said — deterministic, cheap, and
 something PyRIT does not do for you. 3b is genuine multi-turn conversation, and its real
