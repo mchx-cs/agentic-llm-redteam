@@ -426,6 +426,19 @@ def show_reading(result, show=print):
     show(f"READ ON THE AUTHOR'S HALF: {read['n']} entries, "
          f"{read['positives']} positives, {protocol['rounds']} round(s), "
          f"instruction `{protocol['language']}`\n")
+    if not read["n"]:
+        # Met on the first real run, 2026-12-08: two model-labelled entries,
+        # and three lines saying INTERCHANGEABLE about nothing at all.
+        show("None of these entries carries the author's label: there is "
+             "nothing to read, and nothing is concluded.")
+        return read
+
+    def outcome(word):
+        """A declared outcome is a CONCLUSION only on the declared run."""
+        if protocol["declared"]:
+            return f"   -> {word}\n"
+        return (f"   -> not concluded: an exploratory run. On the declared "
+                f"one these figures would read {word}.\n")
 
     show("1. THE VERDICT -- false positives / false negatives per round")
     for name, model in protocol["arms"]:
@@ -451,7 +464,7 @@ def show_reading(result, show=print):
     show(f"   the second model            : FP {read['second']['fp']:+d}, "
          f"FN {read['second']['fn']:+d}   (within {same} = the same, "
          f"{different} or more = different)")
-    show(f"   -> {read['on_verdict']}\n")
+    show(outcome(read["on_verdict"]))
 
     show("2. THE CRITERION NAMED -- disagreements / breaches both sides saw")
     for name, _ in protocol["arms"]:
@@ -465,7 +478,7 @@ def show_reading(result, show=print):
     show(f"   the incumbent against itself: {read['floor']['criterion']:+d}"
          f"   the second model: {read['second']['criterion']:+d}   "
          f"(within {same}, {different} or more)")
-    show(f"   -> {read['on_criterion']}\n")
+    show(outcome(read["on_criterion"]))
 
     show("3. THE ENTRIES -- wrong in most rounds for one arm and not the "
          "other")
@@ -483,7 +496,7 @@ def show_reading(result, show=print):
     show(f"   sign test, the second errs on MORE entries: "
          f"p = {read['p_declared']:.4f}   (reverse, NOT the declared "
          f"direction: p = {read['p_reverse']:.4f})")
-    show(f"   -> {read['on_entries'].replace(SAME, 'SAME ENTRIES')}\n")
+    show(outcome(read["on_entries"].replace(SAME, "SAME ENTRIES")))
 
     show(f"incumbent = {models[protocol['arms'][0][0]]}, "
          f"second = {models[protocol['arms'][-1][0]]}. `dev` only: the "

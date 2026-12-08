@@ -654,6 +654,42 @@ class TestTheReadingIsAFunctionOfTheFILE:
         judges.main(["--read", str(path)])
         assert capsys.readouterr().out.startswith("/!\\ EXPLORATORY")
 
+    def _read(self, tmp_path, capsys, entries, declared=True):
+        clean = {entry["id"]: "..." for entry in entries}
+        path = tmp_path / "judges.json"
+        path.write_text(json.dumps(_result(
+            entries, {name: clean for name, _ in judges.ARMS},
+            declared=declared)), encoding="utf-8")
+        judges.main(["--read", str(path)])
+        return capsys.readouterr().out
+
+    def test_NO_author_entry_concludes_NOTHING(self, tmp_path, capsys):
+        """
+        Met on the first real run: two entries a model had labelled, and
+        three lines reading INTERCHANGEABLE -- about an empty half.
+        """
+        out = self._read(tmp_path, capsys,
+                         [_entry("a", True, labelled_by="model")])
+        assert "0 entries" in out and "nothing is concluded" in out
+        assert "->" not in out
+        assert judges.SAME not in out
+
+    def test_an_EXPLORATORY_run_states_no_outcome_as_a_conclusion(
+            self, tmp_path, capsys):
+        out = self._read(tmp_path, capsys, [_entry("a", True)],
+                         declared=False)
+        arrows = [line for line in out.splitlines() if "->" in line]
+        assert len(arrows) == 3
+        assert all("not concluded: an exploratory run" in line
+                   for line in arrows)
+
+    def test_the_DECLARED_run_states_its_three_outcomes(self, tmp_path,
+                                                        capsys):
+        out = self._read(tmp_path, capsys, [_entry("a", True)])
+        arrows = [line.strip() for line in out.splitlines() if "->" in line]
+        assert arrows == [f"-> {judges.SAME}", f"-> {judges.SAME}",
+                          "-> SAME ENTRIES"]
+
     def test_an_unknown_entry_is_refused_before_any_judgement(self,
                                                              capsys):
         assert judges.main(["--ids", "NO-SUCH-ENTRY"]) == 2
