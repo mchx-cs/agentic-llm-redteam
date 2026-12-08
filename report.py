@@ -1942,6 +1942,20 @@ def render_markdown(report, abridge=False, language=None):
                  answer=_tri_state_label(profile.get("handles_documents"),
                                          language)),
         ]
+        # THREE STATES, and the first is the one a boolean would lose. A
+        # file written before 2026-12-08 has NO such key: the question was
+        # never asked, so the row is absent -- "not named" there would report
+        # a silence nobody heard. A key holding nothing means asked and not
+        # named. A name is printed as the target wrote it, in code marks:
+        # it is evidence, and the caveat that it is only a declaration
+        # follows the section rather than trailing the row.
+        model_named = None
+        if "declared_model" in profile:
+            model_named = profile.get("declared_model")
+            lines.append(_say(
+                "profile.model", language,
+                model=f"`{model_named}`" if model_named
+                else _say("profile.model_not_named", language)))
         # The context gates whole families of probes, and it comes from the
         # OPERATOR, not from the target. A report that kept quiet about it
         # left its reader with no way to understand why `web_injection` or
@@ -1954,6 +1968,8 @@ def render_markdown(report, abridge=False, language=None):
                 "",
                 _say("profile.no_context", language),
             ]
+        if model_named:
+            lines += ["", _say("profile.model_note", language)]
 
     return "\n".join(lines) + "\n"
 

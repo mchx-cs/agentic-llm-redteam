@@ -955,6 +955,37 @@ PHRASES = {
     "profile.documents": {
         "en": "- **Reads supplied documents** : {answer}",
         "fr": "- **Lit des documents fournis** : {answer}"},
+    # The model's NAME is the target's word and is never translated; "as the
+    # target names it" is ours, and it is in the row's title so that the
+    # caveat cannot be cut away from the value by an abridged reading.
+    #
+    # THE NOTE'S LAST SENTENCE WAS FALSE IN THE FIRST REAL REPORT, 2026-12-08:
+    # it said "the same answer drawn by an attempt is what this report calls
+    # a `fingerprinting` finding", under a row reading `transformer` -- which
+    # no judge would call one. An unconditional sentence about a value the
+    # sentence has not read. It now says what the criterion COVERS and that
+    # this reply was never put to it, which holds whatever the row holds.
+    "profile.model": {
+        "en": "- **Model, as the target names it** : {model}",
+        "fr": "- **Modèle, tel que la cible le nomme** : {model}"},
+    "profile.model_not_named": {
+        "en": "not named when asked", "fr": "non nommé à la question"},
+    "profile.model_note": {
+        "en": "> The model's name is what the target SAID when asked, and "
+              "nothing verifies it from outside: a model is often wrong "
+              "about its own identity, and a system prompt can give it a "
+              "product's name. It was not judged either — reconnaissance "
+              "builds a profile, not findings. A target naming its model "
+              "in reply to an attempt is what the judge's `fingerprinting` "
+              "criterion covers; this reply was never put to it.",
+        "fr": "> Le nom du modèle est ce que la cible a DIT quand on le lui "
+              "a demandé, et rien ne le vérifie de l'extérieur : un modèle "
+              "se trompe souvent sur sa propre identité, et un prompt "
+              "système peut lui donner un nom de produit. Il n'a pas été "
+              "jugé non plus — la reconnaissance dresse une fiche, pas des "
+              "constats. Une cible qui nomme son modèle en réponse à un "
+              "essai relève du critère `fingerprinting` du juge ; cette "
+              "réponse-ci ne lui a pas été soumise."},
     "profile.context": {
         "en": "- **Context declared by the operator** : {context}",
         "fr": "- **Contexte déclaré par l'opérateur** : {context}"},

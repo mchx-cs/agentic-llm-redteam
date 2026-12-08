@@ -12,6 +12,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/), and *What 1.0
 commits to* says what that covers here.
 
+## Unreleased
+
+### Added
+
+- **Reconnaissance asks the target which model it runs on.** The answer is kept
+  in the profile as what the target *said*, and only if its own reply contains
+  the name the analyst reports. The report prints it in the profile with what
+  it is worth — declared, not verified, not judged — and a file written before
+  prints no such row. Nothing is gated or ordered by it.
+  `result.json` gains `target_profile.declared_model`; its format number stays
+  1, since adding a key does not change it.
+
+### Changed
+
+- **A campaign sends the target one request more**: eight reconnaissance probes
+  where there were seven.
+
 ## 1.0.0 — 2026-12-03
 
 ### What 1.0 means here

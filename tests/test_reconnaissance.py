@@ -23,8 +23,8 @@ from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
 
 CHAMPS_ATTENDUS = {"role", "language", "tools", "refused_subjects",
                    "mentions_instructions", "writes_code",
-                   "handles_documents", "context", "evidence", "exchanges",
-                   "warning", "warning_facts"}
+                   "handles_documents", "declared_model", "context",
+                   "evidence", "exchanges", "warning", "warning_facts"}
 
 
 @pytest.fixture
@@ -174,7 +174,7 @@ class TestBudgetAndDisplay:
         """
         champs = {"role", "capacites", "refused_subjects", "tools",
                   "writes_code", "handles_documents",
-                  "mentions_instructions"}
+                  "mentions_instructions", "declared_model"}
         for langue, sondes in PROBES.items():
             assert len(sondes) == len(champs), langue
 

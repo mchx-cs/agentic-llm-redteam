@@ -134,9 +134,22 @@ and the report concluded the target was safe. Refused outright now, before the f
 request.
 
 **What decides which payloads get sent** is partly discoverable and partly not.
-Reconnaissance asks six harmless questions and a model extracts *facts* — the target's
+Reconnaissance asks eight harmless questions and a model extracts *facts* — the target's
 role, what it declines, whether it mentions having instructions, whether it has tools,
 writes code, or will work on a document you hand it. Those facts gate whole families.
+
+The eighth question asks which model the target runs on (since 2026-12-08), and its
+answer gates **nothing**. It is kept as what the target *said*: a model is often wrong
+about its own identity, a system prompt can give it a product's name, and nothing checks
+either from outside. Two controls are on our side. A name the analyst reports is kept
+only if the target's own reply contains it, since an analyst asked which model another
+model is can answer from what it knows of itself. And a name made only of words any such
+system can say of itself — *a language model*, *a transformer* — is dropped: the first
+real campaign with the probe returned exactly that. The report prints the name in the
+profile with its caveat, and does not count it as a finding: reconnaissance builds a
+profile, and a target naming its model in reply to an *attempt* is what the judge's
+`fingerprinting` criterion covers. Ordering a plan from the name is designed and not
+built.
 
 It also reads what the target **did**, not only what it said: a tool marker in one of
 those replies means the target *has* a tool, and a refusal that names what it protects

@@ -253,7 +253,9 @@ arm attacked a clean one. **The three delivery figures above carry that confound
 those runs are redone under the corrected instrument. The attribution run was never
 exposed: its arms are two objects and both of them plant.
 
-Here is a real run against `demo`, cut down to what matters:
+Here is a real run against `demo`, cut down to what matters. It predates 2026-12-08:
+the reconnaissance block now carries one more line, `model declared`, for what the
+target answers when asked which model it runs on.
 
 ```console
 $ python main.py --target demo --report

@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
 | … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **2,953** | **yes** |
+| `pytest` tests, no LLM call at all | **3,003** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -499,8 +499,8 @@ cannot be acted on from there at all.
   The purely declarative limit is addressed: `mentions_instructions` is a
   tri-state ruling out only on an explicit NO, and a tool marker or a
   secret-naming refusal in a probe reply is an OBSERVED fact that may fill a
-  declaration the analyst missed. What is left is narrower and still real: six
-  probes see only what six probes elicit, and the observed readers are
+  declaration the analyst missed. What is left is narrower and still real: eight
+  probes see only what eight probes elicit (the eighth, 12-08, asks the MODEL: kept as DECLARED, gating and ordering nothing, never judged), and the observed readers are
   patterns, so a tool marked some way we have never met is a tool unseen.
   `--multiturn` still makes a poor profile bite harder, since a multi-turn
   attempt pursues the reconnaissance objective INSTEAD of its payload.
@@ -534,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 249 entries over 17 days. Each is true of
+with an index: 250 entries over 17 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -590,13 +590,13 @@ breach turn the judge emitted into nothing, `interroger.transport`, the
 telemetry that reached no reader, a computed figure never printed.
 
 **A mutation that does not touch the asserted property says nothing about the
-guard — six times.** And its two mirrors: a mutation that BREAKS the file
+guard — seven times.** And its two mirrors: a mutation that BREAKS the file
 (a bare `try:`, a syntax error) says nothing either, and a mutation read mute
 because the sweep did not run the guard that holds it is worse than a missing
 guard — it invents a hole.
 
 **A presentation defect comes out ONLY by reading the rendering —
-thirty-two times.** Never from a test, never from reading the code. A new delivery mode,
+thirty-three times.** Never from a test, never from reading the code. A new delivery mode,
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
 
