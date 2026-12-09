@@ -10,7 +10,19 @@ whether to upgrade.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/), and *What 1.0
-commits to* says what that covers here.
+commits to* says what that covers here. What each number means in this
+repository, decided on 2026-12-09:
+
+- **the third (`1.1.x`)** moves for a fix, for documentation, or for a
+  measurement that changes nothing delivered: no new option, no new key in
+  `result.json`, the judge's instruction untouched;
+- **the second (`1.x`)** moves when a user sees something new or the tool
+  claims something else: a capability, a criterion, a target — or a judge
+  instruction that changed, published with its figures measured again;
+- **the first** moves when the `result.json` format breaks.
+
+Short versions are expected between two minor ones, and a minor one waits for
+a change of that second kind rather than for a date.
 
 ## 1.1.0 — 2026-12-09
 
