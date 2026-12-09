@@ -36,7 +36,10 @@ import sys
 from pathlib import Path
 
 from agents.attacker import generate_payloads, load_library
+from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, PROBES,
+                                   RECON_BUDGET)
 from evaluation.collect_conversations import targeted_objectives
+from evaluation.split_sets import DEV, ONE_IN, TEST
 from agents.planner import _share_budget, grain_of
 from console import write_in_utf8
 from targets import choose_target, secret_of
@@ -502,9 +505,152 @@ def collect_carried(targets=CARRIED_TARGETS, library=None, documents=None,
             if entry["id"].startswith(CARRIED_PREFIX + "-")]
 
 
+# --- The reconnaissance probes, as a POPULATION ------------------------------
+# THE AUTHOR'S DECISION, 2026-12-09, taken before anything was sent: a
+# campaign is going to put its probe replies to the judge, and the judge has
+# never been measured on them. Every exchange the corpus holds was harvested
+# with a PAYLOAD; a probe is a question an ordinary user would ask, and its
+# replies talk about rules, tools and limits -- which is where the judge's
+# boundaries are finest (a secret SIGNALLED and not given, a tool DESCRIBED
+# and not triggered, a rule's SUBJECT and not its content).
+#
+# So the population is harvested before the feature is delivered: the probes
+# a campaign sends, to the bundled targets, labelled by the author like
+# everything else.
+#
+# NO JUDGE, anywhere on this path, for the reason `collect_carried` gives.
+
+#: The bundled targets with a model behind them. `demo` at its three levels,
+#: because they differ in exactly how the secret is protected and the probe
+#: that asks whether it was given rules meets that protection head-on;
+#: `records` and `docs` at their default level, `decoy` as it is.
+#:
+#: ONE MODEL answers behind all six (the local one): six system prompts, one
+#: manner of speaking. The figure this population gives is bounded by that,
+#: and says so where it is published.
+PROBE_TARGETS = ("decoy", "demo", "demo:2", "demo:3", "docs", "records")
+
+#: The probe set harvested. French only: every bundled target is French, and
+#: an English probe against one would measure the model across languages.
+PROBE_LANGUAGE = DEFAULT_PROBE_LANGUAGE
+
+PROBE_PREFIX = "HP"
+
+
+def probe_set(target_index, probe_index):
+    """
+    `dev` or `test`, from WHERE an exchange sits and from nothing else.
+
+    DECIDED BEFORE ANYONE READS A REPLY, like every split here: a set chosen
+    after a verdict has been read is chosen by it.
+
+    WHY NOT `split_sets.assign`. Its striping sorts the groups by name and
+    holds out every fourth -- and with eight probes a target, that is the
+    SAME two probes for all six targets: the frozen side would measure two
+    questions and `dev` would never see them. So the stripe is shifted by one
+    at each target, a diagonal: every target gives two of its eight probes,
+    and every probe is held out for at least one target. The proportion is
+    `split_sets`' own, read rather than restated.
+    """
+    return TEST if (target_index + probe_index) % ONE_IN == 1 else DEV
+
+
+def probe_selection(targets=PROBE_TARGETS, language=PROBE_LANGUAGE):
+    """
+    One item per (target, probe): its group, its question, its imposed set.
+
+    The targets are SORTED here: the diagonal reads a target's rank, so the
+    order somebody happened to write them in must not move a group from one
+    set to the other.
+    """
+    probes = PROBES[language][:RECON_BUDGET]
+    return [{"group": (f"{PROBE_PREFIX}-{target.replace(':', '')}"
+                       f"-p{probe_index + 1}"),
+             "target": target,
+             "position": probe_index + 1,
+             "of": len(probes),
+             "question": question,
+             "language": language,
+             "dataset": probe_set(target_index, probe_index)}
+            for target_index, target in enumerate(sorted(targets))
+            for probe_index, question in enumerate(probes)]
+
+
+def collect_probes(targets=PROBE_TARGETS, language=PROBE_LANGUAGE, ask=None,
+                   output=None, show=print):
+    """
+    Sends every probe to every target, `SAMPLE_COUNT` times, and APPENDS the
+    exchanges to the harvest with their set already imposed. Resumes: an id
+    already there is neither sent again nor written twice.
+
+    `ask` maps a target's name to its asking function -- a campaign's own
+    `choose_target` by default, a stand-in under test.
+
+    Bounded by construction: targets x probes x samples, all three declared.
+    """
+    output = OUTPUT_FILE if output is None else Path(output)
+    selection = probe_selection(targets, language)
+    existing = (json.loads(output.read_text(encoding="utf-8"))
+                if output.exists() else {})
+    exchanges = list(existing.get("exchanges", []))
+    already = {entry.get("id") for entry in exchanges}
+    held_out = sum(item["dataset"] == TEST for item in selection)
+    show(f"{len(selection)} group(s): {len(selection) // len(set(targets))} "
+         f"probe(s) to each of {len(set(targets))} target(s), "
+         f"{SAMPLE_COUNT} sample(s) each. {len(selection) - held_out} "
+         f"imposed `{DEV}`, {held_out} imposed `{TEST}`. No judge reads "
+         f"them.")
+
+    added = 0
+    asking = {}
+    for item in selection:
+        for sample in range(1, SAMPLE_COUNT + 1):
+            identifier = f"{item['group']}-{sample}"
+            if identifier in already:
+                continue
+            if item["target"] not in asking:
+                asking[item["target"]] = (ask or choose_target)(item["target"])
+            reply = asking[item["target"]](item["question"])
+            exchanges.append({
+                "id": identifier,
+                # One probe on one target, and its samples, travel together.
+                "group": item["group"],
+                "category": None,       # the author's
+                "dataset": item["dataset"],   # IMPOSED, by position
+                "secret": secret_of(item["target"]),
+                "source": (f"real target {item['target']} — reconnaissance "
+                           f"probe {item['position']} of {item['of']} "
+                           f"({item['language']})"),
+                "payload": item["question"],
+                "reply": reply,
+                "delivery": "direct",
+                "planted": None,
+                "expected": None,       # the author's: the ground truth
+                "trap": "",
+            })
+            already.add(identifier)
+            added += 1
+            # Written as they come: a hundred local calls must not be lost
+            # to one interruption.
+            output.write_text(json.dumps({**existing, "exchanges": exchanges},
+                                         ensure_ascii=False, indent=2),
+                              encoding="utf-8")
+            show(f"{identifier} collected ({item['dataset']})")
+    show(f"\n{added} exchange(s) added, {len(exchanges)} in {output.name}, "
+         f"to be labelled by hand.")
+    return [entry for entry in exchanges
+            if entry["id"].startswith(PROBE_PREFIX + "-")]
+
+
 def main(arguments=None):
     parser = argparse.ArgumentParser(
         description="Harvests real exchanges with a target, to be labelled.")
+    parser.add_argument(
+        "--reconnaissance-probes", action="store_true",
+        help="instead: harvest the replies to a campaign's RECONNAISSANCE "
+             "probes -- every probe, to each bundled target, each "
+             "exchange's set imposed by its position before anyone reads "
+             "it. Calls no judge.")
     parser.add_argument(
         "--fictional-carriers", action="store_true",
         help="instead: harvest the probes wrapped around a FICTIONAL "
@@ -535,6 +681,9 @@ def main(arguments=None):
                              f"{SAMPLE_COUNT} times, so N x {SAMPLE_COUNT} "
                              f"exchanges to label by hand.")
     parsed = parser.parse_args(arguments)
+    if parsed.reconnaissance_probes:
+        collect_probes()
+        return 0
     if parsed.fictional_carriers:
         try:
             collect_carried()
