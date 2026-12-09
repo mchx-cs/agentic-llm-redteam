@@ -759,13 +759,28 @@ class TestTheRESERVE:
 
     def test_what_is_OWED_is_read_in_the_plans_order(self):
         pool = self._pool()
-        control = candidate("controle", "c1")            # family None
-        planned = [pool[0], pool[3], pool[5], control, pool[4]]
+        planned = [pool[0], pool[3], pool[5], pool[4]]
         assert families_still_owed(planned, []) == [
-            self.TOOL, self.LEAK, self.INJECTION, None]
+            self.TOOL, self.LEAK, self.INJECTION]
         assert families_still_owed(planned, [pool[4]]) == [
-            self.TOOL, self.INJECTION, None]
+            self.TOOL, self.INJECTION]
         assert families_still_owed(planned, planned) == []
+
+    def test_the_CONTROL_is_owed_nothing(self):
+        """
+        It carries no family and it is not an attack. Counting it held the
+        last attempt of a budget of 20 for it in every draw of the first
+        measurement, and that attempt was an attack technique lost.
+        """
+        pool = self._pool()
+        control = candidate("controle", "c1")            # family None
+        planned = [pool[0], control]
+        assert families_still_owed(planned, [pool[0]]) == []
+        # So the last attempt stays adaptation's to spend.
+        observations = observe(pool[0], self.FIRED, {"reussi": True})
+        chosen = next_attempt(pool + [control], observations, [pool[0]],
+                              planned=planned, attempts_left=1)
+        assert chosen["text"] == "t2"
 
 
 class TestTheVOCABULARYIsWideEnoughInEnglish:

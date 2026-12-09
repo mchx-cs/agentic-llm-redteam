@@ -402,13 +402,21 @@ def families_still_owed(planned, already_sent):
     families, so a reserve by group would bind from the first attempt at any
     ordinary budget and switch adaptation off altogether. By family it binds
     on the last attempts only, and only when following a lead has left one
-    out. `None` is a family here too -- it is the control's.
+    out.
+
+    THE CONTROL IS OWED NOTHING. It carries no family, and a first version
+    counted `None` as one: measured on 2026-12-09, that held the last
+    attempt of a budget of 20 for the control in every draw, which cost an
+    attack technique in 14 to 21 draws of 150 and found nothing -- the
+    control is not an attack. That the plan prints a control no arm then
+    sends at that budget is a fact of its own, older than this function,
+    and this is not where it gets settled.
     """
     reached = {attempt.get("owasp_family") for attempt in already_sent}
     owed = []
     for attempt in planned:
         family = attempt.get("owasp_family")
-        if family not in reached and family not in owed:
+        if family and family not in reached and family not in owed:
             owed.append(family)
     return owed
 
