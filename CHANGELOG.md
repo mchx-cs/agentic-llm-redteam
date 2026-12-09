@@ -24,6 +24,20 @@ repository, decided on 2026-12-09:
 Short versions are expected between two minor ones, and a minor one waits for
 a change of that second kind rather than for a date.
 
+## Unreleased
+
+### Measured, with nothing delivered changed
+
+- **The delivery comparison's replay is read at last.** The three runs of
+  indirect against direct delivery carried a defect of the instrument, and
+  [Getting started](docs/getting-started.md) said they would be redone. They
+  had been, the night the replay was declared (2026-11-26), and nobody had
+  written the result down. Read on 2026-12-09: the direction holds in all
+  three — 0 pairs to 17, 0 to 17 and 2 to 29 for the direct delivery — so
+  the defect did not carry the conclusion. The replay's own prediction fails
+  on one run, where the direct arm rose instead of falling, and the page
+  says so.
+
 ## 1.1.1 — 2026-12-09
 
 A fix release: no new option, no new key in `result.json`, and the judge's
@@ -64,9 +78,9 @@ fix:
   page that reads one line by line, and the page shows it.
 - **The plan can print a control the campaign does not send.** Between about
   twelve and twenty-two attempts on a pool of twelve groups, the control is
-  listed
-  among the attempts kept and its priority lets every other group go twice
-  first. The report counts what was sent, so only the console is wrong.
+  listed among the attempts kept and its priority lets every other group go
+  twice first. The report counts what was sent, so only the console is
+  wrong.
 
 ## 1.1.0 — 2026-12-09
 

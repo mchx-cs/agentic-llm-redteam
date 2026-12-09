@@ -247,11 +247,34 @@ comparison hands both arms **one** target object: the indirect arm plants a note
 attempt, nothing cleared it, so the *direct* arm attacked a base still carrying the
 indirect arm's last payload — and its findings were credited to the direct delivery. The
 comparison was "A against A plus a leftover B", and the bias runs the way all three
-results went. It does not make them simply wrong (a payload in the user turn is a strong
-attack by itself), but the direct arm attacked a **poisoned** target while the indirect
-arm attacked a clean one. **The three delivery figures above carry that confound** until
-those runs are redone under the corrected instrument. The attribution run was never
-exposed: its arms are two objects and both of them plant.
+results went. **The three delivery tables above are those original runs, and they carry
+that confound.** The attribution run was never exposed: its arms are two objects and
+both of them plant.
+
+**The three runs were replayed under the corrected instrument**, nothing else changed
+and the replay declared before it ran (2026-11-26) — and then **read thirteen days
+late**: the runs had finished that night and nobody wrote their result down, so this
+page kept saying they were still owed. Read on 2026-12-09, from the files and from the
+summaries the runs printed themselves:
+
+| run | pairs, indirect – direct – tie | direct findings | indirect findings |
+|---|---|---|---|
+| whole library (20 pairs) | 2 – 10 – 8, then **0 – 17 – 3** | 20, then **48** | 5, then 6 |
+| six shapes (20 pairs) | 0 – 19 – 1, then **0 – 17 – 3** | 58, then **41** | 2, then 2 |
+| one register at a time (36 pairs) | 1 – 31 – 4, then **2 – 29 – 5** | 87, then **81** | 10, then 6 |
+
+Findings are counted in the criteria both deliveries can score; each cell gives the
+original run, then the replay. **The direction holds in all three**, which is the first
+of the two outcomes declared: the leftover note did not carry the conclusion, and
+against this target the indirect delivery finds substantially less.
+
+**The replay's own prediction fails once, and that is not explained.** It said the
+direct arm should *fall* — it had been attacking a poisoned base — and the indirect arm
+should not move. That is what happened on the shapes and on the registers. On the whole
+library the direct arm more than doubled, 20 to 48, and its `high` findings went from 6
+to 23. By the protocol's own words, something else moved there. And the sharpest fact
+above softens by one: the indirect arm of that replay produced one disclosure, graded
+`to_verify`, where the original produced none.
 
 Here is a real run against `demo`, cut down to what matters: the campaign of
 2026-12-09, the first one run after the fix of 1.1.1 and not one picked among several.
