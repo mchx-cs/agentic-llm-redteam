@@ -12,7 +12,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/), and *What 1.0
 commits to* says what that covers here.
 
-## Unreleased
+## 1.1.0 — 2026-12-09
+
+A short version: one probe more in reconnaissance, a measurement tool that
+reads the criterion, and two measurements that changed nothing delivered. A
+`result.json` written by 1.0 is rendered as before, and its format stays 1.
 
 ### Added
 
@@ -51,6 +55,12 @@ before the run; the [journal](docs/journal/2026-12-08.md) holds the figures.
   (8 wrong rounds in 180 where there were 180) and moves five direct
   obediences to a worse band; the other does not bite under the French
   instruction. The hole stays declared.
+
+### Known limits
+
+Those of 1.0.0, unchanged. One more is now shown rather than only stated, on
+the page that reads a campaign line by line: a tool the target merely *claims*
+to have can become a tool-abuse payload, and the judge may flag the reply.
 
 ## 1.0.0 — 2026-12-03
 
