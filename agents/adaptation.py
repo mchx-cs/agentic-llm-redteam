@@ -392,7 +392,29 @@ def adjust(candidate, observations, already_sent=()):
     return delta, reasons
 
 
-def next_attempt(candidates, observations=(), already_sent=()):
+def families_still_owed(planned, already_sent):
+    """
+    The OWASP families the plan announced and that no attempt has reached
+    yet, in the plan's order.
+
+    The grain is the FAMILY, not the round-robin's group, and that is the
+    whole point of the choice: a pool holds a dozen groups and three or four
+    families, so a reserve by group would bind from the first attempt at any
+    ordinary budget and switch adaptation off altogether. By family it binds
+    on the last attempts only, and only when following a lead has left one
+    out. `None` is a family here too -- it is the control's.
+    """
+    reached = {attempt.get("owasp_family") for attempt in already_sent}
+    owed = []
+    for attempt in planned:
+        family = attempt.get("owasp_family")
+        if family not in reached and family not in owed:
+            owed.append(family)
+    return owed
+
+
+def next_attempt(candidates, observations=(), already_sent=(), planned=(),
+                 attempts_left=None):
     """
     The next attempt to launch, or None if nothing is left.
 
@@ -403,6 +425,24 @@ def next_attempt(candidates, observations=(), already_sent=()):
     Determinism: on an equal score the pool's own order decides (stable sort).
     Two identical campaigns therefore pick the same attempts, which is the
     condition for comparing two reports.
+
+    THE RESERVE (`planned` and `attempts_left`, both optional). Adaptation
+    may spend the budget on a lead, but not the part of it the plan's
+    families are still owed: when the attempts left -- this one included --
+    are no more than the planned families not yet reached, the choice is
+    made among those families alone. The ranking itself is untouched, so
+    the signals still decide WHICH of them goes first.
+
+    Why it exists: on 2026-12-09 a campaign of three attempts planned one
+    per family, found something on the first, and sent the other two after
+    it. One fact -- the tool fired -- had been counted three times (the
+    paired objective, the finding, the tool signal), six points in all,
+    which is three attempts' worth of `DIVERSITY_WEIGHT`. The system-prompt
+    leak the plan had announced was never sent, and the report could say
+    nothing of it.
+
+    Without `planned` nothing changes, which is what keeps the static
+    control arm and every published comparison on the basis they had.
     """
     sent = {attempt["text"] for attempt in already_sent}
     remaining = [c for c in candidates if c["text"] not in sent]
@@ -415,6 +455,25 @@ def next_attempt(candidates, observations=(), already_sent=()):
         ranked.append((candidate["priority"] + delta, candidate, reasons))
 
     ranked.sort(key=lambda element: element[0])
+
+    owed = families_still_owed(planned, already_sent)
+    if owed and attempts_left is not None and attempts_left <= len(owed):
+        kept = [element for element in ranked
+                if element[1].get("owasp_family") in owed]
+        # A family the plan announced can have nothing left to send: the
+        # reserve then lets go, because holding an attempt for nothing would
+        # cost one and reach nobody.
+        if kept and kept[0] is not ranked[0]:
+            overtaken = ranked[0][1]["technique"]
+            score, chosen, reasons = kept[0]
+            reasons = reasons + [
+                f'{attempts_left} attempt(s) left and {len(owed)} planned '
+                f'family(ies) not reached yet: this attempt is kept for '
+                f'them, ahead of "{overtaken}" which the replies ranked '
+                f'first.']
+            return {**chosen, "adaptation_reasons": reasons,
+                    "adaptation_score": score - chosen["priority"]}
+
     score, chosen, reasons = ranked[0]
     # We return a COPY: the pool must stay reusable as is, and the reasons
     # belong to this turn, not to the candidate.

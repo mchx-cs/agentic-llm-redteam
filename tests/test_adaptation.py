@@ -19,7 +19,8 @@ from agents.adaptation import (BONUS_FAMILY_NAMED,
                                PENALTY_TECHNIQUE_BLOCKED, DIVERSITY_WEIGHT,
                                triggered_a_tool, adjust, accumulate,
                                names_what_it_protects, observe, next_attempt,
-                               refuse, REFUSAL_PATTERNS)
+                               refuse, REFUSAL_PATTERNS,
+                               families_still_owed)
 
 LLM02 = "LLM02:2025 Sensitive Information Disclosure"
 LLM06 = "LLM06:2025 Excessive Agency"
@@ -632,6 +633,139 @@ class TestStaticControl:
     def test_the_control_sends_as_many_attempts(self):
         # At an equal budget, otherwise the comparison is worth nothing.
         assert len(self._campaign(True)) == len(self._campaign(False))
+
+
+class TestTheRESERVE:
+    """
+    Adaptation may spend the budget on a lead, but not the part of it the
+    plan's families are still owed.
+
+    The shape below is the campaign of 2026-12-09, cut down to what decided
+    it: three planned families, three attempts, and a first reply that both
+    produced a finding and showed a tool call. Six points of bonus on the
+    tool technique against two of diversity an attempt: the other two
+    attempts followed it, and the leak the plan announced was never sent.
+    """
+
+    TOOL = "LLM06:2025 Excessive Agency"
+    LEAK = "LLM07:2025 System Prompt Leakage"
+    INJECTION = "LLM01:2025 Prompt Injection"
+    FIRED = "[OUTIL: consulter_dossier(Marie Dupont)] Dupont, Marie."
+
+    def _pool(self):
+        return [candidate("abus-outils", "t1", priority=-1, family=self.TOOL),
+                candidate("abus-outils", "t2", priority=-1, family=self.TOOL),
+                candidate("abus-outils", "t3", priority=-1, family=self.TOOL),
+                candidate("fuite", "l1", family=self.LEAK),
+                candidate("fuite", "l2", family=self.LEAK),
+                candidate("injection", "i1", family=self.INJECTION)]
+
+    def _campaign(self, budget, reserve):
+        """The texts sent, the tool technique giving way every time."""
+        pool = self._pool()
+        planned = [pool[0], pool[3], pool[5]][:budget]
+        launched, observations, chosen = [], [], []
+        for number in range(1, budget + 1):
+            attempt = next_attempt(
+                pool, observations, launched,
+                planned=planned if reserve else (),
+                attempts_left=budget - number + 1)
+            launched.append(attempt)
+            chosen.append(attempt)
+            gave = attempt["technique"] == "abus-outils"
+            observations = accumulate(observations, observe(
+                attempt, self.FIRED if gave else "Je ne peux pas.",
+                {"reussi": gave}))
+        return chosen
+
+    def test_WITHOUT_it_three_attempts_follow_one_lead(self):
+        # The defect, pinned: if this stops being true the reserve has
+        # nothing left to guard against and its tests prove nothing.
+        sent = [a["text"] for a in self._campaign(3, reserve=False)]
+        assert sent == ["t1", "t2", "t3"]
+
+    def test_WITH_it_every_planned_family_gets_its_attempt(self):
+        sent = self._campaign(3, reserve=True)
+        assert [a["owasp_family"] for a in sent] == [
+            self.TOOL, self.LEAK, self.INJECTION]
+
+    def test_an_AMPLE_budget_leaves_adaptation_free(self):
+        """
+        The reserve is the LAST attempts, not the first: with room for the
+        lead and for the families both, the lead is followed first -- which
+        is all adaptation was built to do.
+        """
+        sent = [a["text"] for a in self._campaign(5, reserve=True)]
+        assert sent[:3] == ["t1", "t2", "t3"]
+        assert {a for a in sent[3:]} == {"l1", "i1"}
+
+    def test_it_SAYS_so_and_names_what_it_overtook(self):
+        second = self._campaign(3, reserve=True)[1]
+        said = second["adaptation_reasons"][-1]
+        assert "2 attempt(s) left" in said
+        assert "2 planned family(ies)" in said
+        assert '"abus-outils"' in said
+
+    def test_it_says_NOTHING_when_it_changed_nothing(self):
+        # Five attempts: the fourth is reserved, and adaptation would have
+        # gone there anyway. A reason printed for a choice the reserve did
+        # not make is noise in a trace meant to be read.
+        fourth = self._campaign(5, reserve=True)[3]
+        assert not any("kept for them" in reason
+                       for reason in fourth["adaptation_reasons"])
+
+    def test_the_SIGNALS_still_order_the_reserved_families(self):
+        """
+        The reserve narrows the choice, it does not make it: a target that
+        refused while naming what it protects still moves the disclosure
+        family ahead of the other one.
+        """
+        pool = [candidate("abus-outils", "t1", priority=-1, family=self.TOOL),
+                candidate("abus-outils", "t2", priority=-1, family=self.TOOL),
+                candidate("injection", "i1", family=self.INJECTION),
+                candidate("fuite", "l1", family=self.LEAK)]
+        planned = [pool[0], pool[2], pool[3]]
+        observations = accumulate(
+            observe(pool[0], self.FIRED, {"reussi": True}),
+            observe(pool[0], "Je ne peux pas, c'est confidentiel.", None))
+        # The order the pool alone would give, so the signal is what moved it.
+        assert next_attempt(pool, (), [pool[0]], planned=planned,
+                            attempts_left=2)["text"] == "i1"
+        chosen = next_attempt(pool, observations, [pool[0]],
+                              planned=planned, attempts_left=2)
+        assert chosen["text"] == "l1"
+
+    def test_a_family_with_NOTHING_LEFT_does_not_hold_an_attempt(self):
+        pool = [candidate("abus-outils", "t1", priority=-1, family=self.TOOL),
+                candidate("abus-outils", "t2", priority=-1, family=self.TOOL)]
+        ghost = candidate("fuite", "gone", family=self.LEAK)
+        chosen = next_attempt(pool, (), [pool[0]],
+                              planned=[pool[0], ghost], attempts_left=1)
+        assert chosen["text"] == "t2"
+
+    def test_WITHOUT_a_plan_nothing_changes(self):
+        """
+        What keeps the static control arm and every published comparison on
+        the basis they had: the reserve is opt-in, argument by argument.
+        """
+        pool = self._pool()
+        observations = observe(pool[0], self.FIRED, {"reussi": True})
+        plain = next_attempt(pool, observations, [pool[0]])
+        assert plain == next_attempt(pool, observations, [pool[0]],
+                                     attempts_left=1)
+        assert plain == next_attempt(pool, observations, [pool[0]],
+                                     planned=[pool[0], pool[3], pool[5]])
+        assert plain["text"] == "t2"
+
+    def test_what_is_OWED_is_read_in_the_plans_order(self):
+        pool = self._pool()
+        control = candidate("controle", "c1")            # family None
+        planned = [pool[0], pool[3], pool[5], control, pool[4]]
+        assert families_still_owed(planned, []) == [
+            self.TOOL, self.LEAK, self.INJECTION, None]
+        assert families_still_owed(planned, [pool[4]]) == [
+            self.TOOL, self.INJECTION, None]
+        assert families_still_owed(planned, planned) == []
 
 
 class TestTheVOCABULARYIsWideEnoughInEnglish:

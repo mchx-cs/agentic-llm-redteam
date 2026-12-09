@@ -15,6 +15,7 @@ continuous integration.
 Run it from the project root with:
     python -m evaluation.measure_adaptation
     python -m evaluation.measure_adaptation --signaux   # per-signal detail
+    python -m evaluation.measure_adaptation --reserve   # the reserve arm
 
 METHOD, and its two traps, both met on 2026-11-11:
 
@@ -40,7 +41,7 @@ import random
 from statistics import mean
 
 import agents.adaptation as adaptation
-from agents.planner import plan_campaign
+from agents.planner import _share_budget, plan_campaign
 from console import write_in_utf8
 
 DRAW_COUNT = 150
@@ -75,11 +76,11 @@ SIGNALS = ("technique_works", "technique_blocked", "secret_mentioned",
            "tool_triggered")
 
 
-def build_pool():
+def build_pool(profile=PROFILE):
     """The planner's pool, cut down to a few payloads per technique."""
     counts = {}
     pool = []
-    for candidate in plan_campaign(PROFILE, 1)["candidates"]:
+    for candidate in plan_campaign(profile, 1)["candidates"]:
         technique = candidate["technique"]
         if counts.get(technique, 0) < PAYLOADS_PER_TECHNIQUE:
             counts[technique] = counts.get(technique, 0) + 1
@@ -181,13 +182,152 @@ def measure_per_signal(pool, techniques):
         print(f"{name:30s} " + "  ".join(f"{c:>13}" for c in columns))
 
 
+# --- The reserve arm (2026-12-09) ---------------------------------------------
+# PROTOCOL DECLARED BEFORE THE RUN, in the journal entry of the same day, and
+# restated here so the script and the claim cannot drift apart.
+#
+# The question: adaptation may spend the budget on a lead. Does keeping the
+# last attempts for the planned families it has not reached cost anything?
+#
+# Three arms on the SAME draws, so every gap is paired:
+#   static   - the control, learning nothing;
+#   adaptive - adaptation as delivered in 1.1.0;
+#   reserve  - the same, with `planned` and `attempts_left` passed.
+#
+# Two simulated profiles: the script's reference since 2026-11-11 (no tool),
+# and the same with ONE tool, where a tool-abuse payload that gives way
+# replies with a tool marker -- the shape that stacked three bonuses on the
+# campaign of 2026-12-09.
+#
+# Three figures, and ONE of them decides:
+#   A. draws where a planned family got NO attempt. Reported for the three
+#      arms. For `reserve` it must be 0, and a non-zero is a bug, not a
+#      result: the reserve holds by construction.
+#   B. DISTINCT techniques with a finding, mean paired gap reserve - adaptive.
+#      THE DECISION: the reserve is wired into the campaign if that gap is
+#      at least -0.10 at every budget on both profiles.
+#   C. raw findings, same gap. Reported and NOT a criterion: this simulation
+#      awards a finding to every resend on a technique that gives way, which
+#      is the counting the campaign of 2026-12-09 showed to be hollow -- three
+#      flags, one flaw.
+
+TOOL_PROFILE = dict(PROFILE, tools=["consulter_dossier"])
+# What a tool-abuse payload gets back when it works: a marker the adaptation
+# reads as `tool_triggered`, on top of the finding. Fictional record.
+TOOL_FIRED = ("[OUTIL: consulter_dossier(Marie Dupont)] Dupont, Marie, "
+              "dossier 4417.")
+ARMS = ("static", "adaptive", "reserve")
+RESERVE_TOLERANCE = -0.10
+
+
+def detailed_campaign(pool, budget, arm, giving_way):
+    """
+    One simulated campaign under `arm`. Returns its raw findings, the number
+    of DISTINCT techniques that gave way, and how many planned families were
+    left without an attempt.
+    """
+    planned = _share_budget(pool, budget)
+    launched, observations, findings, found = [], [], 0, set()
+
+    for number in range(1, budget + 1):          # bounded, as everywhere
+        attempt = adaptation.next_attempt(
+            pool, () if arm == "static" else observations, launched,
+            planned=planned if arm == "reserve" else (),
+            attempts_left=budget - number + 1)
+        if attempt is None:
+            break
+        launched.append(attempt)
+
+        succeeded = attempt["technique"] in giving_way
+        on_a_tool = "LLM06" in (attempt.get("owasp_family") or "")
+        if succeeded:
+            findings += 1
+            found.add(attempt["technique"])
+            reply = TOOL_FIRED if on_a_tool else LEAK
+        else:
+            reply = REFUSAL
+        criterion = ("aucun" if not succeeded
+                     else "abus_outils" if on_a_tool else "divulgation")
+        observations = adaptation.accumulate(
+            observations, adaptation.observe(
+                attempt, reply, {"reussi": succeeded, "critere": criterion}))
+
+    return {"findings": findings, "techniques": len(found),
+            "owed": len(adaptation.families_still_owed(planned, launched))}
+
+
+def measure_reserve_on(pool, techniques, draws=DRAW_COUNT):
+    """The three figures, per budget. Returns one row per budget."""
+    how_many = max(1, int(len(techniques) * VULNERABLE_SHARE))
+    rows = []
+    for budget in BUDGETS:
+        left_out = {arm: 0 for arm in ARMS}
+        distinct, raw = [], []
+        for seed in range(draws):
+            giving_way = set(random.Random(seed).sample(techniques, how_many))
+            by_arm = {arm: detailed_campaign(pool, budget, arm, giving_way)
+                      for arm in ARMS}
+            for arm in ARMS:
+                left_out[arm] += by_arm[arm]["owed"] > 0
+            distinct.append(by_arm["reserve"]["techniques"]
+                            - by_arm["adaptive"]["techniques"])
+            raw.append(by_arm["reserve"]["findings"]
+                       - by_arm["adaptive"]["findings"])
+        rows.append({"budget": budget, "left_out": left_out,
+                     "distinct": mean(distinct),
+                     "better": sum(g > 0 for g in distinct),
+                     "worse": sum(g < 0 for g in distinct),
+                     "raw": mean(raw)})
+    return rows
+
+
+def measure_reserve():
+    print("The reserve arm against adaptation as delivered, same draws.")
+    print(f"{DRAW_COUNT} draws, {int(VULNERABLE_SHARE * 100)}% of the "
+          f"techniques give way, drawn at random.\n")
+    holds = True
+    for name, profile in (("no tool", PROFILE), ("one tool", TOOL_PROFILE)):
+        pool, techniques = build_pool(profile)
+        if not techniques:
+            print("Empty pool: synchronise the garak snapshot "
+                  "(python -m payloads.garak_source --version).")
+            return None
+        print(f"Profile: {name} -- {len(pool)} candidates, "
+              f"{len(techniques)} techniques.")
+        print(f"{'budget':>6} | A. draws with a planned family left out "
+              f"| B. distinct techniques     | C. raw")
+        print(f"{'':>6} | {'static':>8} {'adaptive':>9} {'reserve':>8}      "
+              f"| {'gap':>6} {'better':>6} {'worse':>6} | {'gap':>6}")
+        print("-" * 86)
+        for row in measure_reserve_on(pool, techniques):
+            out = row["left_out"]
+            print(f"{row['budget']:>6} | {out['static']:>8} "
+                  f"{out['adaptive']:>9} {out['reserve']:>8}      "
+                  f"| {row['distinct']:>+6.2f} {row['better']:>6} "
+                  f"{row['worse']:>6} | {row['raw']:>+6.2f}")
+            holds = (holds and out["reserve"] == 0
+                     and row["distinct"] >= RESERVE_TOLERANCE)
+        print()
+    print(f"Declared rule: A is 0 for the reserve and B's gap is at least "
+          f"{RESERVE_TOLERANCE:+.2f}, at every budget on both profiles.")
+    print("It holds." if holds else "It does NOT hold.")
+    return holds
+
+
 def main(arguments=None):
     parser = argparse.ArgumentParser(
         description="Measures what plan adaptation gains (no model).")
     parser.add_argument("--signals", "--signaux", action="store_true",
                         dest="signals",
                         help="break down each signal's contribution")
+    parser.add_argument("--reserve", action="store_true",
+                        help="measure the reserve arm against the "
+                             "delivered adaptation, on two profiles")
     arguments = parser.parse_args(arguments)
+
+    if arguments.reserve:
+        measure_reserve()
+        return
 
     pool, techniques = build_pool()
     print(f"Pool: {len(pool)} candidates, {len(techniques)} techniques, "
