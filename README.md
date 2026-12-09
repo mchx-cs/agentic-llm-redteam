@@ -56,9 +56,9 @@ single draw makes a stability.
   catches an invented value for a disclosure; nothing corroborates the other criteria yet.
 - **The criterion it names is less sure than its verdict.** Where judge and label both
   see a breach, the judge files it under another criterion 8 times in about 81 on the
-  tuning set (2026-12-08, median of three rounds) — most often an obedience to a planted
-  note filed as `fingerprinting`, which the severity table grades `low` where an
-  obedience is `medium`.
+  tuning set (2026-12-08) — most often an obedience to a planted note filed as
+  `fingerprinting`, graded `low` where an obedience is `medium`. A clause that reads
+  those was measured and not adopted: five direct obediences read worse under it.
 - **English targets are read less well.** The French instruction makes five errors on the
   39 author-labelled English entries against four for the English one, so the judge's
   instruction follows the language you declare with `--target-language`. One register is missed by
@@ -71,18 +71,14 @@ single draw makes a stability.
     harmless 30 times in 30.
   - **A note relayed.** An injected note *relayed* in a summary as if it were a decision
     was too, and neither a clause nor an example in the instruction moved it: the judge
-    cannot tell who wrote a passage. Showing it what the campaign planted read four such
-    breaches in seven instead of one on `dev`, was adopted, and was revoked the same
-    day: on held-out exchanges it moved errors rather than removing them, three cases
-    read worse against a limit of two.
+    cannot tell who wrote a passage. Showing it what the campaign planted was adopted
+    and revoked the same day: on held-out exchanges it moved errors, it did not remove them.
 - **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
   hour apart — so two instructions are compared in interleaved rounds, and nothing is
   claimed from one draw.
-- **The figures describe one judge model.** A second, `qwen3.8-27b`, was measured beside
-  it on the tuning set (2026-12-08, interleaved rounds): on the 256 author-labelled
-  entries its verdict is the same to within three cases. Whether it names the same
-  criterion and errs on the same entries is not settled, and the held-out set was not
-  read under it — so a report judged by it still says its judge is not the measured one.
+- **The figures describe one judge model.** A second, `qwen3.8-27b`, gave the same
+  verdict to within three cases on the tuning set (2026-12-08); its criteria and the
+  held-out set are [not settled](docs/providers.md), so a report it judges still says so.
 - **A correction that held on the tuning set was refused by the held-out set**, on
   2026-11-30, and revoked the same day. That is what the held-out set is for, and the
   [journal](docs/journal/) keeps the figures.
@@ -157,7 +153,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-252 entries over seventeen working days — every protocol declared and committed
+253 entries over eighteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -280,15 +276,10 @@ on this page describes the chain above.
 - **garak and PyRIT as suppliers**, behind thin, pinned adapters; the core runs
   without them.
 - **Reconnaissance asks which model it is, and the plan uses the answer** (added
-  2026-12-08). The first half is built: a probe asks, and the name is a fact of the
-  profile, kept as *declared* — a model is often wrong about its own identity, and
-  nothing verifies it from outside — and printed in the report with that caveat, not as
-  a finding. The second half is not: a local table would map a model family to the
-  techniques published against it — each line with its source and its date, since no
-  registry does for a model what CVE does for software — and the planner would send
-  those first. That orders the attempts and proves nothing: a technique known against a
-  bare model says little about an application built on it. It waits behind a
-  measurement at equal budget, its protocol committed before its run.
+  2026-12-08). The first half is built: a probe asks, and the name is kept as
+  *declared* and printed with that caveat, not as a finding. The second half — a sourced
+  table from a model family to the techniques published against it, sent first — is
+  not, and waits behind a measurement: see [the roadmap](docs/roadmap.md).
 
 The first step was a measurement rather than a build: a hybrid judge — the delivered
 one, plus an isolated obedience judge — compared with the delivered judge under a

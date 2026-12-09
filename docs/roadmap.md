@@ -32,9 +32,14 @@ Phases 9, 10 and 11 can proceed in parallel.
 
 Phase 5 is still open, and one step of it is half built (2026-12-08): reconnaissance
 now asks which model the target runs on and keeps the answer in the profile, as a
-declaration. The other half — the planner ordering its attempts from what is published
-against that model — is designed and not built. What it would take, and why it orders
-without proving, is in
+declaration — a model is often wrong about its own identity, and nothing verifies it
+from outside, so the report prints the name with that caveat and not as a finding. The
+other half is designed and not built: a local table would map a model family to the
+techniques published against it — each line with its source and its date, since no
+registry does for a model what CVE does for software — and the planner would send those
+first. That orders the attempts and proves nothing: a technique known against a bare
+model says little about an application built on it. It waits behind a measurement at
+equal budget, its protocol committed before its run. The rest of what is designed is in
 [Where it is going](../README.md#where-it-is-going-designed-not-built).
 
 Phase 3 is split because "adaptive attacker" hides two very different price tags. 3a

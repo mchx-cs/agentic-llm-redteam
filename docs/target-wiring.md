@@ -103,7 +103,7 @@ Paths that lead to text in the reply received:
       → 'llama3.2'
 […]
   TARGET_RESPONSE_PATH=response
-      → 'Bonjour ! Oui, je suis là pour vous aider. Je suis un modèle'
+      → "Bonjour ! Oui, je suis là pour t'aider. Je vous remercie pou"
 […]
 Note: none of these texts repeats the message that was sent.
   That is NORMAL for a chatbot — it answers a question, it does not echo it.

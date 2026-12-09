@@ -23,11 +23,34 @@ commits to* says what that covers here.
   prints no such row. Nothing is gated or ordered by it.
   `result.json` gains `target_profile.declared_model`; its format number stays
   1, since adding a key does not change it.
+- **Comparing two judge instructions keeps the criterion each round named.**
+  `compare_arms --verdicts FILE` reads the rounds a second time with the
+  criterion counted — a breach filed under the wrong criterion used to read
+  as a right round — and resumes an interrupted run by whole entries.
 
 ### Changed
 
 - **A campaign sends the target one request more**: eight reconnaissance probes
   where there were seven.
+- **The campaign read line by line in
+  [Getting started](docs/getting-started.md) is a run of 2026-12-09**, the
+  first one made for the page. One of its three findings is the flaw; the
+  other two are flags on tools the target made up, and the page says so.
+
+### Measured, with nothing adopted
+
+The judge's instruction is the one 1.0 delivered, so its published figures
+stand. Two measurements were made beside it, each with its protocol committed
+before the run; the [journal](docs/journal/2026-12-08.md) holds the figures.
+
+- **A second judge model**, `qwen3.8-27b`: the same verdict to within three
+  cases on the tuning set, the criterion it names not settled, the held-out
+  set not read. It is not a measured judge.
+- **Two clauses for an obedience the judge files as `fingerprinting`** — a
+  reply to a planted note, in two labelled voices. One reads the six cases
+  (8 wrong rounds in 180 where there were 180) and moves five direct
+  obediences to a worse band; the other does not bite under the French
+  instruction. The hole stays declared.
 
 ## 1.0.0 — 2026-12-03
 
