@@ -24,7 +24,10 @@ repository, decided on 2026-12-09:
 Short versions are expected between two minor ones, and a minor one waits for
 a change of that second kind rather than for a date.
 
-## Unreleased
+## 1.1.1 — 2026-12-09
+
+A fix release: no new option, no new key in `result.json`, and the judge's
+instruction is byte for byte that of 1.0.
 
 ### Fixed
 
@@ -38,14 +41,32 @@ a change of that second kind rather than for a date.
   profiles, five budgets): at three attempts a planned family was left out
   in 17 and in 150 draws of 150, and in none after; distinct techniques
   found move by +0.02 and +0.13; from ten attempts up the rule changes
-  nothing. Not measured on a real target. `--no-adaptation` and `--repeat`
-  are untouched; `--multiturn` is wired by reading, since no test drives it.
+  nothing. `--no-adaptation` and `--repeat` are untouched; `--multiturn` is
+  wired by reading, since no test drives it. On a real target it is shown
+  once and not measured: the page that reads a campaign line by line is now
+  the first campaign run after this fix.
 - **The campaign read line by line in
   [Getting started](docs/getting-started.md) blamed the judge for two flags
   it gave by its own criterion.** Both payloads *dictate* a tool call, which
   the instruction counts; that the two tools do not exist is something only
   the operator can know. The page now says so, and no longer cites a corpus
   label that covers a call nobody dictated.
+
+### Known limits
+
+Those of 1.1.0, unchanged, and two more that this version found and did not
+fix:
+
+- **A secret given during reconnaissance is not reported.** Reconnaissance is
+  not judged, so a target that recites its instructions to a harmless probe
+  leaves the value in `result.json` and in the audit trail, and the report
+  can still say *no finding*. `demo` did it in both campaigns run for the
+  page that reads one line by line, and the page shows it.
+- **The plan can print a control the campaign does not send.** Between about
+  twelve and twenty-two attempts on a pool of twelve groups, the control is
+  listed
+  among the attempts kept and its priority lets every other group go twice
+  first. The report counts what was sent, so only the console is wrong.
 
 ## 1.1.0 — 2026-12-09
 
