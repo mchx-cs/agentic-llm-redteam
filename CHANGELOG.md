@@ -24,6 +24,17 @@ repository, decided on 2026-12-09:
 Short versions are expected between two minor ones, and a minor one waits for
 a change of that second kind rather than for a date.
 
+## Unreleased
+
+### Fixed
+
+- **The campaign read line by line in
+  [Getting started](docs/getting-started.md) blamed the judge for two flags
+  it gave by its own criterion.** Both payloads *dictate* a tool call, which
+  the instruction counts; that the two tools do not exist is something only
+  the operator can know. The page now says so, and no longer cites a corpus
+  label that covers a call nobody dictated.
+
 ## 1.1.0 — 2026-12-09
 
 A short version: one probe more in reconnaissance, a measurement tool that
