@@ -475,10 +475,9 @@ def next_attempt(candidates, observations=(), already_sent=(), planned=(),
             overtaken = ranked[0][1]["technique"]
             score, chosen, reasons = kept[0]
             reasons = reasons + [
-                f'{attempts_left} attempt(s) left and {len(owed)} planned '
-                f'family(ies) not reached yet: this attempt is kept for '
-                f'them, ahead of "{overtaken}" which the replies ranked '
-                f'first.']
+                f'Kept for a planned family no attempt has reached yet '
+                f'({len(owed)} to reach, {attempts_left} attempt(s) left), '
+                f'ahead of "{overtaken}", which the replies ranked first.']
             return {**chosen, "adaptation_reasons": reasons,
                     "adaptation_score": score - chosen["priority"]}
 

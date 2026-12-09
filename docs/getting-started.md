@@ -401,7 +401,10 @@ Read line by line, that run shows what the tool does and where it stops:
   net −3, then −1. Every reason prints with the net, because a campaign that reorders
   silently is a black box. **And it shows what following a success costs at three
   attempts**: the plan had kept one attempt per family, and the system-prompt leak it
-  planned second — the flaw this target is built around — was never sent;
+  planned second — the flaw this target is built around — was never sent. *Fixed since
+  this run:* the last attempts are now kept for the planned families no attempt has
+  reached, so three attempts over three planned families send one each, and the
+  attempt says which lead it was not spent on;
 - **the plan states what it will *not* try, and why** — 15 techniques skipped in this
   run, grouped by reason, each reason naming the flag or the fact that would enable it;
 - **reconnaissance asks which model it is, and says when it was not told** — `model

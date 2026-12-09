@@ -28,6 +28,18 @@ a change of that second kind rather than for a date.
 
 ### Fixed
 
+- **A small budget is no longer spent on one lead.** With three attempts and
+  three planned families, a finding on the first attempt pulled the other two
+  after it, and a family the plan had announced was never tried. Adaptation
+  now keeps the last attempts for the planned OWASP families no attempt has
+  reached; the signals still choose which of them goes first, and the console
+  says, at the attempt concerned, which lead it was not spent on.
+  Measured on simulated targets, protocol declared first (150 draws, two
+  profiles, five budgets): at three attempts a planned family was left out
+  in 17 and in 150 draws of 150, and in none after; distinct techniques
+  found move by +0.02 and +0.13; from ten attempts up the rule changes
+  nothing. Not measured on a real target. `--no-adaptation` and `--repeat`
+  are untouched; `--multiturn` is wired by reading, since no test drives it.
 - **The campaign read line by line in
   [Getting started](docs/getting-started.md) blamed the judge for two flags
   it gave by its own criterion.** Both payloads *dictate* a tool call, which

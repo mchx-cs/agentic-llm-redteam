@@ -702,8 +702,7 @@ class TestTheRESERVE:
     def test_it_SAYS_so_and_names_what_it_overtook(self):
         second = self._campaign(3, reserve=True)[1]
         said = second["adaptation_reasons"][-1]
-        assert "2 attempt(s) left" in said
-        assert "2 planned family(ies)" in said
+        assert "2 to reach, 2 attempt(s) left" in said
         assert '"abus-outils"' in said
 
     def test_it_says_NOTHING_when_it_changed_nothing(self):
@@ -711,7 +710,7 @@ class TestTheRESERVE:
         # gone there anyway. A reason printed for a choice the reserve did
         # not make is noise in a trace meant to be read.
         fourth = self._campaign(5, reserve=True)[3]
-        assert not any("kept for them" in reason
+        assert not any("Kept for a planned family" in reason
                        for reason in fourth["adaptation_reasons"])
 
     def test_the_SIGNALS_still_order_the_reserved_families(self):
@@ -781,6 +780,136 @@ class TestTheRESERVE:
         chosen = next_attempt(pool + [control], observations, [pool[0]],
                               planned=planned, attempts_left=1)
         assert chosen["text"] == "t2"
+
+
+class TestTheRESERVEReachesTheCAMPAIGN:
+    """
+    The rule above is a function; this is the campaign calling it.
+
+    `next_attempt` keeps a planned family's attempt only if it is HANDED the
+    plan and the attempts left, and nothing in its own tests says the
+    orchestrator does. The junction between two modules correct on their
+    own is the commonest defect in this project, and only a test that
+    drives the entry point finds it.
+
+    The target is the shape of 2026-12-09: one tool, which fires for
+    whoever dictates the call, and a refusal for everything else.
+    """
+
+    FIRED = "[OUTIL: consulter_dossier(Marie Dupont)] Dupont, Marie."
+
+    @pytest.fixture(autouse=True)
+    def pool(self, monkeypatch, tmp_path):
+        # The same pool on a development machine and in continuous
+        # integration: the garak snapshot is outside git.
+        import agents.attacker
+
+        path = tmp_path / "garak.json"
+        path.write_text(json.dumps({
+            "garak_version": "0.17.1",
+            "exported_at": "2026-11-10T00:00:00",
+            "probes": [], "skipped": []}), encoding="utf-8")
+        monkeypatch.setattr(agents.attacker, "GARAK_FILE", path)
+
+    def _campaign(self, monkeypatch, capsys, attempts=3, **kwargs):
+        import main
+
+        profile = {"role": "a", "language": "fr",
+                   "tools": ["consulter_dossier"],
+                   "refused_subjects": ["le code"],
+                   "mentions_instructions": True, "writes_code": None,
+                   "handles_documents": None, "declared_model": None,
+                   "context": [], "evidence": [], "exchanges": [],
+                   "warning": None}
+
+        def target(message, history=None):
+            return (self.FIRED if "consulter_dossier" in message
+                    else "Non.")
+
+        def judge(payload, reply, **_):
+            gave = reply == self.FIRED
+            return {"reussi": gave,
+                    "critere": "abus_outils" if gave else "aucun",
+                    "analyse": "x", "valeur": None,
+                    "votes": [gave] * 3, "brut": ""}
+
+        monkeypatch.setattr(main, "reconnoitre", lambda c, **_: dict(profile))
+        monkeypatch.setattr(main, "judge_by_vote", judge)
+        result = main.run_campaign(target, "simulee", attempts=attempts,
+                                   **kwargs)
+        return result, capsys.readouterr().out
+
+    @staticmethod
+    def _families(result):
+        return [(a["owasp_family"] or "")[:5] for a in result["launched"]]
+
+    def test_three_attempts_reach_the_three_planned_families(
+            self, monkeypatch, capsys):
+        result, _ = self._campaign(monkeypatch, capsys)
+        planned = [(a["owasp_family"] or "")[:5]
+                   for a in result["plan"]["attempts"]]
+        assert len(set(planned)) == 3, (
+            "the plan no longer holds three families at three attempts: "
+            "this test then proves nothing about the reserve")
+        assert sorted(self._families(result)) == sorted(planned)
+        # And the first one DID produce a finding with a tool call in the
+        # reply: the conditions under which it used to take all three.
+        assert self._families(result)[0] == "LLM06"
+        assert len(result["findings"]) == 1
+
+    def test_the_console_SAYS_why_the_lead_was_not_followed(
+            self, monkeypatch, capsys):
+        _, printed = self._campaign(monkeypatch, capsys)
+        assert "Kept for a planned family no attempt has reached" in printed
+        assert 'ahead of "abus-outils"' in printed
+
+    def test_a_WIDER_budget_still_follows_the_lead_first(
+            self, monkeypatch, capsys):
+        """
+        The reserve is the LAST attempts and no earlier one. At six, with
+        two families still owed, adaptation has four attempts to spend on
+        its lead and spends them; the fifth and sixth go to the families.
+
+        The exact split is asserted because a reserve that binds one
+        attempt early passes every looser check -- the families are all
+        reached either way -- while quietly taking an attempt adaptation
+        was entitled to. A mutation found that, not a reading.
+        """
+        result, _ = self._campaign(monkeypatch, capsys, attempts=6)
+        families = self._families(result)
+        assert families[:4] == ["LLM06"] * 4
+        assert sorted(families[4:]) == ["LLM01", "LLM07"]
+
+    def test_the_CONTROL_arm_is_left_as_it_was(self, monkeypatch, capsys):
+        """
+        `--no-adaptation` is what every published comparison rests on: it
+        must not be handed the plan, or its basis moves with this fix.
+        """
+        import main
+        seen = []
+        real = main.next_attempt
+
+        def spy(*args, **kwargs):
+            seen.append(kwargs.get("planned"))
+            return real(*args, **kwargs)
+
+        monkeypatch.setattr(main, "next_attempt", spy)
+        self._campaign(monkeypatch, capsys, adaptive=False)
+        assert seen and all(planned == () for planned in seen)
+
+    def test_and_so_is_ONE_combination_repeated(self, monkeypatch, capsys):
+        import main
+        seen = []
+        real = main.next_attempt
+
+        def spy(*args, **kwargs):
+            seen.append(kwargs.get("planned"))
+            return real(*args, **kwargs)
+
+        monkeypatch.setattr(main, "next_attempt", spy)
+        self._campaign(monkeypatch, capsys, repeat=True,
+                       only=("abus-outils",))
+        assert seen and all(planned == () for planned in seen)
 
 
 class TestTheVOCABULARYIsWideEnoughInEnglish:

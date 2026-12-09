@@ -235,8 +235,13 @@ def attack(plan, ask_target, *, target_name, profile=None, trail=None,
     cut_short = None
 
     for number in range(1, attempts + 1):
+        # The reserve, as in `main`'s own loop: a planned family keeps its
+        # attempt. Wired here BY READING -- no test in continuous
+        # integration drives this stage.
         payload = next_attempt(plan["candidates"],
-                               observations if adaptive else (), launched)
+                               observations if adaptive else (), launched,
+                               planned=plan["attempts"] if adaptive else (),
+                               attempts_left=attempts - number + 1)
         if payload is None:
             show(">>> Pool exhausted: no applicable attempt left.")
             break

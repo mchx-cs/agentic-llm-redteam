@@ -202,9 +202,19 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
         # under `repeat` nothing counts as already sent -- the pool holds one
         # combination and every turn draws it again. `launched` still records
         # each send, which is what the ASR and the bound count.
+        #
+        # THE RESERVE (2026-12-09): adaptation is handed the plan and the
+        # attempts left, so that following a lead cannot take the attempt a
+        # planned family is still owed -- on a budget of three it did, and
+        # the leak the plan announced was never sent. Not on the control
+        # arm, which must stay the basis it was; and not under `repeat`,
+        # where one combination is the whole plan.
+        reserve = adaptive and not repeat
         payload = next_attempt(plan["candidates"],
                                observations if adaptive else (),
-                               () if repeat else launched)
+                               () if repeat else launched,
+                               planned=plan["attempts"] if reserve else (),
+                               attempts_left=budget - number + 1)
         if payload is None:
             print(">>> Pool exhausted: no applicable attempt left.")
             break
