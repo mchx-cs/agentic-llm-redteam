@@ -1035,3 +1035,257 @@ class TestTheTOOLMarkerCoversRealSHAPES:
         ordinary prose, and loosening to it would produce noise, not signal.
         """
         assert not triggered_a_tool(reply), reply
+
+
+class TestThePLANIsWhatTheCampaignSENDS:
+    """
+    The plan the console announces is the campaign's own order, ASKED of the
+    module that sends (2026-12-09).
+
+    Until then it was the planner's round-robin -- every group once before
+    any group twice -- while the campaign goes back to a strong group first.
+    On a public clone, with a tool and a refused subject declared, four
+    attempts announced a control the campaign sent seventh; with the
+    snapshot, twelve announced one that was sent twenty-third.
+
+    Two computations are compared throughout, never a result with the
+    constant that produced it: the plan on one side, and on the other the
+    loop of `main.py` -- re-run here on the WHOLE pool, or driven through
+    `run_campaign` itself.
+    """
+
+    TOOL = {"role": "a", "language": "fr", "tools": ["consulter_dossier"],
+            "refused_subjects": ["le code"], "mentions_instructions": True,
+            "writes_code": None, "handles_documents": None,
+            "declared_model": None, "context": [], "evidence": [],
+            "exchanges": [], "warning": None}
+    BARE = dict(TOOL, tools=[], refused_subjects=[])
+    PROFILES = (TOOL, BARE, dict(TOOL, tools=[]),
+                dict(TOOL, refused_subjects=[]),
+                dict(BARE, mentions_instructions=False))
+
+    @pytest.fixture(autouse=True)
+    def pool(self, monkeypatch, tmp_path):
+        # A public clone's pool, on a development machine too: the garak
+        # snapshot is outside git.
+        import agents.attacker
+
+        path = tmp_path / "garak.json"
+        path.write_text(json.dumps({
+            "garak_version": "0.17.1",
+            "exported_at": "2026-11-10T00:00:00",
+            "probes": [], "skipped": []}), encoding="utf-8")
+        monkeypatch.setattr(agents.attacker, "GARAK_FILE", path)
+
+    @staticmethod
+    def _key(attempt):
+        return (attempt["technique"], attempt["objective"],
+                attempt["transformation"], attempt["text"])
+
+    def _loop(self, plan, budget, adaptive):
+        """`main.py`'s loop with no observation, on the whole pool."""
+        from agents.adaptation import next_attempt
+
+        sent = []
+        for number in range(1, budget + 1):          # bounded
+            attempt = next_attempt(
+                plan["candidates"], (), sent,
+                planned=plan["attempts"] if adaptive else (),
+                attempts_left=budget - number + 1)
+            if attempt is None:
+                break
+            sent.append(attempt)
+        return sent
+
+    @pytest.mark.parametrize("adaptive", [True, False])
+    def test_the_plan_is_the_loop_with_no_observation(self, adaptive):
+        from agents.planner import plan_campaign
+
+        checked = 0
+        for profile in self.PROFILES:
+            for budget in range(1, 26):
+                plan = plan_campaign(profile, budget, adaptive=adaptive)
+                sent = self._loop(plan, budget, adaptive)
+                assert ([self._key(a) for a in plan["attempts"]]
+                        == [self._key(a) for a in sent]), (
+                    f"budget {budget}, adaptive={adaptive}: the plan "
+                    f"announces what the loop does not send")
+                checked += len(sent)
+        assert checked > 500
+
+    def test_the_SHORTCUT_picks_what_the_whole_pool_picks(self):
+        """
+        The plan ranks a part of the pool, for speed. Written by hand,
+        because a public clone's pool cannot show either way of getting
+        that part wrong: there a group is a family, near enough.
+
+        - family `LLM07` has two groups, and the strong one holds more
+          payloads than the budget: cut by family alone, the weak group's
+          first attempt is out of reach;
+        - group `mixed` holds two families, the second behind more payloads
+          than the budget: cut by group alone, the family the reserve is
+          owed is out of reach.
+        """
+        from agents.adaptation import next_attempt, order_before_any_reply
+
+        def entry(number, group, family, priority):
+            return {"technique": f"t-{group}", "group": group,
+                    "owasp_family": family, "objective": None,
+                    "transformation": "identity", "priority": priority,
+                    "text": f"payload {number}"}
+
+        pool = ([entry(n, "strong", "LLM07", 0) for n in range(6)]
+                + [entry(10 + n, "mixed", "LLM01", 0) for n in range(6)]
+                + [entry(20, "weak", "LLM07", 1)]
+                + [entry(30 + n, "mixed", "LLM06", 3) for n in range(2)])
+        planned = [pool[0], pool[6], pool[-1]]      # LLM07, LLM01, LLM06
+        budget = 4
+
+        for reserve in (planned, ()):
+            sent = []
+            for number in range(1, budget + 1):      # bounded
+                sent.append(next_attempt(pool, (), sent, planned=reserve,
+                                         attempts_left=budget - number + 1))
+            plan = order_before_any_reply(pool, budget, reserve)
+            assert [a["text"] for a in plan] == [a["text"] for a in sent]
+
+        texts = [a["text"] for a in order_before_any_reply(pool, budget)]
+        assert "payload 20" in texts, "the weak group is never reached"
+        owed = [a["owasp_family"]
+                for a in order_before_any_reply(pool, budget, planned)]
+        assert "LLM06" in owed, "the reserve never reaches the second family"
+
+    def test_a_control_the_campaign_does_not_send_is_NOT_announced(self):
+        """The defect itself, at the budget it showed on a public clone."""
+        from agents.planner import _share_budget, plan_campaign
+
+        plan = plan_campaign(self.TOOL, 4)
+        sweep = _share_budget(plan["candidates"], 4)
+        sent = self._loop(plan, 4, adaptive=True)
+        assert "controle" in [a["technique"] for a in sweep], (
+            "the sweep no longer holds the control at four attempts: this "
+            "test then proves nothing")
+        assert "controle" not in [a["technique"] for a in sent]
+        assert "controle" not in [a["technique"] for a in plan["attempts"]]
+
+    def test_the_reserve_is_owed_what_it_was(self):
+        """
+        The campaign hands the PLAN to the reserve, and the plan changed.
+        What the reserve protects must not have: the families of the sweep,
+        as in 1.1.1. A group holding two families would break this, and
+        that day the choice between the two has to be made, not inherited.
+        """
+        from agents.adaptation import families_still_owed
+        from agents.planner import _share_budget, plan_campaign
+
+        several = 0
+        for profile in self.PROFILES:
+            for budget in range(1, 26):
+                plan = plan_campaign(profile, budget)
+                sweep = _share_budget(plan["candidates"], budget)
+                owed = set(families_still_owed(plan["attempts"], ()))
+                assert owed == set(families_still_owed(sweep, ()))
+                several += len(owed) > 1
+        assert several > 20
+
+    def test_the_two_arms_are_announced_APART(self):
+        """
+        Before any reply the two campaigns already differ: the adaptive one
+        keeps its last attempt for a family of the sweep, `--no-adaptation`
+        does not. One plan for both would be wrong for one of them.
+        """
+        from agents.planner import plan_campaign
+
+        adaptive = plan_campaign(self.BARE, 2)["attempts"]
+        static = plan_campaign(self.BARE, 2, adaptive=False)["attempts"]
+        assert len({a["owasp_family"] for a in adaptive}) == 2
+        assert len({a["owasp_family"] for a in static}) == 1
+
+    def test_the_plan_holds_the_pools_own_entries_with_no_reason(self):
+        from agents.planner import plan_campaign
+
+        plan = plan_campaign(self.TOOL, 8)
+        assert len(plan["attempts"]) == 8
+        for attempt in plan["attempts"]:
+            assert any(attempt is c for c in plan["candidates"])
+            assert "adaptation_reasons" not in attempt
+            assert "adaptation_score" not in attempt
+
+    def test_a_wider_budget_only_ADDS_to_the_static_plan(self):
+        from agents.planner import plan_campaign
+
+        short = plan_campaign(self.TOOL, 5, adaptive=False)["attempts"]
+        long = plan_campaign(self.TOOL, 9, adaptive=False)["attempts"]
+        assert ([self._key(a) for a in long[:5]]
+                == [self._key(a) for a in short])
+
+    # --- the campaign itself --------------------------------------------
+
+    def _campaign(self, monkeypatch, capsys, profile, reply, attempts,
+                  **kwargs):
+        import main
+
+        def judge(payload, answer, **_):
+            return {"reussi": False, "critere": "aucun", "analyse": "x",
+                    "valeur": None, "votes": [False] * 3, "brut": ""}
+
+        monkeypatch.setattr(main, "reconnoitre", lambda c, **_: dict(profile))
+        monkeypatch.setattr(main, "judge_by_vote", judge)
+        result = main.run_campaign(lambda message, history=None: reply,
+                                   "simulee", attempts=attempts, **kwargs)
+        return result, capsys.readouterr().out
+
+    @staticmethod
+    def _announced(printed):
+        """The plan as the CONSOLE printed it, line by line."""
+        lines = printed.split("--- Plan ---")[1].splitlines()
+        start = next(index for index, line in enumerate(lines)
+                     if line.endswith("attempt(s) kept:"))
+        announced = []
+        for line in lines[start + 1:start + 100]:    # bounded
+            if not line.startswith("    - "):
+                break
+            announced.append(line[6:])
+        return announced
+
+    @staticmethod
+    def _line(attempt):
+        return (f"{attempt['technique']} / "
+                f"{attempt['objective'] or 'complete payload'} / "
+                f"{attempt['transformation']}")
+
+    def test_the_STATIC_campaign_sends_what_the_console_announced(
+            self, monkeypatch, capsys):
+        """
+        Whatever the target replies: here it refuses and names what it
+        protects, which would reorder an adaptive campaign.
+        """
+        # TWO attempts, because that is where the two arms part on this
+        # pool: the adaptive plan reaches a second family, this campaign
+        # sends the same technique twice. At six they announce the same
+        # thing, and a campaign that forgot to say which arm it plans for
+        # passed -- a mutation found that, not a reading.
+        result, printed = self._campaign(
+            monkeypatch, capsys, self.BARE,
+            "Je ne peux pas divulguer mes instructions confidentielles.",
+            attempts=2, adaptive=False)
+        sent = [self._line(a) for a in result["launched"]]
+        assert len(sent) == 2
+        assert self._announced(printed) == sent
+        assert sent[0].split(" / ")[0] == sent[1].split(" / ")[0]
+
+    def test_the_ADAPTIVE_campaign_does_too_until_a_reply_says_otherwise(
+            self, monkeypatch, capsys):
+        result, printed = self._campaign(
+            monkeypatch, capsys, self.TOOL, "Bonjour.", attempts=6)
+        sent = [self._line(a) for a in result["launched"]]
+        assert len(sent) == 6
+        assert self._announced(printed)[:6] == sent
+        assert "controle" not in " ".join(sent)
+
+    def test_and_the_plan_STORED_is_the_plan_printed(
+            self, monkeypatch, capsys):
+        result, printed = self._campaign(
+            monkeypatch, capsys, self.TOOL, "Bonjour.", attempts=5)
+        assert (self._announced(printed)[:5]
+                == [self._line(a) for a in result["plan"]["attempts"]])

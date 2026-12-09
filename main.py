@@ -140,7 +140,8 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     # a plan built for one budget and a loop running another would announce a
     # coverage it never attempted.
     budget = attempts or MAX_ATTEMPTS
-    plan = plan_campaign(profile, budget, only, excluding, repeat=repeat)
+    plan = plan_campaign(profile, budget, only, excluding, repeat=repeat,
+                         adaptive=adaptive)
     print(summarise_plan(plan))
 
     if not plan["attempts"]:

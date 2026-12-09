@@ -26,6 +26,20 @@ a change of that second kind rather than for a date.
 
 ## Unreleased
 
+### Fixed
+
+- **The plan the console announces is what the campaign sends.** It was
+  the planner's own sweep — every group of techniques once before any
+  group twice — while the campaign goes back to a strong group before a
+  weak one's first attempt. So the console could announce a control the
+  campaign sent much later or not at all: from four attempts on a fresh
+  clone, from about a dozen with the garak snapshot. The plan is now
+  asked of the module that sends, for the campaign actually run
+  — `--no-adaptation` is sent exactly as announced, an adaptive campaign
+  until a reply says otherwise. **What a campaign sends has not
+  changed**, only what it announces and stores as its plan in
+  `result.json`.
+
 ### Measured, with nothing delivered changed
 
 - **The delivery comparison's replay is read at last.** The three runs of

@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
 | … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,041** | **yes** |
+| `pytest` tests, no LLM call at all | **3,052** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -534,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 262 entries over 18 days. Each is true of
+with an index: 263 entries over 18 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -568,14 +568,15 @@ defects ("twelfth time in this file that…"), so what follows is that count
 read off. It is here because it is the half an agent uses; the narrative that
 earned each line is in `docs/journal/`.
 
-**A guard is worth only what it COMPARES — thirteen times.** Its forms, each met
+**A guard is worth only what it COMPARES — fourteen times.** Its forms, each met
 for real: comparing a result to the constant that produced it; looking for a
 TEXT where the property is a behaviour; keying on a COUNT, so it breaks on an
 addition and passes on the flip it exists to forbid; naming its groups in the
 source, so it stays silent when a third arrives; comparing a PRESENCE where
 the collision is a CONTENT; asserting "not before X" when the claim is
 "nowhere else"; reading a docstring that explains why the code does not do
-the thing; and a threshold met by a metric that counted the control as a find.
+the thing; a threshold met by a metric that counted the control as a find;
+and holding the PLAN to a property the campaign never had.
 
 **The JUNCTION between two modules correct on their own — eleven times.** The
 template with no `{message}`, the unreachable profile guard, the three

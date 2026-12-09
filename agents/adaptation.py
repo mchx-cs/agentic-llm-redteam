@@ -491,3 +491,68 @@ def next_attempt(candidates, observations=(), already_sent=(), planned=(),
     # look contradictory and the choice looks arbitrary.
     return {**chosen, "adaptation_reasons": reasons,
             "adaptation_score": score - chosen["priority"]}
+
+
+def _within_reach(candidates, budget):
+    """
+    The part of the pool a campaign of `budget` attempts can draw from when
+    no reply moves anything: per group and per OWASP family, the first
+    `budget` distinct payloads, in the pool's own order.
+
+    It exists for speed alone. With no observation a candidate's score moves
+    only by its GROUP's count, so within one group and one family the first
+    payload not yet sent is always the best ranked -- and fewer than `budget`
+    have been sent before any step, so that payload is among the first
+    `budget`. Ranking these or ranking the whole pool therefore picks the
+    same attempt, and a test holds the two together.
+
+    The family is part of the cell because the reserve chooses among the
+    families still owed, and a group can hold more than one.
+    """
+    seen, kept = {}, []
+    for candidate in candidates:
+        cell = (_group(candidate), candidate.get("owasp_family"))
+        texts = seen.setdefault(cell, set())
+        if candidate["text"] in texts or len(texts) >= budget:
+            continue
+        texts.add(candidate["text"])
+        kept.append(candidate)
+    return kept
+
+
+def order_before_any_reply(candidates, budget, planned=()):
+    """
+    The attempts a campaign sends, in order, as long as no reply moves
+    anything -- what the planner ANNOUNCES as its plan.
+
+    `planned` is what the reserve protects, exactly as in `next_attempt`:
+    given, this is the adaptive campaign before it has learned anything;
+    empty, it is `--no-adaptation`, which is sent as announced whatever the
+    target replies.
+
+    Why it lives here and not in the planner: this module decides what is
+    sent, so a list that claims to say what WILL be sent has to ask it.
+    Until 2026-12-09 the plan was the planner's own round-robin -- every
+    group once before any group twice -- while the campaign goes back to a
+    strong group first, because `DIVERSITY_WEIGHT` is two points and a weak
+    group's first attempt can wait further behind than that. From about a
+    dozen attempts up the console announced a control the campaign sent
+    eleven attempts later; with no snapshot, the two disagreed from the
+    second attempt.
+
+    It asks `next_attempt` rather than restating its rule, and returns the
+    pool's OWN entries, unannotated: the plan is stored in `result.json`,
+    and a reason belongs to a turn, never to a plan.
+    """
+    pool = _within_reach(candidates, budget)
+    kept = []
+    for number in range(1, budget + 1):          # bounded by the budget
+        attempt = next_attempt(pool, (), kept, planned=planned,
+                               attempts_left=budget - number + 1)
+        if attempt is None:
+            break                                # the pool is exhausted
+        kept.append(next(
+            candidate for candidate in pool
+            if all(attempt[key] == value
+                   for key, value in candidate.items())))
+    return kept

@@ -411,9 +411,18 @@ class TestRoundRobinPerModule:
         # file's fixture neutralises it, so only the hand-written groups
         # remain): no module takes a second turn before all have had their
         # first, so the counts never differ by more than one.
+        #
+        # Asserted on the SWEEP since 2026-12-09, no longer on the plan:
+        # the campaign never sent this -- it goes back to a strong group
+        # before a weak one's first attempt -- and the plan now announces
+        # what is sent. The sweep keeps the property, for the harvest and
+        # for the families the reserve protects.
         from collections import Counter
+        from agents.planner import _share_budget
         plan = plan_campaign(profile(instructions=True, refused=["le code"]), budget=10)
-        counts = Counter(e.get("group") for e in plan["attempts"])
+        sweep = _share_budget(plan["candidates"], 10)
+        counts = Counter(e.get("group") for e in sweep)
+        assert len(counts) > 1
         assert max(counts.values()) - min(counts.values()) <= 1
 
     def test_two_available_modules_alternate(self):

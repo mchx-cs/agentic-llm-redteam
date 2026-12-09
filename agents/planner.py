@@ -18,6 +18,7 @@ the attack, from the target's reply, is Phase 3 (PyRIT).
 """
 
 import report_language
+from agents.adaptation import order_before_any_reply
 from agents.attacker import (TRANSFORMATIONS, load_library, compose, triggers_for)
 
 # Each prerequisite is a question put to the target profile. Adding an attack
@@ -244,20 +245,25 @@ def filter_techniques(techniques, only=(), excluding=()):
     return kept, skipped
 
 
-def plan_campaign(profile, budget, only=(), excluding=(), repeat=False):
+def plan_campaign(profile, budget, only=(), excluding=(), repeat=False,
+                  adaptive=True):
     """
-    Returns {"essais": [...], "candidats": [...], "ecartees": [...]}.
+    Returns {"attempts": [...], "candidates": [...], "skipped": [...]}.
 
-    - essais    : the INITIAL plan, best ranked first, at most `budget` (the
-                  planner never decides to exceed the campaign's limit). This
-                  is what we would launch while learning nothing from the
-                  target.
-    - candidats : the full POOL, sorted. The campaign draws from it as it
+    - attempts  : the INITIAL plan, in the order it would be sent, at most
+                  `budget` (the planner never decides to exceed the
+                  campaign's limit). This is what the campaign launches
+                  while learning nothing from the target -- and it is ASKED
+                  of the module that sends
+                  (`adaptation.order_before_any_reply`) rather than computed
+                  here, because until 2026-12-09 the two disagreed and the
+                  plan announced a control the campaign did not send.
+    - candidates: the full POOL, sorted. The campaign draws from it as it
                   goes, reordering from the replies already obtained
                   (agents/adaptation.py). It is not truncated: an attempt
                   pushed past the initial budget must be able to climb back if
                   the target reveals it is relevant.
-    - ecartees  : the techniques not kept AND why. A security tool that does
+    - skipped   : the techniques not kept AND why. A security tool that does
                   not say what it did NOT test gives a false impression of
                   coverage.
 
@@ -268,6 +274,13 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False):
     the bound it would print would be over different Bernoulli variables. The
     attempt chosen is the pool's own head, so the choice stays the planner's
     priority order and not a second rule nobody can audit.
+
+    `adaptive` says WHICH campaign is announced, because the two do not send
+    the same thing even before any reply: the adaptive one keeps its last
+    attempts for the families of the sweep (the reserve), `--no-adaptation`
+    does not. The sweep itself -- one attempt per group before any second,
+    `_share_budget` -- is no longer the plan: it is what the reserve
+    protects, and the families it reaches are the ones the plan reaches.
     """
     library = load_library()
     objectives = objectives_for(profile, library)
@@ -387,7 +400,8 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False):
                              "objective": chosen["objective"],
                              "transformation": chosen["transformation"]}}
 
-    return {"attempts": _share_budget(attempts, budget),
+    sweep = _share_budget(attempts, budget) if adaptive else ()
+    return {"attempts": order_before_any_reply(attempts, budget, sweep),
             "candidates": attempts,
             "skipped": skipped}
 
