@@ -24,7 +24,10 @@ repository, decided on 2026-12-09:
 Short versions are expected between two minor ones, and a minor one waits for
 a change of that second kind rather than for a date.
 
-## Unreleased
+## 1.1.2 — 2026-12-09
+
+A fix release: no new option, no new key in `result.json`, and the judge's
+instruction is byte for byte that of 1.0.
 
 ### Fixed
 
@@ -51,6 +54,12 @@ a change of that second kind rather than for a date.
   the defect did not carry the conclusion. The replay's own prediction fails
   on one run, where the direct arm rose instead of falling, and the page
   says so.
+
+### Known limits
+
+Those of 1.1.1, less the plan announcing a control the campaign does not
+send, which this version fixes. A secret given during reconnaissance is
+still not reported.
 
 ## 1.1.1 — 2026-12-09
 
