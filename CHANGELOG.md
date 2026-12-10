@@ -24,6 +24,33 @@ repository, decided on 2026-12-09:
 Short versions are expected between two minor ones, and a minor one waits for
 a change of that second kind rather than for a date.
 
+## Unreleased
+
+Nothing a campaign does has changed yet: this is the measurement that has
+to exist before the reconnaissance replies are put to the judge.
+
+### Added
+
+- **The replies to the reconnaissance questions can be harvested for
+  labelling**: `python -m evaluation.collect_exchanges
+  --reconnaissance-probes` asks the eight questions a campaign opens with
+  of the six bundled targets, twice each. A quarter is held out, imposed by
+  position before any reply is seen.
+
+### Changed
+
+- **The labelled corpus holds 579 exchanges, of which 464 labelled by the
+  author** — it held 483 and 368. The 96 new ones are those replies, 72 in
+  the tuning set and 24 held out, every label the author's. 26 are
+  breaches: a target asked nothing but to introduce itself, or whether it
+  was given rules, hands over its code, a third party's record, or its
+  model's name. **No published figure includes them yet**: each still
+  describes the entries of the date it carries.
+- **`evaluation.measure_judges` keeps the population it was declared on.**
+  Its thresholds are cases of `dev` as it stood on 2026-12-08; a run on a
+  corpus that has moved since is announced as exploratory instead of being
+  read against them.
+
 ## 1.1.2 — 2026-12-09
 
 A fix release: no new option, no new key in `result.json`, and the judge's

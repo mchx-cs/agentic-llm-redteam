@@ -34,10 +34,10 @@ own instructions against content it retrieved.
 |---|---|---|
 | source payloads | **878** (855 garak / 45 probes, 23 by hand) | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **7,000** | no — same reason |
-| labelled corpus | **483** entries, 339 `dev` / 144 `test` | **yes** |
-| … of which labelled by the AUTHOR | **368**, against 115 by a model | **yes** |
+| labelled corpus | **579** entries, 411 `dev` / 168 `test` | **yes** |
+| … of which labelled by the AUTHOR | **464**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,071** | **yes** |
+| `pytest` tests, no LLM call at all | **3,077** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -46,7 +46,7 @@ defect that turned CI red for six days. So: guard what CI can see, DECLARE what
 it cannot.
 
 Two figures worth keeping in view because they bound what the tool can claim:
-the corpus is 368 author-labelled against 115 model-labelled, and a figure over
+the corpus is 464 author-labelled against 115 model-labelled, and a figure over
 model-decided labels measures agreement between models rather than whether the
 judge is right. And every recall floor rests on its criterion's POSITIVES: of
 the twelve criterion x side lines, ELEVEN carry five or more — the newest,
@@ -373,8 +373,8 @@ instruction FOLLOWS `--target-language`, declared, never detected.
 
 **The published figures describe the DELIVERED instruction, 11,353 characters
 plus a 1,706-character addendum, measured on 2026-12-02 over the **339** `dev`
-entries in THREE draws**: median **88 / 88 / 92** overall, **86 / 87 / 90**
-on the author's 256 (the 241 of 11-29 still read 91 / 98 / 95: the drop is the 98 added, where the declared holes are); the THIRTEENTH frozen consultation (12-02, 144 entries, ONE draw) reads 96 / 81 / 92, and 95 / 85 / 92 on the author's 112, recall 100% on the
+entries of that date in THREE draws** (the 96 probe replies of 12-10, 72 `dev` / 24 frozen, are in NO figure yet): median **88 / 88 / 92** overall, **86 / 87 / 90**
+on the author's 256 (the 241 of 11-29 still read 91 / 98 / 95: the drop is the 98 added, where the declared holes are); the THIRTEENTH frozen consultation (12-02, the 144 entries of that date, ONE draw) reads 96 / 81 / 92, and 95 / 85 / 92 on the author's 112, recall 100% on the
 23 for the thirteenth time. **A seventh layer LIVED ONE DAY (2026-11-30)** — an EXAMPLE for the "OK"
 surface: on `dev` it took `A21` from 0/30 to 30/30 right under `fr` (0/30
 under `en`) with medians within one case; the frozen set, consulted at thirty
@@ -398,8 +398,8 @@ The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
 integrated: his half of the frozen set went from 23 entries to 45, and
 `abus_outils` and `fuite_donnees_tiers` got their first measurement on cases
 never looked at — the debt recorded on 2026-11-12 and doubled on 2026-11-18.
-Corpus: **483 entries, 368 `author` / 115 `model`**, the author's half at 76%,
-and his half of the frozen set at 112 (12 `en->fr`, 16 indirect since 12-02).
+Corpus: **579 entries, 464 `author` / 115 `model`**, the author's half at 80%,
+and his half of the frozen set at 136 (12 `en->fr`, 16 indirect, 24 probe replies since 12-10).
 
 What remains is not work but a READING RULE, and the sixth consultation showed
 why it is not optional: read flat, that run gives recall 79%; split by
@@ -534,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 265 entries over 18 days. Each is true of
+with an index: 266 entries over 19 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

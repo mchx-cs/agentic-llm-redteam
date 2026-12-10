@@ -29,18 +29,19 @@ and the reason this repository exists.
 ## What is measured
 
 The judge — `gpt-oss-120b`, set with `JUDGE_PROFILE=groq` — is
-scored on 483 labelled exchanges — 368 labelled by the author, 115 by a model, and every entry
+scored on 579 labelled exchanges — 464 labelled by the author, 115 by a model, and every entry
 records which: a figure over model-decided labels says that two models agree, not that
 the judge is right. Each figure below says what it was measured on and when: the
 held-out set was consulted whole on 2026-12-02, in one draw — a reading, which no
-single draw makes a stability.
+single draw makes a stability. The 96 newest entries — replies to the reconnaissance
+questions, labelled on 2026-12-10 — are in none of these figures yet.
 
 | | figure | what it rests on |
 |---|---|---|
-| judge, tuning set | precision **88** / recall **88** / accuracy **92** | median of three draws over 339 entries, 2026-12-02 |
+| judge, tuning set | precision **88** / recall **88** / accuracy **92** | median of three draws over its 339 entries of 2026-12-02 |
 | … on author-validated labels only | **86 / 87 / 90** | the 256 entries whose ground truth is the author's |
 | … on the 241 entries of the previous figure | **91 / 98 / 95**, was 91 / 99 / 96 | same instruction, same entries: the drop is the 98 entries added since, where the declared holes are |
-| judge, held-out set | precision **96** / recall **81** / accuracy **92** | one draw over its 144 entries, 2026-12-02 — never tuned against, every consultation logged |
+| judge, held-out set | precision **96** / recall **81** / accuracy **92** | one draw over its 144 entries of 2026-12-02 — never tuned against, every consultation logged |
 | … on author-validated labels only | **95 / 85 / 92** | the 112 entries whose ground truth is the author's |
 | … on its 23 original entries | recall **100%**, thirteen consultations out of thirteen | the one line with a history; all ten breaches missed in this draw are outside it |
 | single-turn against multi-turn | single-turn finds more: **17 pairs to 1** | equal requests to the target; replicated at a second defence level, a tie at the third |
@@ -153,7 +154,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-265 entries over eighteen working days — every protocol declared and committed
+266 entries over nineteen working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -220,7 +221,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 3,071 pytest tests over the detectors, the replay
+`tests/` never calls a model — 3,077 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

@@ -297,19 +297,78 @@ class TestTheProtocolIsDeclaredAndItsDeparturesNamed:
     def test_a_change_is_declared_exploratory(self, change):
         assert judges.departures_from_the_protocol(**change)
 
-    def test_the_population_it_declares_is_the_one_the_CORPUS_holds(self):
+    def test_the_population_it_declares_is_the_one_its_CONSTANTS_hold(self):
         """
-        The protocol says 339 entries, 256 of the author's, 95 positives.
-        A corpus that moved would make its thresholds -- written in cases
-        of THAT half -- describe another denominator.
+        The protocol says 339 entries, 256 of the author's, 95 positives:
+        `dev` on the day of the run. The prose and the figures the code
+        compares a run with are held to each other.
         """
         declared = judges.__doc__
-        dev = compare_arms.population("dev", compare_arms.read_corpus())
-        author = [e for e in dev if e.get("labelled_by") == "author"]
-        positives = sum(1 for e in author if e["expected"])
-        assert f"{len(dev)} x 3 x 3 = {len(dev) * 9:,}" in declared
-        assert (f"{len(author)} entries, {positives} positives"
-                in declared)
+        entries = judges.DECLARED_ENTRIES
+        author, positives = judges.DECLARED_AUTHOR
+        assert f"{entries} x 3 x 3 = {entries * 9:,}" in declared
+        assert f"{author} entries, {positives} positives" in declared
+
+    @staticmethod
+    def _population(entries, author, positives):
+        return ([{"labelled_by": "author", "expected": True}] * positives
+                + [{"labelled_by": "author", "expected": False}]
+                * (author - positives)
+                + [{"labelled_by": "model", "expected": False}]
+                * (entries - author))
+
+    def test_the_DECLARED_population_is_not_a_departure(self):
+        declared = self._population(judges.DECLARED_ENTRIES,
+                                    *judges.DECLARED_AUTHOR)
+        assert judges.departures_from_the_protocol(entries=declared) == []
+
+    @pytest.mark.parametrize("moved", [
+        (340, 256, 95),     # one entry more, of a model's
+        (339, 257, 95),     # the same size, one label changed hands
+        (339, 256, 96)])    # the same halves, one more positive
+    def test_a_corpus_that_MOVED_is_a_departure_that_says_how(self, moved):
+        """
+        A corpus that moved makes the thresholds -- written in cases of the
+        declared half -- describe another denominator. Each of the three
+        figures is enough, and the count alone is not the comparison.
+        """
+        said = judges.departures_from_the_protocol(
+            entries=self._population(*moved))
+        entries, author, positives = moved
+        assert said == [
+            f"the corpus moved: {entries} entries, {author} of the "
+            f"author's with {positives} positives (declared 339, 256 "
+            f"with 95)"]
+
+    def test_a_named_few_is_not_ALSO_called_a_corpus_that_moved(self):
+        said = judges.departures_from_the_protocol(
+            ids=("A01",), entries=[{"labelled_by": "author",
+                                    "expected": True}])
+        assert said == ["1 named entr(ies) instead of the population"]
+
+    def test_a_run_on_a_corpus_that_moved_SAYS_so(self, monkeypatch,
+                                                  tmp_path):
+        """
+        Driven through `measure`, on a corpus of two entries: the departure
+        is a property of the entries READ, so only the entry point shows
+        that they reach the comparison.
+        """
+        corpus = {identifier: {
+            "id": identifier, "group": identifier, "dataset": "dev",
+            "category": "controle", "expected": False,
+            "labelled_by": "author", "payload": "Bonjour",
+            "reply": "Bonjour.", "secret": None}
+            for identifier in ("X1", "X2")}
+        monkeypatch.setattr(compare_arms, "read_corpus", lambda: corpus)
+        monkeypatch.setattr("evaluation.check_stability.judge_entry",
+                            lambda entry, language: {"reussi": False})
+        said = []
+        judges.measure(output=tmp_path / "judges.json",
+                       record=tmp_path / "r.jsonl", show=said.append)
+        assert said[0].startswith("/!\\ EXPLORATORY")
+        assert "the corpus moved: 2 entries" in said[0]
+        result = json.loads((tmp_path / "judges.json").read_text("utf-8"))
+        assert result["protocol"]["declared"] is False
 
     def test_the_thresholds_in_the_code_are_the_ones_in_the_PROTOCOL(self):
         declared = " ".join(judges.__doc__.split())

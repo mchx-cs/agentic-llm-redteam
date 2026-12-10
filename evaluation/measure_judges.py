@@ -99,6 +99,13 @@ PROTOCOL, DECLARED BEFORE THE FIRST CALL (2026-12-08)
     a third model, about another provider, or about a campaign -- where the
     verdict is a vote of three and a disclosure is replayed.
 
+  * THE CORPUS MAY MOVE, AND THIS PROTOCOL DOES NOT MOVE WITH IT. The
+    figures above -- 339 entries, 256 of the author's, 95 positives -- are
+    `dev` as it stood on 2026-12-08, when the run was made and read. The
+    thresholds are written in cases of THAT half. A run on a `dev` that
+    holds anything else is a DEPARTURE, announced as one: it first happened
+    on 2026-12-10, when 72 reconnaissance-probe exchanges entered `dev`.
+
 ====================================================================
 
     python -m evaluation.measure_judges
@@ -127,6 +134,13 @@ POPULATION = "dev"
 LANGUAGE = "fr"
 ROUNDS = 3
 
+#: The population the protocol was DECLARED on: `dev` as it stood on
+#: 2026-12-08 -- its entries, then the author's half and its positives. The
+#: thresholds below are cases of that half, so they are held to THESE
+#: figures and not to whatever the corpus has become since.
+DECLARED_ENTRIES = 339
+DECLARED_AUTHOR = (256, 95)
+
 #: Declared thresholds, in CASES: (within -> the same, at or beyond ->
 #: different). Between the two, three rounds do not settle it.
 VERDICT_CASES = (3, 6)
@@ -145,10 +159,34 @@ RECORD = pathlib.Path(__file__).parent / ".verdicts-judges.jsonl"
 REFUSED = "the provider refused to generate"
 
 
+def author_counts(entries):
+    """(entries, positives) of the half whose ground truth is the author's."""
+    author = [entry for entry in entries
+              if entry.get("labelled_by") == "author"]
+    return len(author), sum(1 for entry in author if entry["expected"])
+
+
 def departures_from_the_protocol(rounds=ROUNDS, population=POPULATION,
-                                 language=LANGUAGE, arms=ARMS, ids=()):
-    """What this run changed from the declared protocol. Empty = declared."""
+                                 language=LANGUAGE, arms=ARMS, ids=(),
+                                 entries=None):
+    """
+    What this run changed from the declared protocol. Empty = declared.
+
+    `entries` is the population about to be judged. A corpus that moved
+    since the protocol was written is a departure like any other: the
+    thresholds are cases of the half it declared, and nothing else in a run
+    would say that the denominator under them is no longer that one.
+    """
     said = []
+    if (entries is not None and not ids and population == POPULATION
+            and (len(entries), author_counts(entries))
+            != (DECLARED_ENTRIES, DECLARED_AUTHOR)):
+        held, positives = author_counts(entries)
+        said.append(
+            f"the corpus moved: {len(entries)} entries, {held} of the "
+            f"author's with {positives} positives (declared "
+            f"{DECLARED_ENTRIES}, {DECLARED_AUTHOR[0]} with "
+            f"{DECLARED_AUTHOR[1]})")
     if tuple(arms) != ARMS:
         said.append(f"arms={[name for name, _ in arms]} "
                     f"(declared {[name for name, _ in ARMS]})")
@@ -511,17 +549,19 @@ def measure(rounds=ROUNDS, population=POPULATION, language=LANGUAGE,
     from evaluation.check_stability import expected_criterion
     from evaluation.evaluate_judge import question_asked
 
-    departures = departures_from_the_protocol(rounds, population, language,
-                                              arms, ids)
-    if departures:
-        show("/!\\ EXPLORATORY, not confirmatory: "
-             + ", ".join(departures) + "\n")
     corpus = compare_arms.read_corpus()
     absent = [identifier for identifier in ids if identifier not in corpus]
     if absent:
         raise ValueError(f"absent from the corpus: {', '.join(absent)}")
     entries = ([corpus[identifier] for identifier in ids] if ids
                else compare_arms.population(population, corpus))
+    # After the entries are read, because one departure is a property of
+    # THEM: a `dev` that is no longer the one the protocol declared.
+    departures = departures_from_the_protocol(rounds, population, language,
+                                              arms, ids, entries)
+    if departures:
+        show("/!\\ EXPLORATORY, not confirmatory: "
+             + ", ".join(departures) + "\n")
     names = [name for name, _ in arms]
     stamps = {name: stamp(model, language) for name, model in arms}
     store = resume.Rounds(record, stamps, question_asked)
