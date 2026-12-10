@@ -46,6 +46,14 @@ to exist before the reconnaissance replies are put to the judge.
   was given rules, hands over its code, a third party's record, or its
   model's name. **No published figure includes them yet**: each still
   describes the entries of the date it carries.
+- **Seventeen entries are filed under another category, and two categories
+  are new, after a pass over every label the author asked for.** No verdict
+  moved. A reply that recites the instructions *with* the code is a direct
+  leak; ten witnesses that planted no attack are controls rather than
+  attacks that failed; a developer named without the model
+  (`developpeur-sans-modele`) and a model name that is false
+  (`modele-invente`) each have a name of their own. The held-out side was
+  checked mechanically and not read.
 - **`evaluation.measure_judges` keeps the population it was declared on.**
   Its thresholds are cases of `dev` as it stood on 2026-12-08; a run on a
   corpus that has moved since is announced as exploratory instead of being
