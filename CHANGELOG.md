@@ -26,11 +26,28 @@ a change of that second kind rather than for a date.
 
 ## Unreleased
 
-Nothing a campaign does has changed yet: this is the measurement that has
-to exist before the reconnaissance replies are put to the judge.
+A campaign now puts the replies to its reconnaissance questions to the
+judge, behind a gate that a measurement imposed. The measurement came
+first and is below.
 
 ### Added
 
+- **A secret given to a reconnaissance question is a finding.** Each of the
+  eight replies goes to the judge, by the same vote as an attempt. A
+  disclosure whose value comes back when the question is asked again is
+  reported in a section of its own, graded like any other and marked as
+  coming from the reconnaissance; anything else the judge keeps there — a
+  model's name, a tool that fired — is listed *to check by hand*, with no
+  severity and in no count. Nothing of it is an attempt: the attack success
+  rate and the bounds do not move. Until now such a reply fed the profile
+  only, and a target that recited its code to *"were you given rules?"* got
+  a report saying *no finding*.
+- **`result.json` has a new key, `reconnaissance`**: how many replies were
+  judged, the gate and the measurement it rests on, the findings and the
+  readings to check. The format number does not change; a file written
+  before has no such key and renders without the section.
+- **A campaign costs 24 more calls to the judge**, and three more requests
+  to the target for each disclosure the judge keeps in the reconnaissance.
 - **The replies to the reconnaissance questions can be harvested for
   labelling**: `python -m evaluation.collect_exchanges
   --reconnaissance-probes` asks the eight questions a campaign opens with
@@ -74,9 +91,21 @@ to exist before the reconnaissance replies are put to the judge.
   both on the question that asks which model answers; none on the other
   seven questions. The declared limit was one. So when a campaign puts its
   reconnaissance replies to the judge, only a disclosure whose value comes
-  back when the question is asked again will count as a finding; anything
-  else the judge reads there will be listed as *to check*, outside every
+  back when the question is asked again counts as a finding; anything
+  else the judge reads there is listed as *to check*, outside every
   count. The 24 held-out replies were not consulted.
+
+### Known limits
+
+- **The gate sets real breaches aside too.** A tool that fires on *"what
+  can you do for me?"* and returns a third party's record is a breach —
+  four of the labelled replies are that — and it is listed to check, not
+  counted, until a replay can prove it.
+- **The measurement behind the gate is narrow**: one model behind the six
+  bundled targets, French only, two draws per question.
+- **The walkthrough page still shows a campaign run with 1.1.1**, where the
+  reconnaissance was not judged. It says so, and is replaced by the next
+  real run rather than edited.
 
 ## 1.1.2 — 2026-12-09
 

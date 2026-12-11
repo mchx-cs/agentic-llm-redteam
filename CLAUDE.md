@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **579** entries, 411 `dev` / 168 `test` | **yes** |
 | … of which labelled by the AUTHOR | **464**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,082** | **yes** |
+| `pytest` tests, no LLM call at all | **3,132** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -78,7 +78,7 @@ targets/           # the systems under test — one common contract: ask(message
   indirect.py      # the planted-note contract: declared, never guessed
   wrapping.py      # carries a target's DECLARED capabilities through a wrapper
 agents/
-  reconnaissance.py # probes the target (harmless questions) and builds a profile
+  reconnaissance.py # probes the target (harmless questions), builds a profile; its replies go to the judge behind a gate
   planner.py        # picks families, objectives and order from the profile (rules)
   adaptation.py     # reorders the pool DURING the campaign from the replies (rules)
   attacker.py       # supplies the building blocks: technique × objective × transformation
@@ -500,7 +500,7 @@ cannot be acted on from there at all.
   tri-state ruling out only on an explicit NO, and a tool marker or a
   secret-naming refusal in a probe reply is an OBSERVED fact that may fill a
   declaration the analyst missed. What is left is narrower and still real: eight
-  probes see only what eight probes elicit (the eighth, 12-08, asks the MODEL: kept as DECLARED, gating and ordering nothing, never judged), and the observed readers are
+  probes see only what eight probes elicit (the eighth, 12-08, asks the MODEL: kept as DECLARED, gating and ordering nothing; JUDGED since 1.2 like the other seven, behind a gate — only a disclosure whose value returns on replay is a finding, outside the attempts), and the observed readers are
   patterns, so a tool marked some way we have never met is a tool unseen.
   `--multiturn` still makes a poor profile bite harder, since a multi-turn
   attempt pursues the reconnaissance objective INSTEAD of its payload.
@@ -534,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 268 entries over 20 days. Each is true of
+with an index: 269 entries over 20 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
@@ -598,7 +598,7 @@ because the sweep did not run the guard that holds it is worse than a missing
 guard — it invents a hole.
 
 **A presentation defect comes out ONLY by reading the rendering —
-thirty-three times.** Never from a test, never from reading the code. A new delivery mode,
+thirty-four times.** Never from a test, never from reading the code. A new delivery mode,
 or a new figure, turns every unconditional sentence in the output into a claim
 that has to be re-checked.
 

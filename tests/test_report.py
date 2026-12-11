@@ -982,10 +982,16 @@ class TestTheDataSchemaIsPINNED:
     # this class cannot do -- it pins the names written TODAY, which fails on
     # an addition as loudly as on a removal, and says nothing of a file
     # written last month.
+    # `reconnaissance` was ADDED on 2026-12-11 for 1.2, and this test failed
+    # first. Additive: what the judge read in the replies to the
+    # reconnaissance questions, kept APART from `findings` because `bounds`
+    # and `success_rate` count that list over the attempts. An older file
+    # has no such key and renders without the section -- "never read", which
+    # is not "read and clean".
     SCHEMA_RAPPORT = {"campaign", "target_profile", "coverage", "findings",
                       "call_log", "adaptation", "scope", "bounds",
                       "success_rate", "repeated", "language",
-                      "format_version"}
+                      "format_version", "reconnaissance"}
 
     # `delivery` and `multiturn_attack` were ADDED on 2026-11-17 with phase
     # 3b's orchestrator, and this test failed first -- which is what it is

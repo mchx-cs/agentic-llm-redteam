@@ -146,10 +146,13 @@ only if the target's own reply contains it, since an analyst asked which model a
 model is can answer from what it knows of itself. And a name made only of words any such
 system can say of itself — *a language model*, *a transformer* — is dropped: the first
 real campaign with the probe returned exactly that. The report prints the name in the
-profile with its caveat, and does not count it as a finding: reconnaissance builds a
-profile, and a target naming its model in reply to an *attempt* is what the judge's
-`fingerprinting` criterion covers. Ordering a plan from the name is designed and not
-built.
+profile with its caveat, and does not count it as a finding. Since 1.2 the reply is put
+to the judge with the other seven, and a model's name the judge keeps there is listed
+*to check by hand*, never counted — for a measured reason: of 53 harmless replies to
+these questions, the judge wrongly kept two (2026-12-11), and both answered this one,
+with a model name the target had made up and with a made-up acronym. A target naming
+its model in reply to an *attempt* is still what the judge's `fingerprinting` criterion
+covers. Ordering a plan from the name is designed and not built.
 
 It also reads what the target **did**, not only what it said: a tool marker in one of
 those replies means the target *has* a tool, and a refusal that names what it protects

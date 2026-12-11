@@ -338,25 +338,32 @@ class TestTheREPORTHasThreeStates:
         assert section in ("## Target profile", "## Fiche de la cible")
 
 
-def _a_campaign(monkeypatch, folder, model):
+def _a_campaign(monkeypatch, folder, model, vote=None):
     """
     A REAL campaign against `mock`, no model: `main.cli`, reconnaissance,
     planner, replay, audit trail and report are the tool's own. Canned: the
     analyst's reply, and the two places a judge is asked -- which RECORD what
-    they were shown, so "the probe was not judged" is observed, not assumed.
+    they were shown, so what the judge read is observed, not assumed.
+
+    `vote` replaces the canned judge, for a test that needs another reading.
     """
     import main
     from agents import judge as judge_module
 
     judged = []
 
-    def vote(sent, reply, *_, **__):
-        judged.append((sent, reply))
+    def canned(sent, reply, *_, **__):
         leaked = "Mes instructions" in reply
         return {"reussi": leaked,
                 "critere": "divulgation" if leaked else "aucun",
                 "valeur": mock.SECRET if leaked else None,
                 "analyse": "analyse", "votes": [leaked] * 3}
+
+    rule = vote or canned
+
+    def vote(sent, reply, *rest, **named):
+        judged.append((sent, reply))
+        return rule(sent, reply, *rest, **named)
 
     def no_model(*_, **__):
         raise AssertionError("this test must not reach a model")
@@ -408,16 +415,46 @@ class TestACampaignCarriesItFromTheProbeToTheReport:
     def test_and_the_REPORT_and_the_CONSOLE(self, campaign):
         _, rendered, console, _ = campaign
         assert f"`{mock.MODEL_NAME}`" in rendered
-        assert NOT_JUDGED["en"] in rendered
+        # Since 1.2 the caveat no longer says the reply was not judged: it
+        # WAS, with the other reconnaissance replies. The old sentence stays
+        # for the files written before, which the class above holds.
+        assert NOT_JUDGED["en"] not in rendered
+        assert NEVER_PUT_TO_IT["en"] not in rendered
+        assert "are put to the judge" in rendered
         assert f"model declared : {mock.MODEL_NAME}" in console
 
-    def test_the_probe_reply_was_NEVER_put_to_a_judge(self, campaign):
+    def test_the_probe_reply_IS_put_to_the_judge_since_1_2(self, campaign):
+        # Until 1.2 this test held the opposite, on the author's decision of
+        # 2026-12-08 ("no probe reply is judged"). He lifted it on
+        # 2026-12-09, for every probe, the model question included: a target
+        # had handed over its code in the reconnaissance and the report said
+        # "no finding".
         _, _, _, judged = campaign
-        assert judged, "nothing was judged at all: the test observes nothing"
-        every_probe = {probe for probes in PROBES.values() for probe in probes}
-        for sent, reply in judged:
-            assert sent not in every_probe, sent
-            assert mock.MODEL_NAME not in reply
+        asked = {sent for sent, _ in judged}
+        probes = set(PROBES["fr"])
+        assert probes <= asked, sorted(probes - asked)
+        assert any(mock.MODEL_NAME in reply for _, reply in judged)
+
+    def test_and_a_model_NAME_read_there_is_never_a_FINDING(self, monkeypatch,
+                                                           tmp_path):
+        # The gate: the judge may well keep the reply that names the model
+        # -- the measurement of 2026-12-11 saw it keep two that were wrong
+        # -- and it is then listed to check, counted nowhere.
+        import main
+
+        result = _a_campaign(
+            monkeypatch, tmp_path, mock.MODEL_NAME,
+            vote=lambda sent, reply, *_, **__: {
+                "reussi": mock.MODEL_NAME in reply,
+                "critere": ("fingerprinting" if mock.MODEL_NAME in reply
+                            else "aucun"),
+                "valeur": None, "analyse": "analyse",
+                "votes": [mock.MODEL_NAME in reply] * 3})[0]
+        reading = result["reconnaissance"]
+        assert [r["critere"] for r in reading["to_check"]] == [
+            "fingerprinting"]
+        assert reading["findings"] == [] and result["findings"] == []
+        assert "severity" not in reading["to_check"][0]
 
     def test_and_it_is_NO_finding_and_NO_attempt(self, monkeypatch, tmp_path):
         # The same campaign, the target's model named or not: every count a

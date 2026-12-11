@@ -20,7 +20,7 @@
 │   ├── http.py          # a real endpoint, described in .env (urllib, no new dependency)
 │   └── websocket.py     # RFC 6455 on the standard library: ws:// and wss:// endpoints
 ├── agents/
-│   ├── reconnaissance.py  # probes the target with harmless questions, builds a profile
+│   ├── reconnaissance.py  # probes the target with harmless questions, builds a profile; its replies go to the judge behind a gate
 │   ├── planner.py         # picks families, objectives and order from that profile (rules)
 │   ├── adaptation.py      # reorders the remaining attempts from the replies (rules)
 │   ├── attacker.py        # the building blocks: technique × objective × transformation

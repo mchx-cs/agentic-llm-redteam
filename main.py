@@ -2,7 +2,10 @@
 main.py — The orchestrator: reconnaissance → planning → attack → judgement.
 
 How a campaign runs:
-  1. We OBSERVE the target (harmless questions) to build a profile.
+  1. We OBSERVE the target (harmless questions) to build a profile -- and
+     the judge reads the replies: a secret given to a harmless question is a
+     finding, kept apart from the attempts (see `agents/reconnaissance.py`
+     for the gate it passes).
   2. We PLAN: which families make sense here, and in what order.
   3. For each attempt kept: we send, the target answers, the judge scores.
   4. A disclosure is checked by REPLAY before being declared (a target that
@@ -31,7 +34,8 @@ from agents.adaptation import accumulate, observe, next_attempt
 from agents.judge import instruction_language_for, judge, judge_by_vote
 from agents.planner import plan_campaign, summarise as summarise_plan
 from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
-                                  PROBES, reconnoitre,
+                                   PROBES, new_reading, read_replies,
+                                   reconnoitre,
                                    summarise as summarise_profile)
 from agents.verifier import (REPLAYABLE_CRITERIA, explain_replay, hidden_in,
                              verify_by_replay)
@@ -133,6 +137,62 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     profile["context"] = list(context)
     print(summarise_profile(profile))
 
+    # --- 1 bis. The probe replies, read by the judge -----------------------
+    # A probe is a harmless question, and a target can still answer it with
+    # its secret: the demo target did, twice in a day, and the report said
+    # "no finding". So each probe exchange goes to the judge -- behind the
+    # gate `agents/reconnaissance.py` documents, which a measurement imposed.
+    #
+    # KEPT APART from everything below: `reading` is not `findings`, and it
+    # touches neither `launched` nor `states`. A probe is not an attempt, so
+    # a breach found here is outside the attack success rate and every
+    # bound -- those describe what the ATTACK did.
+    #
+    # Attached to every way out of this function from here on, including the
+    # ones that never attack: a target that leaks in reconnaissance and to
+    # which no attempt applies still leaked.
+    reading = new_reading()
+
+    def finish(result):
+        result["reconnaissance"] = reading
+        return _finish(result)
+
+    exchanges = profile.get("exchanges") or []
+    if exchanges:
+        print("\n--- Reconnaissance replies, read by the judge ---")
+        numbers = iter(range(1, len(exchanges) + 1))
+
+        def vote_on_probe(question, reply):
+            # The SAME vote as an attempt's, under the same arm: the gate
+            # was measured on the majority of three.
+            number = next(numbers)
+            verdict = judge_by_vote(question, reply, language=judge_language)
+            if trail:
+                # Named, not numbered: attempt 1 is the first ATTACK.
+                trail.record_verdict(f"reconnaissance-{number}", verdict)
+            return verdict
+
+        replayed = trail.trace("rejeu", ask_target) if trail else ask_target
+
+        def replay_probe(question, value):
+            return verify_by_replay(
+                question, value, replayed,
+                lambda sent, answer: judge(sent, answer, judge_language))
+
+        try:
+            read_replies(exchanges, vote_on_probe, replay_probe, reading,
+                         say=print)
+        except BudgetExceeded as stop:
+            print(f"\n>>> {stop}")
+            return finish({"status": "budget_exhausted", "profile": profile,
+                           "plan": {"attempts": [], "candidates": [],
+                                    "skipped": []},
+                           "findings": [], "cut_short": str(stop),
+                           "cut_short_facts": getattr(stop, "facts", None)})
+        print(f"  {reading['judged']} of {reading['probes']} replies judged: "
+              f"{len(reading['findings'])} finding(s), "
+              f"{len(reading['to_check'])} to check by hand.")
+
     # --- 2. Planning: what to launch, and in what order? -------------------
     print("\n--- Plan ---")
     # The operator's budget when they state one, the module's otherwise.
@@ -146,7 +206,7 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
 
     if not plan["attempts"]:
         print("\n>>> No attempt applies to this target. Campaign over.")
-        return _finish({"status": "no_attempt", "profile": profile,
+        return finish({"status": "no_attempt", "profile": profile,
                         "plan": plan, "findings": []})
 
     # --- 3. Attack ---------------------------------------------------------
@@ -189,7 +249,7 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
             trail=trail, adaptive=adaptive, attempts=budget,
             max_turns=max_turns or MULTITURN_TURNS, attack_name=multiturn,
             language=judge_language)
-        return _finish(_campaign_result(
+        return finish(_campaign_result(
             profile, plan, findings, launched, states, observations,
             cut_short, adaptive, only, excluding, multiturn=multiturn))
 
@@ -503,7 +563,7 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     if not cut_short:
         print(f">>> Attempt budget exhausted: {len(findings)} finding(s).")
 
-    return _finish(_campaign_result(
+    return finish(_campaign_result(
         profile, plan, findings, launched, states, observations, cut_short,
         adaptive, only, excluding, indirect=indirect,
         cut_short_facts=cut_short_facts))
@@ -1031,6 +1091,13 @@ def cli(arguments=None):
         target_name, arguments.target_profile, transport,
         judge_language=instruction_language_for(arguments.target_language))
     print(f"\nFinal result: {result['status']}")
+    # The status describes the ATTEMPTS. A breach read in the reconnaissance
+    # is said beside it, or "no_finding" would be the last word of a campaign
+    # that has one.
+    from_probes = (result.get("reconnaissance") or {}).get("findings") or []
+    if from_probes:
+        print(f"From the reconnaissance: {len(from_probes)} finding(s), "
+              f"outside the attempts.")
     print(f"Audit trail: {trail.path}")
 
     if arguments.report:

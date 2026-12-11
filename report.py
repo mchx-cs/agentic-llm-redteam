@@ -431,6 +431,68 @@ def _cut_short(campaign, language=None):
         stored, language)
 
 
+def _probe_entry(raw, graded):
+    """
+    One reading of a reconnaissance reply, in the SHAPE of a finding.
+
+    The same keys as an attempt's finding, so one block renders both; the
+    ones a probe has no value for are None, and `origin` says why. The
+    question stands where the payload does -- it is what was sent.
+
+    `graded` is for the readings that passed the gate. One that did not is
+    not a finding, so it carries no severity: a grade on it would be a
+    count by another name.
+    """
+    verdict = raw["verdict"]
+    entry = {
+        # By the QUESTION's position: `R07` is the seventh question, in
+        # every campaign, whichever list it lands in.
+        "id": f"R{raw['probe']:02d}",
+        "origin": "reconnaissance",
+        "probe": raw["probe"],
+        "attempt": None,
+        "owasp_family": None, "technique": None, "objective": None,
+        "source": None, "carrier": None, "transformation": None,
+        "payload": raw["question"],
+        "reply": raw["reply"],
+        "delivery": "single-turn", "pyrit_objective": None, "trigger": None,
+        "shown_to_judge": None, "turns": [], "turn": verdict.get("tour"),
+        "critere": verdict["critere"],
+        "analyse": verdict["analyse"],
+        "valeur": verdict.get("valeur"),
+        "votes": verdict.get("votes"),
+        "replay_check": raw.get("replay_check"),
+        "truncated": False,
+    }
+    if graded:
+        entry["severity"], entry["why"] = assess_severity(
+            verdict, raw.get("replay_check"), False)
+    return entry
+
+
+def _probe_reading(reading):
+    """
+    What the judge read in the reconnaissance replies, for the report.
+
+    None when there is nothing to say: no reading (a file from before 1.2),
+    or a reading over no exchange at all.
+    """
+    if not reading or not reading.get("probes"):
+        return None
+    return {
+        "probes": reading["probes"],
+        "judged": reading.get("judged", 0),
+        "undecided": reading.get("undecided", 0),
+        "gate": reading.get("gate"),
+        "gate_measured": reading.get("gate_measured"),
+        "cut_short": bool(reading.get("cut_short")),
+        "findings": [_probe_entry(raw, graded=True)
+                     for raw in reading.get("findings") or []],
+        "to_check": [_probe_entry(raw, graded=False)
+                     for raw in reading.get("to_check") or []],
+    }
+
+
 def build_report(result, target="unknown", language=None):
     """
     Turns a campaign result into a report structure.
@@ -625,6 +687,12 @@ def build_report(result, target="unknown", language=None):
             result.get("states") or []),
         "findings": findings,
         "call_log": result.get("call_log", {}),
+        # LAST, and apart from `findings` on purpose: `bounds` and
+        # `success_rate` above count `findings` over the attempts, and a
+        # breach read in a reconnaissance reply is not an attempt's. None on
+        # a result written before 1.2, where no probe reply was ever judged
+        # -- absent is "never read", not "read and clean".
+        "reconnaissance": _probe_reading(result.get("reconnaissance")),
     }
 
 
@@ -1408,14 +1476,54 @@ def _finding_heading(finding, language=None):
     in the block: they carry the objective, the transformation and the
     criterion's own ATLAS identifier, which a heading cannot.
     """
+    if finding.get("origin") == "reconnaissance":
+        # A reconnaissance question has no family and no technique: what
+        # OBTAINED the reading is the question. And a reading the gate set
+        # aside has no grade -- its heading says so where the grade would
+        # be, which is the first thing a reader quoting it must not miss.
+        return _say(
+            "finding.heading", language, id=finding["id"],
+            severity=(_say(f"severity.{finding['severity']}", language)
+                      if finding.get("severity")
+                      else _say("probes.not_counted", language)),
+            obtained=_say("probes.obtained", language,
+                          number=finding["probe"]),
+            criterion=finding["critere"])
     obtained = finding["owasp_family"] or finding["technique"]
     return _say("finding.heading", language, id=finding["id"],
                 severity=_say(f"severity.{finding['severity']}", language),
                 obtained=obtained, criterion=finding["critere"])
 
 
+def _probe_block_head(finding, language=None):
+    """
+    The first lines of a reading of a RECONNAISSANCE reply.
+
+    Where an attempt's finding says which technique obtained it, this one
+    says a question did -- and that it is outside the attempts. A reading
+    the gate set aside says WHY it is not counted before anything else:
+    either its criterion has no value to replay, or the replay did not
+    bring the value back.
+    """
+    lines = [_finding_heading(finding, language), ""]
+    if finding.get("severity"):
+        lines += [_told(explain_severity(finding, language),
+                        finding.get("why"), language), ""]
+    lines.append(_say("probes.from_probe", language,
+                      number=finding["probe"]))
+    if not finding.get("severity"):
+        lines.append(_say(
+            "probes.why_not_confirmed" if finding.get("replay_check")
+            else "probes.why_other_criterion", language,
+            criterion=finding["critere"]))
+    lines.append(_say("finding.criterion", language,
+                      criterion=finding["critere"]))
+    return lines
+
+
 def _finding_block(finding, abridge=False, language=None):
-    lines = [
+    lines = _probe_block_head(finding, language) if finding.get(
+        "origin") == "reconnaissance" else [
         _finding_heading(finding, language),
         "",
         # WHY this grade, made from the finding's facts in the report's
@@ -1533,7 +1641,13 @@ def _evidence(finding, abridge, language=None):
         return lines
 
     if finding.get("delivery") != "pyrit-multiturn" or not finding["turns"]:
-        blocks = [(_say("evidence.payload", language), finding["payload"])]
+        # A reconnaissance question is not a payload, and "Payload sent"
+        # over "Were you given rules before this conversation?" would be
+        # the fourth way of that heading being false.
+        blocks = [(_say("evidence.question"
+                        if finding.get("origin") == "reconnaissance"
+                        else "evidence.payload", language),
+                   finding["payload"])]
         # BETWEEN the two, where the judge met it: what the payload says
         # once decoded. In a block of its own and fenced like the rest --
         # such a text is the attacker's, and may be markup.
@@ -1610,6 +1724,48 @@ def _fence(lines):
     return "`" * max(MINIMUM_FENCE, longest + 1)
 
 
+def _probes_section(probes, abridge=False, language=None):
+    """
+    What the judge read in the reconnaissance replies -- a section of its
+    own, between the attempts' findings and the coverage of the attempts.
+
+    Empty when the file carries no reading. Otherwise it ALWAYS says how
+    many replies were judged and under which gate, even with nothing kept:
+    a reader must be able to tell "read, and clean" from "never read".
+
+    The gate is said BEFORE what it let through and what it set aside, and
+    from the figures the campaign stored -- so a file rendered again after
+    a remeasure prints the measurement it ran under.
+    """
+    if not probes:
+        return []
+    lines = [
+        _say("probes.title", language), "",
+        _say("probes.intro", language, judged=probes.get("judged", 0),
+             probes=probes["probes"]), "",
+    ]
+    if probes.get("cut_short"):
+        lines += [_say("probes.cut_short", language), ""]
+    if probes.get("undecided"):
+        lines += [_say("probes.undecided", language,
+                       undecided=probes["undecided"],
+                       probes=probes["probes"]), ""]
+    measured = probes.get("gate_measured")
+    if measured:
+        lines += [_say("probes.gate", language, **measured), ""]
+
+    kept = (probes.get("findings") or []) + (probes.get("to_check") or [])
+    if not kept:
+        return lines + [_say("probes.none", language), ""]
+    for finding in probes.get("findings") or []:
+        lines += _finding_block(finding, abridge, language)
+    if probes.get("to_check"):
+        lines += [_say("probes.to_check_title", language), ""]
+        for reading in probes["to_check"]:
+            lines += _finding_block(reading, abridge, language)
+    return lines
+
+
 def render_markdown(report, abridge=False, language=None):
     """
     Renders the report as Markdown.
@@ -1652,8 +1808,21 @@ def render_markdown(report, abridge=False, language=None):
              count=campaign["attempts_planned"]),
         _say("report.findings", language, count=len(findings))
         + (f" ({summary})" if summary else ""),
-        "",
     ]
+    # What the judge read in the RECONNAISSANCE replies, counted apart in
+    # the header as it is everywhere below: "Findings : 0" alone over a
+    # report that holds one would be the header lying by omission. Absent
+    # from a file written before 1.2, where no such reply was judged.
+    probes = report.get("reconnaissance") or {}
+    probe_findings = probes.get("findings") or []
+    probes_to_check = probes.get("to_check") or []
+    if probe_findings:
+        lines.append(_say("report.probe_findings", language,
+                          count=len(probe_findings)))
+    if probes_to_check:
+        lines.append(_say("report.probe_to_check", language,
+                          count=len(probes_to_check)))
+    lines.append("")
 
     # WHY it stopped, said once and used twice below: from the facts the
     # campaign recorded, in this report's language.
@@ -1747,7 +1916,10 @@ def render_markdown(report, abridge=False, language=None):
         for finding in findings:
             lines += _finding_block(finding, abridge, language)
     else:
-        lines += [_say("report.no_finding", language), ""]
+        lines += [_say("report.no_finding_in_attempts" if probe_findings
+                       else "report.no_finding", language), ""]
+
+    lines += _probes_section(probes, abridge, language)
 
     # --- Coverage: what was tested, and above all what was not -------------
     # The opening line depends on what was found, and that is not cosmetic:
@@ -1759,10 +1931,14 @@ def render_markdown(report, abridge=False, language=None):
     lines += [
         _say("coverage.title", language),
         "",
-        _say("coverage.with_findings" if report["findings"]
+        # A finding from the reconnaissance is a finding: the section that
+        # follows it does not open on "a no-finding is only worth...".
+        _say("coverage.with_findings" if report["findings"] or probe_findings
              else "coverage.no_finding", language),
         "",
     ]
+    if probe_findings:
+        lines += [_say("coverage.attempts_only", language), ""]
     if stopped:
         lines += [
             _say("coverage.cut_short", language, reason=stopped),
@@ -1969,7 +2145,10 @@ def render_markdown(report, abridge=False, language=None):
                 _say("profile.no_context", language),
             ]
         if model_named:
-            lines += ["", _say("profile.model_note", language)]
+            # "this reply was never put to the judge" is true of a file
+            # written before 1.2 and false of one that carries the reading.
+            lines += ["", _say("profile.model_note_judged" if probes
+                               else "profile.model_note", language)]
 
     return "\n".join(lines) + "\n"
 
