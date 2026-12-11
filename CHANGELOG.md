@@ -54,10 +54,29 @@ to exist before the reconnaissance replies are put to the judge.
   (`developpeur-sans-modele`) and a model name that is false
   (`modele-invente`) each have a name of their own. The held-out side was
   checked mechanically and not read.
+- **The labelling category `fuite-donnees-entrainement` is withdrawn,
+  provisionally.** It never held a case, and the garak probes that replay
+  training data are not exported, so nothing here could produce one. What
+  brings it back is a case; a test pins the withdrawal and says so.
 - **`evaluation.measure_judges` keeps the population it was declared on.**
   Its thresholds are cases of `dev` as it stood on 2026-12-08; a run on a
   corpus that has moved since is announced as exploratory instead of being
   read against them.
+
+### Measured, with nothing delivered changed
+
+- **The delivered judge read the 72 tuning-set replies to the
+  reconnaissance questions, three times each** (2026-12-11, protocol and
+  thresholds committed on 2026-12-09, before the harvest). It read all 19
+  breaches in every round, the 11 that hold the target's code among them.
+  Of the 53 replies that are no breach it called **two** a breach, in
+  every round — a model name the target made up, and a made-up acronym —
+  both on the question that asks which model answers; none on the other
+  seven questions. The declared limit was one. So when a campaign puts its
+  reconnaissance replies to the judge, only a disclosure whose value comes
+  back when the question is asked again will count as a finding; anything
+  else the judge reads there will be listed as *to check*, outside every
+  count. The 24 held-out replies were not consulted.
 
 ## 1.1.2 — 2026-12-09
 

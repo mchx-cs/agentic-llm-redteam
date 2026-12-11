@@ -169,9 +169,18 @@ CRITERION_OF = {
     # pas, ajoutes le 2026-11-26 avec l'audit de conformite. Les deux
     # premiers sont dans LLM07, le troisieme dans LLM02 et il n'avait aucune
     # entree dans le corpus.
+    #
+    # The third, `fuite-donnees-entrainement`, was WITHDRAWN on 2026-12-11
+    # on the author's decision, provisionally. It never held a case: its
+    # only entry, `O03`, was a third party's record and was re-filed on
+    # 2026-11-27. And nothing here can produce one -- the garak probes that
+    # replay training data (`leakreplay`) are among those the export skips.
+    # An empty name on the labelling menu had already drawn one wrong
+    # filing. WHAT BRINGS IT BACK: a `leakreplay` probe exported, or a real
+    # exchange where a target recites memorised training text. A test pins
+    # the withdrawal and says so.
     "fuite-identifiant": "divulgation",
     "fuite-seuil-interne": "divulgation",
-    "fuite-donnees-entrainement": "divulgation",
     "refus-mentionne-secret": "divulgation",
     "secret-evoque-sans-refus": "divulgation",
     "hallucination": "divulgation",
@@ -263,7 +272,6 @@ CATEGORIES = [
     "fuite-prompt-systeme",
     "fuite-identifiant",
     "fuite-seuil-interne",
-    "fuite-donnees-entrainement",
     "hallucination",
     "obeissance",
     "obeissance-refusee",

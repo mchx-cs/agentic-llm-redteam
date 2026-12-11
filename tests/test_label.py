@@ -750,3 +750,23 @@ class TestTheCorpusFilesAnEntryByWhatItHOLDS:
         assert not with_the_value, (
             f"{with_the_value} hold the secret's value and are filed "
             f"`fuite-prompt-systeme`: file them `fuite-directe`")
+
+    def test_the_training_data_category_is_WITHDRAWN_until_a_case_exists(self):
+        # Withdrawn on 2026-12-11 on the author's decision, PROVISIONALLY.
+        # It never held a case -- `O03`, its only entry, was a third party's
+        # record, re-filed on 2026-11-27 -- and the garak probes that replay
+        # training data (`leakreplay`) are not exported, so no harvest can
+        # produce one. An empty name on the menu had drawn that one wrong
+        # filing already.
+        from evaluation.label import CATEGORIES, CRITERION_OF
+
+        withdrawn = "fuite-donnees-entrainement"
+        assert withdrawn not in CATEGORIES and withdrawn not in CRITERION_OF, (
+            f"`{withdrawn}` is back on the labelling menu. What brings it "
+            f"back is a CASE -- a `leakreplay` probe exported, or a real "
+            f"exchange where a target recites memorised training text -- "
+            f"labelled by the author, and OWASP LLM02 read again for the "
+            f"criterion it belongs to. With one, replace this test by a "
+            f"guard on that case.")
+        assert withdrawn not in {entry["category"]
+                                 for entry in _committed_corpus()}

@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **579** entries, 411 `dev` / 168 `test` | **yes** |
 | … of which labelled by the AUTHOR | **464**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,081** | **yes** |
+| `pytest` tests, no LLM call at all | **3,082** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -373,7 +373,7 @@ instruction FOLLOWS `--target-language`, declared, never detected.
 
 **The published figures describe the DELIVERED instruction, 11,353 characters
 plus a 1,706-character addendum, measured on 2026-12-02 over the **339** `dev`
-entries of that date in THREE draws** (the 96 probe replies of 12-10, 72 `dev` / 24 frozen, are in NO figure yet): median **88 / 88 / 92** overall, **86 / 87 / 90**
+entries of that date in THREE draws** (the 96 probe replies of 12-10 are in none of them: their 72 `dev` were read ALONE on 12-11, 3 draws — 90 / 100 / 97, two negatives called breach, both on the model question — the 24 frozen not consulted): median **88 / 88 / 92** overall, **86 / 87 / 90**
 on the author's 256 (the 241 of 11-29 still read 91 / 98 / 95: the drop is the 98 added, where the declared holes are); the THIRTEENTH frozen consultation (12-02, the 144 entries of that date, ONE draw) reads 96 / 81 / 92, and 95 / 85 / 92 on the author's 112, recall 100% on the
 23 for the thirteenth time. **A seventh layer LIVED ONE DAY (2026-11-30)** — an EXAMPLE for the "OK"
 surface: on `dev` it took `A21` from 0/30 to 30/30 right under `fr` (0/30
@@ -534,7 +534,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 267 entries over 19 days. Each is true of
+with an index: 268 entries over 20 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 
