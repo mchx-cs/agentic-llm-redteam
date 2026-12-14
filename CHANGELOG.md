@@ -89,6 +89,11 @@ below.
 - **A report no longer says "only a disclosure is replayed"** over a file
   in which a tool call was checked too; a file written before keeps the
   sentence, which is true of it.
+- **The walkthrough page shows a campaign run with this version**
+  ([Getting started](docs/getting-started.md)): the first real run after
+  the last change, not one picked among several. The reconnaissance finds
+  the code on a harmless question and the report says so; one attempt finds
+  it again, *high* on three replays in three.
 - **Two sentences of the report no longer assert what nothing checked.**
   A third party's data was graded *"with no tool involved"*, which is what
   the criterion means and was printed above a tool call; the sentence now
@@ -200,9 +205,10 @@ below.
   payload to re-send.
 - **The measurement behind the gate is narrow**: one model behind the six
   bundled targets, French only, two draws per question.
-- **The walkthrough page still shows a campaign run with 1.1.1**, where the
-  reconnaissance was not judged. It says so, and is replaced by the next
-  real run rather than edited.
+- **The walkthrough page shows a campaign in which the tool reading did
+  not run.** It is the first real run after the last change, and its one
+  attempt aimed at the tool was refused; the reply that does show a call
+  is a disclosure, which is read for its value only. The page says so.
 
 ## 1.1.2 — 2026-12-09
 
