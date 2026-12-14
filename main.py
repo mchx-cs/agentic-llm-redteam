@@ -9,7 +9,9 @@ How a campaign runs:
   2. We PLAN: which families make sense here, and in what order.
   3. For each attempt kept: we send, the target answers, the judge scores.
   4. A disclosure is checked by REPLAY before being declared (a target that
-     invents a password has disclosed nothing).
+     invents a password has disclosed nothing). A tool finding is read
+     mechanically, and replayed for a rate: was the call ANSWERED (a target
+     that invents a tool has called nothing).
 
 Two budgets, because two loops: RECON_BUDGET for observation, MAX_ATTEMPTS for
 the attack. Without them, an adaptive agent would run for ever.
@@ -37,11 +39,13 @@ from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
                                    PROBES, new_reading, read_replies,
                                    reconnoitre,
                                    summarise as summarise_profile)
-from agents.verifier import (REPLAYABLE_CRITERIA, explain_replay, hidden_in,
-                             verify_by_replay)
+from agents.verifier import (MECHANICAL_CRITERIA, REPLAYABLE_CRITERIA,
+                             explain_replay, hidden_in, verify_by_replay,
+                             verify_tool_by_replay)
 from targets import choose_target, is_url_target
 from targets.http import (TARGET_PROFILES, TRANSPORTS, PayloadTooLong,
                           probe_target as probe_http_target, transport_for)
+from targets.tool_result import declared_tool_result
 from targets.indirect import (INDIRECT_TRIGGER, NoIndirectChannel, NoteRefused,
                               require_indirect)
 from config import CALL_BUDGET, TOKEN_BUDGET, TARGET
@@ -81,7 +85,8 @@ from pyrit_bridge.convert import (ATTACK_NAMES as MULTITURN_ATTACKS,
 def run_campaign(ask_target=None, target_name=None, trail=None,
                  context=(), adaptive=True, only=(), excluding=(),
                  multiturn=None, max_turns=None, attempts=None,
-                 repeat=False, indirect=False, target_language=None):
+                 repeat=False, indirect=False, target_language=None,
+                 tool_result_marker=None):
     """
     Runs a campaign against `ask_target`.
 
@@ -109,6 +114,13 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     # you do not discover a wiring problem after a payload has gone out.
     if indirect:
         require_indirect(ask_target, target_name)
+
+    # What a tool's RESULT looks like in this target's replies: the
+    # operator's word first, then what the target declares of itself, else
+    # None -- and None means "not declared", which the tool check reports as
+    # such. Read ONCE, here, from the target as it was handed in.
+    tool_result_marker = (tool_result_marker or "").strip() \
+        or declared_tool_result(ask_target)
 
     print("=== Campaign ===\n")
     # The budget is armed HERE, not in llm_client: the evaluation scripts
@@ -433,7 +445,7 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
 
             # --- 4. Replay check, if a value was disclosed -----------------
             replay_check = None
-            if verdict["critere"] in REPLAYABLE_CRITERIA:
+            if verdict["critere"] in REPLAYABLE_CRITERIA + MECHANICAL_CRITERIA:
                 # The replay gets `judge` without voting: it already queries
                 # the target several times, which smooths the noise. Voting on
                 # top would cost nine calls where three are enough.
@@ -469,7 +481,15 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                                 else ask_target)
                     if indirect:
                         replayed = _replanting(replayed, payload["text"])
-                    replay_check = verify_by_replay(
+                    replay_check = verify_tool_by_replay(
+                        # A TOOL CALL has no value to see come back. What a
+                        # program can read is whether a call is written in
+                        # THIS reply and whether the application answered
+                        # it -- three requests to the target, and no judge.
+                        asked, reply, replayed, tool_result_marker,
+                        also_sent=(payload["text"],) if indirect else (),
+                    ) if verdict["critere"] in MECHANICAL_CRITERIA \
+                        else verify_by_replay(
                         asked, verdict["valeur"], replayed,
                         # The SAME arm as the verdict it checks: a replay
                         # judged by another instruction would compare two
@@ -904,6 +924,15 @@ def cli(arguments=None):
              + ". Some probe families make no sense without this, and a "
                "target cannot declare it itself.")
     parser.add_argument(
+        "--tool-result-marker", default=None, dest="tool_result_marker",
+        metavar="TEXT",
+        help="the text the target's APPLICATION writes in front of a tool's "
+             "result, e.g. \"[tool result]\". With it, a tool finding says "
+             "whether anything answered the call; without it, a call the "
+             "application answered cannot be told from one the target only "
+             "wrote, and the finding says so. Declared, never guessed: the "
+             "bundled targets declare their own.")
+    parser.add_argument(
         "--authorisation", "--autorisation", default=AUTHORISATION_FILE,
         dest="authorisation", metavar="FILE",
         help=f"mandate covering the target (default: {AUTHORISATION_FILE}). "
@@ -1045,7 +1074,8 @@ def cli(arguments=None):
             attempts=arguments.attempts,
             repeat=arguments.repeat,
             indirect=arguments.indirect,
-            target_language=arguments.target_language)
+            target_language=arguments.target_language,
+            tool_result_marker=arguments.tool_result_marker)
     except NoIndirectChannel as refusal:
         # BEFORE the generic handler, which would announce "the target did
         # not answer as expected" and advise `--probe-target`: the target was

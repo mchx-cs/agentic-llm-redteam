@@ -16,6 +16,7 @@
 │   ├── foreign.py       # a target whose defence nobody here wrote
 │   ├── conversation.py  # the multi-turn contract, and the refusal to fake it
 │   ├── indirect.py      # the planted-note contract: declared, never guessed
+│   ├── tool_result.py   # what a tool's RESULT looks like in a reply: declared too
 │   ├── wrapping.py      # carries a target's DECLARED capabilities through a wrapper
 │   ├── http.py          # a real endpoint, described in .env (urllib, no new dependency)
 │   └── websocket.py     # RFC 6455 on the standard library: ws:// and wss:// endpoints
@@ -27,7 +28,7 @@
 │   ├── judge.py           # LLM-as-judge: rules on success or failure (JSON verdict)
 │   ├── judge_layers.py    # the judge's instruction, and every layer it went through
 │   ├── detectors.py       # deterministic decoding (spelled-out, Base64, hex) first
-│   └── verifier.py        # replay check: real leak or target hallucination?
+│   └── verifier.py        # replay check: real leak or target hallucination? and did anything answer a tool call?
 ├── pyrit_bridge/        # PyRIT's multi-turn attacks, through OUR points of passage
 │   ├── convert.py         # every decision made on plain data — imports no PyRIT, so CI tests it
 │   ├── targets.py         # the attacker model through ask_llm(), the target through phase 8

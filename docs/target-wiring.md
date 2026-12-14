@@ -176,3 +176,18 @@ or reaches a database, so you declare that instead:
 
 Those twelve aren't merely untried without it — they're *untestable*, and running them
 anyway would spend attempts while the report claimed coverage it didn't have.
+
+**And what a tool's result looks like is declared too** (since 1.2). A campaign reads a
+tool *call* in a reply on its own. Whether anything *answered* the call is only visible
+in the text your application writes when a tool has run, and that text has no common
+shape:
+
+```bash
+python main.py --target https://… --tool-result-marker "[tool result]"
+```
+
+With it, a tool finding says whether the call was answered, and how often it is again
+on replay. Without it the finding says it could not tell, and is graded as it was
+before — never as though no result had been there. The bundled targets declare their
+own. Guessing the marker was measured before this option existed and rejected: see
+[reports](reports.md#a-tool-finding-read-mechanically).

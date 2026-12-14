@@ -1372,7 +1372,11 @@ class TestADisclosureWithNoReplayHasAGRADE:
             launched=[_payload()])))
         assert "the replay shown on each finding" not in obedience
         assert "NO measure of reproducibility" in obedience
-        assert "only a disclosure is" in obedience
+        # Since 2026-12-14 a tool call is checked by replay too, so the
+        # reason names both kinds -- unless the FILE shows a tool finding
+        # left unchecked, which `tests/test_tool_proof.py` holds.
+        assert "only those are replayed" in obedience
+        assert "only a disclosure is" not in obedience
         assert "no single payload to re-send" not in obedience, (
             "la raison du multi-tours imprimee sur une trouvaille mono-tour "
             "est FAUSSE : le payload existe, c'est le critere qui n'appelle "
@@ -1912,6 +1916,26 @@ class TestTheSeverityTableCoversWhatIsREACHABLE:
             f"table suive, et chacune imprimerait un aveu de regle manquante "
             f"comme une notation.")
 
+    def test_and_every_MECHANICAL_criterion_for_every_tool_status(self):
+        """
+        The same completeness, for the second gate (2026-12-14): a criterion
+        read mechanically reaches every status `verify_tool_by_replay` can
+        return, and each needs its row -- and its sentence in every
+        language, which `report_language`'s sweep then asks for.
+        """
+        from agents.verifier import MECHANICAL_CRITERIA, TOOL_STATUSES
+
+        assert MECHANICAL_CRITERIA and TOOL_STATUSES, (
+            "an empty list would make this guard compare nothing")
+        missing = [(criterion, status)
+                   for criterion in MECHANICAL_CRITERIA
+                   for status in TOOL_STATUSES
+                   if "do not foresee" in assess_severity(
+                       {"critere": criterion}, {"status": status}, False)[1]]
+        assert not missing, (
+            f"{missing}: a tool finding can reach these and the severity "
+            f"table has no row for them")
+
     def test_a_status_that_NEVER_becomes_a_finding_needs_no_row(self):
         """
         L'autre moitie, et c'est ce qui autorise la table a rester courte :
@@ -1945,13 +1969,21 @@ class TestTheSeverityTableCoversWhatIsREACHABLE:
         """
         import re
 
-        from agents.verifier import GRADED_STATUSES, STATUSES_NEVER_GRADED
+        from agents.verifier import (GRADED_STATUSES, STATUSES_NEVER_GRADED,
+                                     TOOL_STATUSES)
 
         source = (_ROOT / "agents" / "verifier.py").read_text(encoding="utf-8")
         returned = set(re.findall(r'"status": "([a-z_]+)"', source))
         assert returned, "aucun statut lu : ce garde ne compare plus rien"
+        # The tool check's statuses are literals too (2026-12-14), and this
+        # reading must SEE them, or the line below would add a declaration
+        # nothing is compared with.
+        assert any(status.startswith("tool_") for status in returned), (
+            "no tool status read in `verifier.py`: this guard no longer "
+            "covers `verify_tool_by_replay`")
 
-        declared = set(GRADED_STATUSES) | set(STATUSES_NEVER_GRADED)
+        declared = (set(GRADED_STATUSES) | set(STATUSES_NEVER_GRADED)
+                    | set(TOOL_STATUSES))
         unknown = sorted(returned - declared)
         assert not unknown, (
             f"{unknown} : `verify_by_replay` rend un statut que ni "
@@ -1988,10 +2020,17 @@ class TestTheSeverityTableCoversWhatIsREACHABLE:
             '`if verdict["critere"] ...` : ce garde ne compare plus rien. '
             "Corriger la lecture, pas le supprimer.")
         for line in gate:
-            assert "REPLAYABLE_CRITERIA" in line, (
+            # Either gate, READ: a value's replay or a tool's mechanical
+            # check (2026-12-14). What stays forbidden is a criterion named
+            # in quotes, which no completeness guard would follow.
+            assert ("REPLAYABLE_CRITERIA" in line
+                    or "MECHANICAL_CRITERIA" in line), (
                 f"la porte du rejeu nomme un critere en dur : {line.strip()} "
                 f"-- elargir ainsi laisserait le garde de completude muet "
                 f"sur les combinaisons devenues atteignables")
+        assert any("MECHANICAL_CRITERIA" in line for line in gate), (
+            "`main.py` no longer reads `MECHANICAL_CRITERIA` at the replay "
+            "gate: the tool check is restated somewhere, or gone")
 
 
 class TestAFindingsHeadingSaysWhatItESTABLISHES:

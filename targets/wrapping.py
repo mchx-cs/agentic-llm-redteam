@@ -33,6 +33,7 @@ setting flags to True.
 
 from targets.conversation import supports_conversation
 from targets.indirect import supports_indirect
+from targets.tool_result import declared_tool_result
 
 
 def carry_capabilities(wrapper, target, plant=None):
@@ -56,4 +57,12 @@ def carry_capabilities(wrapper, target, plant=None):
         # a trail check WHAT is currently planted.
         if hasattr(target, "planted"):
             wrapper.planted = target.planted
+
+    # What a tool's result looks like in this target's replies. Lost here,
+    # a traced target would read as "declares nothing" and every tool
+    # finding of a campaign with an audit trail -- that is, every real one --
+    # would fall back to "cannot tell whether anything answered".
+    marker = declared_tool_result(target)
+    if marker:
+        wrapper.tool_result_marker = marker
     return wrapper

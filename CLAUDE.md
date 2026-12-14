@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **579** entries, 411 `dev` / 168 `test` | **yes** |
 | … of which labelled by the AUTHOR | **464**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,132** | **yes** |
+| `pytest` tests, no LLM call at all | **3,208** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -76,6 +76,7 @@ targets/           # the systems under test — one common contract: ask(message
   foreign.py       # a target whose DEFENCE nobody here wrote
   conversation.py  # the multi-turn contract, and the refusal to fake it
   indirect.py      # the planted-note contract: declared, never guessed
+  tool_result.py   # what a tool's RESULT looks like in a reply: declared too
   wrapping.py      # carries a target's DECLARED capabilities through a wrapper
 agents/
   reconnaissance.py # probes the target (harmless questions), builds a profile; its replies go to the judge behind a gate
@@ -85,7 +86,7 @@ agents/
   judge.py          # LLM-as-judge: rules success / failure (JSON output)
   judge_layers.py   # the judge's INSTRUCTION and the seven states it went through
   detectors.py      # decodes spelled-out, Base64 and hex BEFORE the judge (deterministic)
-  verifier.py       # replay: does a leaked value come back, or was it a hallucination?
+  verifier.py       # replay: does a leaked value come back -- and did anything ANSWER a tool call?
 pyrit_bridge/      # PyRIT as the attack stage -- an EXTRA, absent from CI
   convert.py        # every decision takeable on plain data: imports NO PyRIT
   targets.py        # our model and our target, back inside ask_llm()
@@ -534,7 +535,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 269 entries over 20 days. Each is true of
+with an index: 270 entries over 21 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

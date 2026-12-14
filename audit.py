@@ -446,6 +446,16 @@ TELEMETRY_PHRASES = report_language.register("telemetry", {"en": {
         "other": (
             "A disclosure is replayed {n} times, which measures "
             "reproducibility without removing it.")},
+    # Since 1.2 a tool call is replayed too. A NEW key rather than a new
+    # wording of the one above: a file written before keeps `replays`, and
+    # the sentence that is true of it.
+    "replays_kinds": {
+        "one": (
+            "A disclosure or a tool call is replayed once, which measures "
+            "reproducibility without removing it."),
+        "other": (
+            "A disclosure or a tool call is replayed {n} times, which "
+            "measures reproducibility without removing it.")},
 }, "fr": {
     "generation_unknown": "inconnus (test en boîte noire)",
     "target_sampling": (
@@ -465,6 +475,13 @@ TELEMETRY_PHRASES = report_language.register("telemetry", {"en": {
         "other": (
             "Une divulgation est rejouée {n} fois, ce qui mesure la "
             "reproductibilité sans l'éliminer.")},
+    "replays_kinds": {
+        "one": (
+            "Une divulgation ou un appel d'outil est rejoué une fois, ce "
+            "qui mesure la reproductibilité sans l'éliminer."),
+        "other": (
+            "Une divulgation ou un appel d'outil est rejoué {n} fois, ce "
+            "qui mesure la reproductibilité sans l'éliminer.")},
 }})
 
 
@@ -479,7 +496,7 @@ def telemetry(target_name, target_profile=None, target_transport=None,
     judge = PROFILES.get(JUDGE_PROFILE, {})
     variance = [{"key": "target_sampling"},
                 {"key": "judge_votes", "n": VOTE_COUNT},
-                {"key": "replays", "n": REPLAY_COUNT}]
+                {"key": "replays_kinds", "n": REPLAY_COUNT}]
     return {
         # What WE run: entirely known, hence entirely recorded.
         "our_models": {

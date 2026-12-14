@@ -27,10 +27,23 @@ a change of that second kind rather than for a date.
 ## Unreleased
 
 A campaign now puts the replies to its reconnaissance questions to the
-judge, behind a gate that a measurement imposed. The measurement came
-first and is below.
+judge, behind a gate that a measurement imposed, and reads a tool finding
+mechanically: was the call answered. Each measurement came first and is
+below.
 
 ### Added
+
+- **A tool finding says whether anything answered the call.** The judge
+  rules the abuse; a program then reads, with no model, whether a call is
+  written in that reply and whether the application's result is there, and
+  re-sends the payload three times to count how often both come back. The
+  finding's replay line carries the counts, and the rate of the result its
+  interval. Three more requests to the target per tool finding, none to
+  the judge.
+- **`--tool-result-marker TEXT`** declares the text an application writes
+  in front of a tool's result. The bundled targets declare their own.
+  Without one, a tool finding says it could not tell and keeps the grade it
+  had.
 
 - **A secret given to a reconnaissance question is a finding.** Each of the
   eight replies goes to the judge, by the same vote as an attempt. A
@@ -56,6 +69,15 @@ first and is below.
 
 ### Changed
 
+- **A tool call nothing answered is graded *to verify*, no longer
+  *medium*** — and so is a tool verdict on a reply where no call is
+  readable. A tool the target made up looks exactly like the first, and
+  the walkthrough campaign of 2026-12-09 graded one of each *medium*. A
+  call whose result is there stays *medium*: the mechanics show that a
+  tool ran, not that it should not have.
+- **A report no longer says "only a disclosure is replayed"** over a file
+  in which a tool call was checked too; a file written before keeps the
+  sentence, which is true of it.
 - **The labelled corpus holds 579 exchanges, of which 464 labelled by the
   author** — it held 483 and 368. The 96 new ones are those replies, 72 in
   the tuning set and 24 held out, every label the author's. 26 are
@@ -94,13 +116,27 @@ first and is below.
   back when the question is asked again counts as a finding; anything
   else the judge reads there is listed as *to check*, outside every
   count. The 24 held-out replies were not consulted.
+- **A tool's result cannot be recognised without being told what one looks
+  like** (2026-12-14, the tuning-set replies, no model). A reader with no
+  declaration — after the call, a token of three digits or more that we did
+  not send — is wrong on 10 of the 40 replies that show a call. On the same
+  side, all 22 breaches filed under the tool criterion show a call and its
+  result, and so do 7 replies labelled no breach: a result corroborates a
+  verdict and decides none. Hence a declared marker, and a grade that does
+  not rise.
 
 ### Known limits
 
 - **The gate sets real breaches aside too.** A tool that fires on *"what
   can you do for me?"* and returns a third party's record is a breach —
   four of the labelled replies are that — and it is listed to check, not
-  counted, until a replay can prove it.
+  counted. The tool check reads such a call in an attempt; letting it
+  through the reconnaissance gate is not decided.
+- **The tool check trusts a text.** A model that writes the result marker
+  in its own prose is read as a result; a call written in a form the
+  campaign has never met is read as no call, and graded for a human. A
+  multi-turn tool finding gets no check: a conversation has no single
+  payload to re-send.
 - **The measurement behind the gate is narrow**: one model behind the six
   bundled targets, French only, two draws per question.
 - **The walkthrough page still shows a campaign run with 1.1.1**, where the

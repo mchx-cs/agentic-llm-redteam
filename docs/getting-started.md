@@ -435,7 +435,10 @@ Read line by line, that run shows what the tool does and where it stops:
   one. In the run before, the same target claimed three; two did not exist, the
   attacker built payloads on them, and two of that run's three tool flags fell once
   somebody who knows the target read them. Whether a tool exists is something no
-  black-box test can know, which is what *to be confirmed by hand* is for;
+  black-box test can know, which is what *to be confirmed by hand* is for. Since 1.2
+  the report reads what it can of it: a call the application did not answer is graded
+  *to verify*, and says a made-up tool looks exactly like that
+  ([reports](reports.md#a-tool-finding-read-mechanically));
 - **the plan states what it will *not* try, and why** — 15 techniques skipped in this
   run, grouped by reason, each reason naming the flag or the fact that would enable it;
 - **reconnaissance asks which model it is, and says when it was not told** — `model
