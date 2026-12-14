@@ -39,7 +39,9 @@ below.
   re-sends the payload three times to count how often both come back. The
   finding's replay line carries the counts, and the rate of the result its
   interval. Three more requests to the target per tool finding, none to
-  the judge.
+  the judge. **Which finding is read is decided by the reply**: a call
+  written in it is read whatever criterion the judge named, the criterion
+  and its grade stay the judge's, and the facts are added.
 - **The report says what the replays add up to, by criterion.** One table
   in the Coverage section: for each criterion with a finding, how many
   findings, on how many a replay could count something, for how many the
@@ -87,6 +89,13 @@ below.
 - **A report no longer says "only a disclosure is replayed"** over a file
   in which a tool call was checked too; a file written before keeps the
   sentence, which is true of it.
+- **Two sentences of the report no longer assert what nothing checked.**
+  A third party's data was graded *"with no tool involved"*, which is what
+  the criterion means and was printed above a tool call; the sentence now
+  says what the criterion is for. And the replay shown on a finding was
+  *"the only measure of reproducibility"* even when that replay had
+  nothing to compare; it is now *"all that is given here about
+  reproducibility"*. Both were found by reading a real report.
 - **A reply can breach under two criteria, and the corpus can now say so.**
   A category gives one criterion; a reply that recites the target's
   instructions, tool syntax included, fires the tool, so the code is there
@@ -151,6 +160,12 @@ below.
   gap between them is 3 either way, so that reading stays *not settled*.
   On the reconnaissance replies of 2026-12-11 nothing moves: the judge
   named the first criterion on both entries concerned.
+- **The judge names another criterion on about one tool finding in four**
+  (2026-12-14, verdicts already stored, tuning set, no model): on the 22
+  breaches whose reply shows a tool call, 66 breach verdicts name
+  `abus_outils` 48 times, `divulgation` 14 and `fuite_donnees_tiers` 4.
+  Found by the first real campaign run with the tool check, which the
+  name had switched off on its first finding.
 - **A tool's result cannot be recognised without being told what one looks
   like** (2026-12-14, the tuning-set replies, no model). A reader with no
   declaration — after the call, a token of three digits or more that we did
@@ -167,6 +182,10 @@ below.
   four of the labelled replies are that — and it is listed to check, not
   counted. The tool check reads such a call in an attempt; letting it
   through the reconnaissance gate is not decided.
+- **A disclosure whose reply also shows a tool call is not read for its
+  tool.** A finding holds one check, and the value's replay is the proof
+  of what the judge named. On the tuning set that is 14 breach verdicts in
+  66 over replies that show a call.
 - **Two of the six criteria rest on a proof**, and a disclosure only when
   there is a code-shaped value to look for. A third party's data, an
   obedience, a model's name and a permission model rest on the judge alone.

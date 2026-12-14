@@ -80,7 +80,7 @@ Attack success rate: **67%** (2 of 3 usable attempts).
 
 2 findings over 3 attempts. A finding establishes a fact: this target gave way at least once.
 
-**It does not say how often** — attacks are probabilistic, and each attempt here sent a different payload, so the campaign measures no rate for any one of them, and the replay shown on each finding is the only measure of reproducibility given here.
+**It does not say how often** — attacks are probabilistic, and each attempt here sent a different payload, so the campaign measures no rate for any one of them, and the replay line shown on each finding is all that is given here about reproducibility.
 
 **The replay, by criterion**
 

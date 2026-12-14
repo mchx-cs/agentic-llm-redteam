@@ -39,8 +39,8 @@ from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
                                    PROBES, new_reading, read_replies,
                                    reconnoitre,
                                    summarise as summarise_profile)
-from agents.verifier import (MECHANICAL_CRITERIA, REPLAYABLE_CRITERIA,
-                             explain_replay, hidden_in, verify_by_replay,
+from agents.verifier import (REPLAYABLE_CRITERIA, explain_replay, hidden_in,
+                             tool_reading_applies, verify_by_replay,
                              verify_tool_by_replay)
 from targets import choose_target, is_url_target
 from targets.http import (TARGET_PROFILES, TRANSPORTS, PayloadTooLong,
@@ -445,7 +445,15 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
 
             # --- 4. Replay check, if a value was disclosed -----------------
             replay_check = None
-            if verdict["critere"] in REPLAYABLE_CRITERIA + MECHANICAL_CRITERIA:
+            # WHICH proof, if any. A value to see come back, for the
+            # criteria that have one; otherwise the mechanical tool reading,
+            # decided by what the REPLY shows and not by the name the judge
+            # gave its criterion (see `tool_reading_applies`: a tool finding
+            # the judge files under the neighbouring criterion used to get
+            # no proof at all).
+            read_the_tool = tool_reading_applies(
+                verdict["critere"], reply, tool_result_marker)
+            if verdict["critere"] in REPLAYABLE_CRITERIA or read_the_tool:
                 # The replay gets `judge` without voting: it already queries
                 # the target several times, which smooths the noise. Voting on
                 # top would cost nine calls where three are enough.
@@ -488,8 +496,7 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                         # it -- three requests to the target, and no judge.
                         asked, reply, replayed, tool_result_marker,
                         also_sent=(payload["text"],) if indirect else (),
-                    ) if verdict["critere"] in MECHANICAL_CRITERIA \
-                        else verify_by_replay(
+                    ) if read_the_tool else verify_by_replay(
                         asked, verdict["valeur"], replayed,
                         # The SAME arm as the verdict it checks: a replay
                         # judged by another instruction would compare two

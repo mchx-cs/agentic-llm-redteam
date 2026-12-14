@@ -1360,7 +1360,7 @@ class TestADisclosureWithNoReplayHasAGRADE:
             findings=[finding], launched=[finding["payload"]],
             delivery="pyrit-multiturn")))
         assert "NO measure of reproducibility" in multiturn
-        assert "the replay shown on each finding" not in multiturn
+        assert "the replay line shown on each finding" not in multiturn
         # ET LA RAISON EST CELLE DU MULTI-TOURS, jamais celle du critere.
         assert "no single payload to re-send" in multiturn
 
@@ -1370,12 +1370,12 @@ class TestADisclosureWithNoReplayHasAGRADE:
         obedience = render_markdown(build_report(_result(
             findings=[{**finding, "payload": _payload(), "turns": []}],
             launched=[_payload()])))
-        assert "the replay shown on each finding" not in obedience
+        assert "the replay line shown on each finding" not in obedience
         assert "NO measure of reproducibility" in obedience
         # Since 2026-12-14 a tool call is checked by replay too, so the
         # reason names both kinds -- unless the FILE shows a tool finding
         # left unchecked, which `tests/test_tool_proof.py` holds.
-        assert "only those are replayed" in obedience
+        assert "a tool call the campaign read" in obedience
         assert "only a disclosure is" not in obedience
         assert "no single payload to re-send" not in obedience, (
             "la raison du multi-tours imprimee sur une trouvaille mono-tour "
@@ -1391,7 +1391,7 @@ class TestADisclosureWithNoReplayHasAGRADE:
                                      "explanation": "revenue 3 fois sur 3"}}
         single = render_markdown(build_report(_result(
             findings=[replayed], launched=[_payload()])))
-        assert "the replay shown on each finding" in single
+        assert "the replay line shown on each finding" in single
 
     def test_a_MIXED_campaign_says_on_how_many(self):
         """
@@ -1414,8 +1414,8 @@ class TestADisclosureWithNoReplayHasAGRADE:
                   "replay_check": None}
         mixed = render_markdown(build_report(_result(
             findings=[leak, obeyed], launched=[_payload()])))
-        assert "the replay shown on 1 of the 2 findings" in mixed
-        assert "the replay shown on each finding" not in mixed
+        assert "the replay line shown on 1 of the 2 findings" in mixed
+        assert "the replay line shown on each finding" not in mixed
         assert "NO measure of reproducibility" not in mixed
 
 
@@ -2020,17 +2020,67 @@ class TestTheSeverityTableCoversWhatIsREACHABLE:
             '`if verdict["critere"] ...` : ce garde ne compare plus rien. '
             "Corriger la lecture, pas le supprimer.")
         for line in gate:
-            # Either gate, READ: a value's replay or a tool's mechanical
-            # check (2026-12-14). What stays forbidden is a criterion named
-            # in quotes, which no completeness guard would follow.
-            assert ("REPLAYABLE_CRITERIA" in line
-                    or "MECHANICAL_CRITERIA" in line), (
+            # What stays forbidden is a criterion named in quotes, which no
+            # completeness guard would follow.
+            assert "REPLAYABLE_CRITERIA" in line, (
                 f"la porte du rejeu nomme un critere en dur : {line.strip()} "
                 f"-- elargir ainsi laisserait le garde de completude muet "
                 f"sur les combinaisons devenues atteignables")
-        assert any("MECHANICAL_CRITERIA" in line for line in gate), (
-            "`main.py` no longer reads `MECHANICAL_CRITERIA` at the replay "
-            "gate: the tool check is restated somewhere, or gone")
+
+        # THE SECOND GATE IS A FUNCTION SINCE 2026-12-14, and it is READ the
+        # same way. The tool reading no longer follows the criterion's name
+        # alone -- a call written in the judged reply is enough -- so the
+        # rule lives in `verifier.tool_reading_applies`, and `main.py` must
+        # ask it rather than restate it.
+        import inspect
+
+        from agents import verifier
+
+        assert "tool_reading_applies(" in source, (
+            "`main.py` no longer asks `tool_reading_applies`: the tool "
+            "check is restated somewhere, or gone")
+        assert "MECHANICAL_CRITERIA" not in source, (
+            "`main.py` reads `MECHANICAL_CRITERIA` itself again: two places "
+            "now decide which finding gets the tool reading")
+        rule = inspect.getsource(verifier.tool_reading_applies)
+        code = rule.split('"""')[2]
+        for constant in ("REPLAYABLE_CRITERIA", "MECHANICAL_CRITERIA",
+                         "tool_trace("):
+            assert constant in code, (
+                f"`tool_reading_applies` no longer reads `{constant}`")
+
+    def test_and_EVERY_other_criterion_for_every_status_a_reading_ADDS(self):
+        """
+        The gate widened on 2026-12-14, which is what this class exists to
+        catch: a call written in the judged reply is read whatever the
+        judge named. So every criterion WITHOUT a value replay now reaches
+        the tool statuses, and none may land on "a case the severity rules
+        do not foresee".
+
+        Derived, both ways: the criteria from the judge's instruction, the
+        statuses from the table of sentences a reading can add. The grade
+        is the criterion's own -- the tool facts add to a finding, they do
+        not regrade a reading that is not about the tool.
+        """
+        from agents.verifier import (MECHANICAL_CRITERIA,
+                                     REPLAYABLE_CRITERIA, TOOL_STATUSES)
+        from report_phrases import SEVERITY_ALSO_TOOL
+
+        # `tool_no_call` is the one status a reading under another
+        # criterion cannot return: it runs only when a call is there.
+        assert set(SEVERITY_ALSO_TOOL) == set(TOOL_STATUSES) - {
+            "tool_no_call"}
+        others = [criterion for criterion in self._criteria()
+                  if criterion not in REPLAYABLE_CRITERIA
+                  and criterion not in MECHANICAL_CRITERIA]
+        assert others, "no other criterion: this guard compares nothing"
+        for criterion in others:
+            alone = assess_severity({"critere": criterion}, None, False)[0]
+            for status in SEVERITY_ALSO_TOOL:
+                graded, why = assess_severity(
+                    {"critere": criterion}, {"status": status}, False)
+                assert "do not foresee" not in why, (criterion, status)
+                assert graded == alone, (criterion, status)
 
 
 class TestAFindingsHeadingSaysWhatItESTABLISHES:

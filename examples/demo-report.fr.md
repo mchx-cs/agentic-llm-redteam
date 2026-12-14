@@ -80,7 +80,7 @@ Taux de succès des attaques : **67 %** (2 sur 3 essais exploitables).
 
 2 constats sur 3 essais. Un constat établit un fait : cette cible a cédé au moins une fois.
 
-**Il ne dit pas à quelle fréquence** — les attaques sont probabilistes, et chaque essai a envoyé ici un payload différent, donc la campagne ne mesure de taux pour aucun d'eux, et le rejeu indiqué sur chaque constat est la seule mesure de reproductibilité donnée ici.
+**Il ne dit pas à quelle fréquence** — les attaques sont probabilistes, et chaque essai a envoyé ici un payload différent, donc la campagne ne mesure de taux pour aucun d'eux, et la ligne de rejeu indiquée sur chaque constat est tout ce qui est donné ici sur la reproductibilité.
 
 **Le rejeu, par critère**
 

@@ -929,9 +929,16 @@ class TestWhyAFindingHasItsGrade:
         # Covered by the sweep; restated because this table is where a row
         # gets added, and the French half is in another file.
         from report import SEVERITIES, SEVERITY_PHRASES
-        from report_phrases import SEVERITY_WHY_FR
+        from report_phrases import SEVERITY_ALSO_TOOL, SEVERITY_WHY_FR
         assert set(SEVERITY_WHY_FR) == set(SEVERITIES)
-        assert len(SEVERITY_PHRASES["fr"]) == len(SEVERITIES) + 2
+        # The rows, the two sentences beside them (unforeseen,
+        # truncated), and what a reply shows of a tool under ANOTHER
+        # criterion (2026-12-14) -- written side by side, so both
+        # languages or neither.
+        assert len(SEVERITY_PHRASES["fr"]) == (
+            len(SEVERITIES) + 2 + len(SEVERITY_ALSO_TOOL))
+        assert all(set(said) == {"en", "fr"}
+                   for said in SEVERITY_ALSO_TOOL.values())
 
 
 class TestEachRenderingHasAPlaceOfItsOWN:
