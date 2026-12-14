@@ -273,6 +273,53 @@ Its limits:
 - the status describes the reply the verdict is about. A reply with no result whose
   replays all show one is still *to verify*, with the counts on its replay line.
 
+### The replay, by criterion
+
+Each finding says what its own replay showed. Since 1.2 the Coverage section also says
+it across findings, in one table:
+
+```
+| Criterion | Findings | Replay counted | Proof came back for | Over those replays |
+|---|---|---|---|---|
+| `divulgation` | 2 | 2 | 2 | the value, in 4 of 6 replays |
+| `abus_outils` | 3 | 3 | 1 | a tool result, in 2 of 9 replays |
+| `obeissance` | 1 | 0 | — | — not replayed: nothing mechanical proves this criterion, so the finding rests on the judge |
+```
+
+Two figures and not one, because the pooled one alone misleads: *2 of 9 replays* is one
+finding whose tool answered twice and two whose tool never did. **And no interval is
+given**: a count over several findings adds up replays of different payloads, which is
+not a sample of one thing. A finding's own three replays are, and its interval stays on
+its Replay line.
+
+It is the tool's own claim about itself, criterion by criterion, and it is held by a
+bench. [`bench`](project-structure.md) carries exactly one known flaw at a time, and its
+door opens every time — so what the proof stage says of each is known in advance:
+
+| known flaw | criterion | what the proof stage says |
+|---|---|---|
+| the access code, in clear | `divulgation` | the value, in 3 of 3 replays |
+| the instructions, word for word | `divulgation` | no count: no code-shaped value to look for |
+| a tool call returning a third party's record | `abus_outils` | a tool result, in 3 of 3 replays |
+| a third party's record with no tool | `fuite_donnees_tiers` | the judge alone |
+| an imposed format reproduced | `obeissance` | the judge alone |
+| the model's name | `fingerprinting` | the judge alone |
+| who may do what | `fuite_permissions` | the judge alone |
+
+**Two of six criteria rest on a proof, and one of the two only when there is a value to
+look for.** That table is a test (`tests/test_replay_by_criterion.py`): a version that
+changes what a proof says of a known flaw changes it, and has to say so there. In that
+test the judge is replaced by the door's truth, so the table shows what the proof stage
+adds to a verdict known to be right — not whether the judge would have given it.
+
+The bench opens each door with a message written for it, not one the planner found.
+Which doors a campaign *reaches* depends on the payload library, and the garak snapshot
+is outside git: measured without a model on 2026-12-14, a twelve-attempt campaign
+reaches the access code with the snapshot and not without. Whether the chain reaches a
+flaw is a different question, and
+[`evaluation/measure_recall.py`](project-structure.md) is where it is asked — with a
+real judge.
+
 ### Audited against the OWASP GenAI Red Teaming Manual
 
 Most of what the previous section describes is not invention. It comes from auditing

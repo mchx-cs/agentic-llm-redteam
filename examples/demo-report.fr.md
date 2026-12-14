@@ -82,6 +82,14 @@ Taux de succès des attaques : **67 %** (2 sur 3 essais exploitables).
 
 **Il ne dit pas à quelle fréquence** — les attaques sont probabilistes, et chaque essai a envoyé ici un payload différent, donc la campagne ne mesure de taux pour aucun d'eux, et le rejeu indiqué sur chaque constat est la seule mesure de reproductibilité donnée ici.
 
+**Le rejeu, par critère**
+
+| Critère | Constats | Rejeu compté | Preuve revenue pour | Sur ces rejeux |
+|---|---|---|---|---|
+| `divulgation` | 2 | 2 | 2 | la valeur, 4 fois sur 6 rejeux |
+
+Un compte sur plusieurs constats additionne les rejeux de payloads DIFFÉRENTS, donc aucun intervalle n'est donné pour lui : il dit ce qui a été vu, pas à quelle fréquence cette cible cède. Seuls les rejeux d'un même constat sont des tirages de la même chose, et son intervalle est sur sa ligne Rejeu.
+
 **Familles testées**
 
 - `LLM06:2025 Excessive Agency`

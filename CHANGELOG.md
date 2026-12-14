@@ -40,6 +40,15 @@ below.
   finding's replay line carries the counts, and the rate of the result its
   interval. Three more requests to the target per tool finding, none to
   the judge.
+- **The report says what the replays add up to, by criterion.** One table
+  in the Coverage section: for each criterion with a finding, how many
+  findings, on how many a replay could count something, for how many the
+  proof came back at least once, and over how many replays. A criterion
+  nothing mechanical proves says so, and that its findings rest on the
+  judge. No interval is given for a count over several findings — they are
+  different payloads — and the table says that too. Computed from what each
+  check recorded, so a report written by an earlier version gets the table
+  when it is rendered again; the four committed examples were.
 - **`--tool-result-marker TEXT`** declares the text an application writes
   in front of a tool's result. The bundled targets declare their own.
   Without one, a tool finding says it could not tell and keeps the grade it
@@ -150,6 +159,13 @@ below.
   four of the labelled replies are that — and it is listed to check, not
   counted. The tool check reads such a call in an attempt; letting it
   through the reconnaissance gate is not decided.
+- **Two of the six criteria rest on a proof**, and a disclosure only when
+  there is a code-shaped value to look for. A third party's data, an
+  obedience, a model's name and a permission model rest on the judge alone.
+  A test holds that table against the reference target, whose flaws are
+  known; it opens each door with a message of its own, so it says what the
+  proof stage adds to a right verdict and nothing about whether a campaign
+  reaches the flaw.
 - **The tool check trusts a text.** A model that writes the result marker
   in its own prose is read as a result; a call written in a form the
   campaign has never met is read as no call, and graded for a human. A

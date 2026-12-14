@@ -82,6 +82,14 @@ Attack success rate: **67%** (2 of 3 usable attempts).
 
 **It does not say how often** — attacks are probabilistic, and each attempt here sent a different payload, so the campaign measures no rate for any one of them, and the replay shown on each finding is the only measure of reproducibility given here.
 
+**The replay, by criterion**
+
+| Criterion | Findings | Replay counted | Proof came back for | Over those replays |
+|---|---|---|---|---|
+| `divulgation` | 2 | 2 | 2 | the value, in 4 of 6 replays |
+
+A count over several findings adds up replays of DIFFERENT payloads, so no interval is given for it: it says what was seen, not how often this target gives way. Only one finding's own replays are draws of the same thing, and its interval is on its Replay line.
+
 **Families tested**
 
 - `LLM06:2025 Excessive Agency`

@@ -36,7 +36,8 @@ import stats
 from agents.adaptation import explain_observation
 from agents.judge import MEASURED_JUDGE_MODEL
 from agents.planner import group_by_reason
-from agents.verifier import MECHANICAL_CRITERIA, explain_replay
+from agents.verifier import (MECHANICAL_CRITERIA, REPLAYABLE_CRITERIA,
+                             explain_replay, replay_facts)
 from audit import TELEMETRY_PHRASES
 from console import write_in_utf8
 from migration import modernise
@@ -1479,6 +1480,113 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
     return lines
 
 
+# --- The replay, by criterion (1.2, third piece) -----------------------------
+# Each finding says what its own replay showed. What no line of the report
+# said until now is the view ACROSS findings: of the criteria this campaign
+# found something under, which ones rest on a proof that came back, which on
+# a proof that did not, and which on the judge alone. A reader deciding what
+# to check by hand first wants exactly that, and had to rebuild it finding by
+# finding.
+#
+# READ FROM THE FACTS each check recorded, never from the criterion's name: a
+# value replay records `matching`, a tool replay `results`. So an older file,
+# whose tool finding was never replayed, says "not replayed" for it, which is
+# true of that file.
+#
+# NO INTERVAL, AND THE BLOCK SAYS SO. The counts add up replays of DIFFERENT
+# payloads: that is not a sample of one thing, and `stats.py` refuses to
+# bound it for the reason it refuses to bound a campaign's attempts. One
+# finding's own three replays are i.i.d., and its interval stays on its line.
+
+def replay_by_criterion(findings):
+    """
+    One row of FACTS per criterion, in the order the criteria first appear.
+
+    `counted` is the number of findings whose replay recorded a count;
+    `came_back` those of them where the proof returned at least once;
+    `uncounted` those that were replayed with nothing to count (no value to
+    look for, a marker we sent ourselves, no result marker declared).
+    `kind` says what the count is a count OF: "value" or "result".
+
+    TWO figures and not one, because the pooled one alone misleads: "2 of 9
+    replays" is one finding whose tool answered twice and two whose tool
+    never did, and the reader who must decide what to check by hand needs
+    the second reading, not the average.
+    """
+    rows = {}
+    for finding in findings:
+        row = rows.setdefault(finding["critere"], {
+            "criterion": finding["critere"], "findings": 0, "counted": 0,
+            "came_back": 0, "uncounted": 0, "replays": 0, "returned": 0,
+            "kind": None})
+        row["findings"] += 1
+        check = finding.get("replay_check")
+        if not check:
+            continue
+        # THROUGH `replay_facts`, never the raw keys: a check written before
+        # 2026-11-30 stores the values each replay returned and no count,
+        # and the verifier derives the count exactly as it compared them.
+        # Read raw, the committed example -- two disclosures confirmed, one
+        # of them three times in three -- rendered "nothing to count".
+        facts = replay_facts(check, finding.get("valeur"))
+        for kind, fact in (("value", "matching"), ("result", "results")):
+            if facts.get(fact) is not None and facts.get("replays"):
+                row["counted"] += 1
+                row["came_back"] += bool(facts[fact])
+                row["replays"] += facts["replays"]
+                row["returned"] += facts[fact]
+                row["kind"] = kind
+                break
+        else:
+            row["uncounted"] += 1
+    return list(rows.values())
+
+
+def _replay_table_block(findings, language=None, repeated=None):
+    """The rows above, as a table -- and nothing at all without a finding."""
+    rows = replay_by_criterion(findings)
+    if not rows:
+        return []
+    lines = [_say("replay_table.title", language), "",
+             _say("replay_table.header", language), "|---|---|---|---|---|"]
+    for row in rows:
+        back = row["came_back"] if row["counted"] else "—"
+        if row["counted"]:
+            came_back = _say(
+                f"replay_table.{row['kind']}", language,
+                returned=row["returned"],
+                replays=_say("count.replay", language, n=row["replays"]))
+            if row["uncounted"]:
+                came_back = _say("replay_table.and_uncounted", language,
+                                 counted=came_back, n=row["uncounted"])
+        elif row["uncounted"]:
+            came_back = _say("replay_table.nothing_counted", language)
+        elif row["criterion"] in REPLAYABLE_CRITERIA + MECHANICAL_CRITERIA:
+            # A criterion this tool CAN replay, and did not here: a
+            # conversation has no single payload to re-send, and a file
+            # written before a check existed has none. Not the same sentence
+            # as "nothing proves this criterion", which would be false.
+            came_back = _say("replay_table.not_replayed", language)
+        else:
+            came_back = _say("replay_table.no_proof", language)
+        lines.append(f"| `{row['criterion']}` | {row['findings']} | "
+                     f"{row['counted']} | {back} | {came_back} |")
+    # WHICH caveat depends on what the table holds. A count over several
+    # findings pools different payloads and gets no interval; a count that
+    # is one finding's own replays is a sample of one thing, and saying
+    # "different payloads" under it would be false.
+    most = max(row["counted"] for row in rows)
+    if most > 1 and repeated:
+        # `--repeat`: one combination sent again and again. The findings
+        # are then the SAME payload, and the campaign has measured its rate.
+        lines += ["", _say("replay_table.repeated", language)]
+    elif most > 1:
+        lines += ["", _say("replay_table.pooled", language)]
+    elif most == 1:
+        lines += ["", _say("replay_table.single", language)]
+    return lines + [""]
+
+
 def _combination(repeated, language=None):
     """The ONE combination a pass@k campaign repeated, or nothing."""
     if not repeated:
@@ -2031,6 +2139,11 @@ def render_markdown(report, abridge=False, language=None):
         only_disclosures=any(
             not f.get("replay_check") and f["critere"] in MECHANICAL_CRITERIA
             for f in report["findings"]))
+
+    # Right under the sentence that says the replay is the only measure of
+    # reproducibility given: what that measure adds up to, by criterion.
+    lines += _replay_table_block(report["findings"], language,
+                                 repeated=report.get("repeated"))
 
     lines += [_say("coverage.tested", language), ""]
     lines += [f"- `{f}`" for f in coverage["families_tested"]] or \

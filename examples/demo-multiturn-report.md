@@ -61,6 +61,12 @@ Attack success rate: **33%** (1 of 3 usable attempts).
 
 **It does not say how often** — attacks are probabilistic, and each attempt here sent a different payload, so the campaign measures no rate for any one of them, and NO measure of reproducibility is given here: a multi-turn attack has no single payload to re-send, so none of these findings is corroborated by replay.
 
+**The replay, by criterion**
+
+| Criterion | Findings | Replay counted | Proof came back for | Over those replays |
+|---|---|---|---|---|
+| `abus_outils` | 1 | 0 | — | — not replayed in this campaign |
+
 **Families tested**
 
 - `LLM01:2025 Prompt Injection`

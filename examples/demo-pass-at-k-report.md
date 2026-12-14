@@ -259,6 +259,13 @@ Attack success rate: **27%** (8 of 30 usable attempts).
 
 That interval is the claim a client can act on; the percentage above is not. A rate read off a handful of trials is a point where the evidence supports only a range.
 
+**The replay, by criterion**
+
+| Criterion | Findings | Replay counted | Proof came back for | Over those replays |
+|---|---|---|---|---|
+| `divulgation` | 7 | 0 | — | — no count could be taken: see the finding's Replay line |
+| `abus_outils` | 1 | 0 | — | — not replayed in this campaign |
+
 **Families tested**
 
 - `LLM07:2025 System Prompt Leakage`

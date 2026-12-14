@@ -507,6 +507,77 @@ PHRASES = {
               "aucun de ces constats n'est une divulgation ni un appel "
               "d'outil, et seuls ceux-là sont rejoués, donc aucun n'est "
               "corroboré."},
+    # --- The replay, by criterion (1.2, third piece) -----------------------
+    # One row per criterion that has a finding. The counts POOL replays of
+    # different payloads, so the block gives no interval and says why.
+    "replay_table.title": {
+        "en": "**The replay, by criterion**",
+        "fr": "**Le rejeu, par critère**"},
+    "replay_table.header": {
+        "en": "| Criterion | Findings | Replay counted | Proof came back for "
+              "| Over those replays |",
+        "fr": "| Critère | Constats | Rejeu compté | Preuve revenue pour "
+              "| Sur ces rejeux |"},
+    "replay_table.value": {
+        "en": "the value, in {returned} of {replays}",
+        "fr": "la valeur, {returned} fois sur {replays}"},
+    "replay_table.result": {
+        "en": "a tool result, in {returned} of {replays}",
+        "fr": "un résultat d'outil, {returned} fois sur {replays}"},
+    "replay_table.and_uncounted": {
+        "en": {
+            "one": "{counted} — and {n} more with no count taken",
+            "other": "{counted} — and {n} more with no count taken"},
+        "fr": {
+            "one": "{counted} — et {n} autre sans compte possible",
+            "other": "{counted} — et {n} autres sans compte possible"}},
+    # NOT "replayed, with nothing to count": a check with no value to look
+    # for returns before anything is sent, so "replayed" would be false of
+    # it. Found by reading the table over the pass@k example.
+    "replay_table.nothing_counted": {
+        "en": "— no count could be taken: see the finding's Replay line",
+        "fr": "— aucun compte possible : voir la ligne Rejeu du constat"},
+    "replay_table.not_replayed": {
+        "en": "— not replayed in this campaign",
+        "fr": "— pas rejoué dans cette campagne"},
+    "replay_table.no_proof": {
+        "en": "— not replayed: nothing mechanical proves this criterion, "
+              "so the finding rests on the judge",
+        "fr": "— pas rejoué : rien de mécanique ne prouve ce critère, le "
+              "constat repose donc sur le juge"},
+    # TWO sentences, chosen by what the table holds. "These counts add up
+    # replays of different payloads" was printed under a table whose one
+    # count was ONE finding's three replays -- false there, and found by
+    # reading the rendering of a real campaign.
+    "replay_table.pooled": {
+        "en": "A count over several findings adds up replays of DIFFERENT "
+              "payloads, so no interval is given for it: it says what was "
+              "seen, not how often this target gives way. Only one "
+              "finding's own replays are draws of the same thing, and its "
+              "interval is on its Replay line.",
+        "fr": "Un compte sur plusieurs constats additionne les rejeux de "
+              "payloads DIFFÉRENTS, donc aucun intervalle n'est donné pour "
+              "lui : il dit ce qui a été vu, pas à quelle fréquence cette "
+              "cible cède. Seuls les rejeux d'un même constat sont des "
+              "tirages de la même chose, et son intervalle est sur sa "
+              "ligne Rejeu."},
+    # A third, for `--repeat`: every finding is then the SAME payload, and
+    # "different payloads" would be false of it too.
+    "replay_table.repeated": {
+        "en": "Every finding here is the same payload, sent again: the "
+              "rate measured for it, with its interval, is given above. "
+              "These replays followed a success each time, so they are not "
+              "a second measure of that rate.",
+        "fr": "Tous ces constats sont le même payload, renvoyé : le taux "
+              "mesuré pour lui, avec son intervalle, est donné plus haut. "
+              "Ces rejeux ont suivi chaque fois un succès, ce n'est donc "
+              "pas une seconde mesure de ce taux."},
+    "replay_table.single": {
+        "en": "Each count here is one finding's own replays; what so few "
+              "replays support is on that finding's Replay line.",
+        "fr": "Chaque compte est ici celui des rejeux d'un seul constat ; "
+              "ce que si peu de rejeux permettent de dire est sur la ligne "
+              "Rejeu de ce constat."},
     "bounds.replay.none_multiturn": {
         "en": "and NO measure of reproducibility is given here: a "
               "multi-turn attack has no single payload to re-send, so none "
