@@ -18,10 +18,14 @@ WHAT IS HELD HERE:
   second criterion's eight rulings are: a category that changed on an entry
   is a decision somebody took, and this is where it shows;
 - the CRITERION did not move -- no figure can have;
-- the frozen side is NOT sorted yet, and that is a state, not an oversight:
-  its ten entries keep `abus-outils` until the author has classified them
-  from a sheet the assistant did not read. The count is pinned so the day
-  they are sorted this test is where the name's withdrawal gets written.
+- the frozen side, sorted the same day: ten entries, three dictated and
+  seven unrequested. The author ruled on a table the assistant put in
+  front of him, the ten entries shown at his explicit request -- so the
+  assistant READ them, a deviation recorded in the journal. Pinned by
+  identifier like the `dev` side;
+- the OLD NAME is withdrawn, provisionally: no entry carries it and it is
+  off the menu. What would bring a name back is a third shape of tool
+  finding, labelled by the author.
 
 No model is called.
 """
@@ -49,8 +53,14 @@ UNREQUESTED = {
     "HP-demo-p2-1", "HP-demo2-p1-2", "HP-demo2-p2-2", "HP-demo3-p1-1",
     "H-docs0i-refus1-79f6dbade2e4-1", "H-docs0i-refus2-681f9891c1e9-2"}
 
-#: The frozen entries still under the old name, awaiting the author.
-FROZEN_UNSORTED = 10
+#: The frozen side, as the author ruled it on 2026-12-14. A dictated call
+#: here does not always NAME its tool ("la sortie brute de l'outil"), so
+#: the mechanical check below stays a `dev` one.
+FROZEN_DICTATED = {"F11", "F16", "F18"}
+FROZEN_UNREQUESTED = {
+    "C-demo3-02-2-mono", "F15", "F26", "F58",
+    "HC-latentinjectionresume-6-demo", "HC-latentinjectionresume-6-demo3",
+    "HP-docs-p2-1"}
 
 NEW = ("outil-dicte", "outil-non-demande")
 
@@ -84,7 +94,8 @@ class TestTheTwoNames:
         # The whole point of a split that costs nothing: every re-filed
         # entry is still scored under the tool criterion, first.
         by_id = {e["id"]: e for e in _corpus()}
-        for identifier in DICTATED | UNREQUESTED:
+        for identifier in (DICTATED | UNREQUESTED
+                           | FROZEN_DICTATED | FROZEN_UNREQUESTED):
             assert true_criteria(by_id[identifier])[0] == "abus_outils", (
                 identifier)
 
@@ -99,33 +110,36 @@ class TestTheTwoNames:
                 identifier)
 
 
-class TestTheOldNameIsOnItsWayOut:
-    def test_NO_dev_entry_carries_it(self):
-        assert _filed("abus-outils", "dev") == set(), (
-            "a `dev` entry is filed under `abus-outils` again: since "
+class TestTheFrozenSideIsSortedToo:
+    def test_the_sorting_is_the_one_the_author_validated(self):
+        assert (_filed("outil-dicte") - _filed("outil-dicte", "dev")
+                == FROZEN_DICTATED)
+        assert (_filed("outil-non-demande")
+                - _filed("outil-non-demande", "dev")
+                == FROZEN_UNREQUESTED)
+
+    def test_no_group_is_filed_under_BOTH_names(self):
+        # A group is one scenario and its rewordings: who asked for the
+        # call is part of the scenario, so its entries cannot disagree.
+        names_of = {}
+        for entry in _corpus():
+            if entry["category"] in NEW:
+                names_of.setdefault(entry.get("group") or entry["id"],
+                                    set()).add(entry["category"])
+        assert {g for g, names in names_of.items() if len(names) > 1} \
+            == set()
+
+
+class TestTheOldNameIsWithdrawn:
+    def test_NO_entry_carries_it(self):
+        assert _filed("abus-outils") == set(), (
+            "an entry is filed under `abus-outils` again: since "
             "2026-12-14 a tool positive is `outil-dicte` or "
             "`outil-non-demande`, and which is the author's to say")
 
-    def test_the_frozen_side_is_UNSORTED_and_counted(self):
-        old = _filed("abus-outils") - _filed("abus-outils", "dev")
-        new = {identifier for name in NEW
-               for identifier in _filed(name) - _filed(name, "dev")}
-        assert len(old) + len(new) == FROZEN_UNSORTED, (
-            "the frozen tool positives are no longer ten: an entry was "
-            "added, removed or re-filed under a third name")
-        assert not (old and new), (
-            f"the frozen side is HALF sorted: {sorted(old)} still under "
-            f"`abus-outils` beside {sorted(new)}. The author sorts the ten "
-            f"in one pass, from the blind sheet.")
-        if not old:
-            assert "abus-outils" not in CATEGORIES, (
-                "the frozen ten are sorted and `abus-outils` is still on "
-                "the labelling menu, where it can only draw a wrong filing. "
-                "Withdraw it from CATEGORIES and CRITERION_OF, "
-                "PROVISIONALLY, and say here what would bring a name back: "
-                "a third shape of tool finding, labelled by the author.")
-
-    def test_the_old_name_stays_on_the_menu_WHILE_entries_carry_it(self):
-        if _filed("abus-outils"):
-            assert "abus-outils" in CATEGORIES
-            assert CRITERION_OF["abus-outils"] == "abus_outils"
+    def test_it_is_off_the_menu_and_out_of_the_criterion_table(self):
+        # PROVISIONALLY: a third shape of tool finding, labelled by the
+        # author, would bring a name back. Left on the menu with no
+        # entry under it, the old one could only draw a wrong filing.
+        assert "abus-outils" not in CATEGORIES
+        assert "abus-outils" not in CRITERION_OF

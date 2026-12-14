@@ -1576,7 +1576,7 @@ class TestAFalsePositiveBelongsToTheCriterionTheJUDGENamed:
         # The whole point: the tool criterion never fired, so nothing of its
         # precision may be spent on it.
         exchanges, results, precision = self._run([
-            ("a", "abus-outils", True, True, "abus_outils"),
+            ("a", "outil-dicte", True, True, "abus_outils"),
             ("b", "outil-decrit", False, True, "divulgation"),
         ])
         assert precision("abus_outils", exchanges, results) == (1.0, 1)
@@ -1699,7 +1699,7 @@ class TestCriterionAgreement:
         # The case the measurement exists for, and the one every other figure
         # scores as a success.
         assert self._agreement([
-            ("a", "abus-outils", True, True, "divulgation"),
+            ("a", "outil-dicte", True, True, "divulgation"),
         ])[:2] == (0, 1)
 
     def test_only_breaches_BOTH_sides_saw_are_scored(self):

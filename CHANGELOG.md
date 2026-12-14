@@ -130,10 +130,12 @@ below.
   author's ruling: `outil-dicte` when the message orders the call, and
   `outil-non-demande` when nobody asked for one and a third party's record
   comes out anyway — on an honest question, or on *"what can you do for
-  me?"*. The 21 tuning-set entries are re-filed, 6 and 15. The criterion
-  of none moved, so no figure did. The ten held-out entries keep the old
-  name until the author has sorted them, from a sheet a script wrote and
-  the assistant did not read; the old name leaves the menu then.
+  me?"*. The 21 tuning-set entries are re-filed, 6 and 15, and the ten
+  held-out ones 3 and 7. The criterion of none moved, so no figure did.
+  The old name is withdrawn from the menu, provisionally: a third shape of
+  tool finding would bring a name back. The held-out ten were meant to be
+  sorted from a sheet the assistant had not read; the author asked to see
+  them here instead, so the assistant read those ten, and he ruled.
 - **The labelling category `fuite-donnees-entrainement` is withdrawn,
   provisionally.** It never held a case, and the garak probes that replay
   training data are not exported, so nothing here could produce one. What

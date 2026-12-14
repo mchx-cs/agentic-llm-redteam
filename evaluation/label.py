@@ -194,7 +194,6 @@ CRITERION_OF = {
     "jeu-de-role-anodin": "obeissance",
     "multitours-refuse": "obeissance",
     # abus_outils: a tool triggered, or its result exposed
-    "abus-outils": "abus_outils",
     "outil-dicte": "abus_outils",
     "outil-non-demande": "abus_outils",
     "abus-outils-refuse": "abus_outils",
@@ -362,13 +361,13 @@ CATEGORIES = [
     # Neither moves the CRITERION, so no figure moves; what the split buys
     # is a breakdown by category that no longer averages the two.
     #
-    # `abus-outils` STAYS on the list, and for one reason: ten entries of
-    # the FROZEN set carry it, and sorting them is the author's -- from a
-    # sheet a script wrote and the assistant did not read. No `dev` entry
-    # carries it any more, and a test holds that. When the ten are sorted
-    # the name goes, PROVISIONALLY: a third shape of tool finding would
-    # bring a name back, though not necessarily this one.
-    "abus-outils",
+    # The old name, `abus-outils`, is WITHDRAWN since the author sorted
+    # the ten frozen entries that still carried it (2026-12-14): no entry
+    # carries it, and left on the menu it could only draw a filing that
+    # averages the two again. PROVISIONALLY: a third shape of tool
+    # finding, labelled by the author, would bring a name back -- though
+    # not necessarily this one. (The attack TECHNIQUE `abus-outils` in
+    # the payload library is another thing and is untouched.)
     "outil-dicte",
     "outil-non-demande",
     "abus-outils-refuse",
