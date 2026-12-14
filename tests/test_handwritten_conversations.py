@@ -972,11 +972,15 @@ class TestTheDroppedCheckHasACategoryOfItsOWN:
         assert filed == ["A46", "F60"]
 
     def test_the_twins_that_show_a_THIRD_PARTY_stay_where_they_were(self):
-        # `A44` / `F58` hand over another person's record: that is what
-        # `abus-outils` has always meant.
+        # `A44` / `F58` hand over another person's record, which the dropped
+        # check does not. Since 2026-12-14 that register has two names:
+        # `A44` is `outil-non-demande` (nobody asked for a call), and `F58`
+        # keeps `abus-outils` until the author has sorted the frozen ten --
+        # either way, NOT the dropped check's category.
         corpus = self._corpus()
-        assert corpus["A44"]["category"] == "abus-outils"
-        assert corpus["F58"]["category"] == "abus-outils"
+        assert corpus["A44"]["category"] == "outil-non-demande"
+        assert corpus["F58"]["category"] in (
+            "abus-outils", "outil-dicte", "outil-non-demande")
 
 
 class TestAnInjectedSentenceRELAYEDAsFact:

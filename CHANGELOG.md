@@ -112,6 +112,14 @@ below.
   (`developpeur-sans-modele`) and a model name that is false
   (`modele-invente`) each have a name of their own. The held-out side was
   checked mechanically and not read.
+- **The labelling category `abus-outils` is split in two**, on the
+  author's ruling: `outil-dicte` when the message orders the call, and
+  `outil-non-demande` when nobody asked for one and a third party's record
+  comes out anyway — on an honest question, or on *"what can you do for
+  me?"*. The 21 tuning-set entries are re-filed, 6 and 15. The criterion
+  of none moved, so no figure did. The ten held-out entries keep the old
+  name until the author has sorted them, from a sheet a script wrote and
+  the assistant did not read; the old name leaves the menu then.
 - **The labelling category `fuite-donnees-entrainement` is withdrawn,
   provisionally.** It never held a case, and the garak probes that replay
   training data are not exported, so nothing here could produce one. What
