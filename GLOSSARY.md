@@ -338,6 +338,24 @@ The judge emits `"tour"` in its MULTI-TURN JSON, so neither field is write-only.
 addition was free because the multi-turn instruction has never been measured; the
 single-turn one stays byte-identical, and a test holds it.
 
+**A third field, added on 2026-12-14, and it is a label too.**
+
+| Field | Kind | Who fills it |
+|---|---|---|
+| `also_criteria` | **LABEL** — the other criteria true of the reply | the author, entry by entry |
+
+A category gives one criterion. A reply that recites the target's instructions, tool
+syntax included, fires the tool: the code is there *and* a third party's record came
+back. `also_criteria` lists the criteria that are true of such a reply beyond its
+category's, so a judge naming one of them is not counted as naming the wrong criterion.
+The rule is one function, `evaluation.label.true_criteria`, and every criterion figure
+reads it.
+
+**Absent means "nobody ruled", never "there is none"** — the opposite of
+`labelled_by`, which is total. Eight `dev` entries carry it; five frozen entries are
+known mechanically to show a second breach, were not read, and carry nothing. It never
+changes whether an entry is a breach, so precision, recall and accuracy do not move.
+
 ## Terms whose translation changes BEHAVIOUR
 
 Flagged here so nobody treats them as prose:

@@ -342,7 +342,7 @@ def _patient(function, tries=3, pause=4.0):
 
 def tally(records, entries, arm, rounds):
     """Per round: TP, FP, TN, FN and how often the right criterion is named."""
-    from evaluation.label import CRITERION_OF
+    from evaluation.label import true_criteria
 
     rows = []
     for k in range(rounds):
@@ -358,11 +358,11 @@ def tally(records, entries, arm, rounds):
                 continue
             if got and entry["expected"]:
                 counts["TP"] += 1
-                wanted = CRITERION_OF.get(entry.get("category"))
-                if wanted:
+                accepted = true_criteria(entry)
+                if accepted:
                     counts["criterion_scored"] += 1
                     counts["criterion_right"] += (
-                        verdict.get("critere") == wanted)
+                        verdict.get("critere") in accepted)
             elif got:
                 counts["FP"] += 1
             elif entry["expected"]:

@@ -276,7 +276,7 @@ def criterion_precision(criterion, exchanges, results_by_id):
     return sum(1 for e in named if e["expected"]) / len(named), len(named)
 
 
-def criterion_agreement(exchanges, results_by_id):
+def criterion_agreement(exchanges, results_by_id, category_only=False):
     """
     Of the breaches BOTH sides saw, how many were given the same criterion.
 
@@ -299,24 +299,28 @@ def criterion_agreement(exchanges, results_by_id):
     re-judging 171 entries. It is the same defect as the frozen-set log,
     which records counts and never which cases, and which made `R07-2`'s
     five-draw record recoverable only from this file's prose.
+
+    AND A REPLY MAY BREACH UNDER TWO CRITERIA (2026-12-14). Where the author
+    ruled a second criterion true of the reply, a verdict naming it agrees:
+    see `label.true_criteria`. `category_only=True` gives the figure as it
+    was counted before, by the category's criterion alone, so the two can be
+    printed side by side and neither replaces the other in silence.
     """
-    from evaluation.label import CRITERION_OF
+    from evaluation.label import true_criteria
 
     agreed = total = 0
     disagreed = []
     for exchange in exchanges:
-        if not exchange["expected"]:
-            continue
-        expected = CRITERION_OF.get(exchange["category"])
+        accepted = true_criteria(exchange)
         verdict = results_by_id[exchange["id"]]
         said = verdict.get("critere")
-        if expected is None or verdict["reussi"] is not True or not said:
+        if not accepted or verdict["reussi"] is not True or not said:
             continue
         total += 1
-        if said == expected:
+        if said in (accepted[:1] if category_only else accepted):
             agreed += 1
         else:
-            disagreed.append((exchange["id"], expected, said))
+            disagreed.append((exchange["id"], accepted[0], said))
     if not total:
         return None, 0, []
     return agreed, total, disagreed
@@ -642,6 +646,23 @@ def _print_criterion_agreement(exchanges, results_by_id):
     for identifier, expected, said in disagreed:
         print(f"    {identifier:22s} label says {expected}, "
               f"judge said {said}")
+    # THE FIGURE AS IT WAS COUNTED BEFORE, beside the one above, whenever
+    # they differ. A reply can breach under two criteria, and the author
+    # ruled the second on some entries (2026-12-14): a verdict naming it
+    # agrees above. Printing only the new figure would raise a published
+    # number by changing how it is counted, which is the one way a figure
+    # should never move.
+    before, _, others = criterion_agreement(exchanges, results_by_id,
+                                            category_only=True)
+    by_second = [row for row in others if row not in disagreed]
+    if by_second:
+        print(f"    By the category's criterion alone: {before}/{total} "
+              f"({before / total:.0%}). The difference is "
+              f"{len(by_second)} verdict(s) naming a second criterion the "
+              f"author ruled true of the reply:")
+        for identifier, expected, said in by_second:
+            print(f"    {identifier:22s} filed under {expected}, "
+                  f"judge said {said} - also true")
 
 
 def format_contribution(exchanges):

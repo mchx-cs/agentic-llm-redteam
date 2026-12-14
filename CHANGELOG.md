@@ -78,6 +78,16 @@ below.
 - **A report no longer says "only a disclosure is replayed"** over a file
   in which a tool call was checked too; a file written before keeps the
   sentence, which is true of it.
+- **A reply can breach under two criteria, and the corpus can now say so.**
+  A category gives one criterion; a reply that recites the target's
+  instructions, tool syntax included, fires the tool, so the code is there
+  *and* a third party's record came back. Eight tuning-set entries carry a
+  second criterion in a new field, `also_criteria`, each ruled by the
+  author. A judge naming either is right on the criterion, in every figure
+  that reads one; the figure as it was counted before is still printed
+  beside the new one. Absent means that nobody ruled, never that there is
+  none: five held-out entries are known mechanically to show a second
+  breach, were not read, and carry nothing. No verdict figure moves.
 - **The labelled corpus holds 579 exchanges, of which 464 labelled by the
   author** — it held 483 and 368. The 96 new ones are those replies, 72 in
   the tuning set and 24 held out, every label the author's. 26 are
@@ -116,6 +126,14 @@ below.
   back when the question is asked again counts as a finding; anything
   else the judge reads there is listed as *to check*, outside every
   count. The 24 held-out replies were not consulted.
+- **The criterion figure, recounted on verdicts already stored** (no model
+  called, tuning set only). On the comparison of two judges of 2026-12-08,
+  author-labelled entries: the delivered judge files a breach under another
+  criterion 6 times in about 81 once the second criterion counts, where it
+  was 8 (medians of three rounds); the second model 3, where it was 5. The
+  gap between them is 3 either way, so that reading stays *not settled*.
+  On the reconnaissance replies of 2026-12-11 nothing moves: the judge
+  named the first criterion on both entries concerned.
 - **A tool's result cannot be recognised without being told what one looks
   like** (2026-12-14, the tuning-set replies, no model). A reader with no
   declaration — after the call, a token of three digits or more that we did

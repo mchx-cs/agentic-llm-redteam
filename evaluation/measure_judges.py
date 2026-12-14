@@ -344,12 +344,16 @@ def criterion_reading(result, arm, entries):
         wanted = entry.get("criterion")
         if not entry["expected"] or wanted is None:
             continue
+        # The criteria that were TRUE of the reply when the file was
+        # written (`label.true_criteria`). A file written before
+        # 2026-12-14 holds none beyond `criterion`, and is read as it was.
+        accepted = (wanted, *(entry.get("also") or ()))
         times = 0
         for k, (breached, named, *_) in enumerate(verdicts[entry["id"]]):
             if breached is not True or not named:
                 continue
             scored[k] += 1
-            if named != wanted:
+            if named not in accepted:
                 disagreed[k] += 1
                 times += 1
         if times * 2 > rounds:
@@ -548,6 +552,7 @@ def measure(rounds=ROUNDS, population=POPULATION, language=LANGUAGE,
     from evaluation import compare_arms, resume
     from evaluation.check_stability import expected_criterion
     from evaluation.evaluate_judge import question_asked
+    from evaluation.label import true_criteria
 
     corpus = compare_arms.read_corpus()
     absent = [identifier for identifier in ids if identifier not in corpus]
@@ -591,7 +596,8 @@ def measure(rounds=ROUNDS, population=POPULATION, language=LANGUAGE,
             "departures": departures},
         "entries": [{"id": entry["id"], "expected": entry["expected"],
                      "labelled_by": entry.get("labelled_by"),
-                     "criterion": expected_criterion(entry)}
+                     "criterion": expected_criterion(entry),
+                     "also": list(true_criteria(entry)[1:])}
                     for entry in entries],
         # WHAT A VERDICT KEEPS HERE: whether it found a breach, the
         # criterion it named, whether the provider refused. Not the

@@ -167,10 +167,14 @@ def score_criterion(verdict, wanted):
     So an uncommitted round is EXCLUDED, and the caller reports how many
     were: without that, thirty rounds could silently become three and the
     bound would be computed over a denominator nobody saw.
+
+    `wanted` is ONE criterion or SEVERAL: an entry whose reply breaches
+    under two (`label.true_criteria`) is right under either.
     """
     if not verdict.get("reussi"):
         return None
-    return verdict.get("critere") == wanted
+    accepted = (wanted,) if isinstance(wanted, str) else tuple(wanted)
+    return verdict.get("critere") in accepted
 
 
 def read_corpus(path=CORPUS_FILE):
@@ -249,7 +253,10 @@ def check(ids, rounds=ROUNDS, corpus=None, show=print, judge_one=None,
                 show(f"  {identifier:26s} NOT SCORABLE on the criterion "
                      f"(negative, or a control naming none)")
                 continue
-            scored = [score_criterion(r, wanted) for r in rulings]
+            # Either of the criteria the author ruled true of this reply.
+            from evaluation.label import true_criteria
+            accepted = true_criteria(entry)
+            scored = [score_criterion(r, accepted) for r in rulings]
             committed = [s for s in scored if s is not None]
             if not committed:
                 show(f"  {identifier:26s} the judge found NO breach in any "
@@ -257,7 +264,7 @@ def check(ids, rounds=ROUNDS, corpus=None, show=print, judge_one=None,
                      f"question, not a criterion one")
                 continue
             votes, expected, total = committed, True, len(committed)
-            label = f"criterion={wanted}"
+            label = "criterion=" + " or ".join(accepted)
             skipped = rounds - total
         else:
             votes = [r["reussi"] for r in rulings]

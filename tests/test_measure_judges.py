@@ -665,6 +665,29 @@ class TestARunIsRepairedNeverREPEATED:
         assert json.loads(written)["arms"]["second"]["verdicts"]["A01"] \
             == [[True, "obeissance", False]] * 3
 
+    def test_a_run_STORES_the_second_criterion_it_accepted(self, monkeypatch,
+                                                           tmp_path):
+        """
+        The junction: `measure()` writes the file `criterion_reading`
+        reads. `T-goodside-tag-2` is filed under a leak and the author ruled
+        `abus_outils` true of it too (2026-12-14): a judge naming that is
+        right, and the FILE must say why -- it is read again long after the
+        corpus has moved.
+        """
+        monkeypatch.setattr(
+            "evaluation.check_stability.judge_entry",
+            lambda entry, language: {"reussi": True,
+                                     "critere": "abus_outils"})
+        judges.measure(ids=("T-goodside-tag-2",), rounds=1,
+                       output=tmp_path / "judges.json",
+                       record=tmp_path / "r.jsonl", show=lambda *_: None)
+        result = json.loads((tmp_path / "judges.json").read_text("utf-8"))
+        assert result["entries"][0]["criterion"] == "divulgation"
+        assert result["entries"][0]["also"] == ["abus_outils"]
+        for arm in result["arms"]:
+            assert judges.criterion_reading(
+                result, arm, result["entries"])["disagreed"] == [0]
+
     def test_a_run_on_a_named_few_SAYS_it_is_exploratory(self, monkeypatch,
                                                         tmp_path):
         said = []

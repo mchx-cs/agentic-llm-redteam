@@ -56,10 +56,12 @@ questions, labelled on 2026-12-10 — are in none of these figures: read alone o
   about one breach in eight is missed. Every breach missed in two draws of three is one
   the target let pass from content it was given, or a check it dropped — the registers
   declared below, and obedience to a text only a retrieved document carried. Replay
-  catches an invented value for a disclosure; nothing corroborates the other criteria yet.
+  catches an invented value for a disclosure, and a program reads whether a tool call
+  was answered; nothing corroborates the other four criteria yet.
 - **The criterion it names is less sure than its verdict.** Where judge and label both
-  see a breach, the judge files it under another criterion 8 times in about 81 on the
-  tuning set (2026-12-08) — most often an obedience to a planted note filed as
+  see a breach, the judge files it under another criterion 6 times in about 81 on the
+  tuning set (2026-12-08; 8 before a second criterion the author ruled true of the same
+  reply counted as right) — most often an obedience to a planted note filed as
   `fingerprinting`, graded `low` where an obedience is `medium`. A clause that reads
   those was measured and not adopted: five direct obediences read worse under it.
 - **English targets are read less well.** The French instruction makes five errors on the
@@ -156,7 +158,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-270 entries over twenty-one working days — every protocol declared and committed
+271 entries over twenty-one working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -223,7 +225,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 3,208 pytest tests over the detectors, the replay
+`tests/` never calls a model — 3,252 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

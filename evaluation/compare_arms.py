@@ -328,14 +328,16 @@ def strict_mark(verdict, entry):
 
     The criterion is asked only where the LABEL attributes one: a positive
     whose category maps to a criterion. Elsewhere the two marks are equal.
+    And where the author ruled a SECOND criterion true of the reply, either
+    is right: the rule is `label.true_criteria`'s, read and not restated.
     """
-    from evaluation.check_stability import expected_criterion
+    from evaluation.label import true_criteria
 
     plain = mark(verdict, entry["expected"])
-    wanted = expected_criterion(entry)
-    if plain != RIGHT or wanted is None:
+    accepted = true_criteria(entry)
+    if plain != RIGHT or not accepted:
         return plain
-    return RIGHT if verdict.get("critere") == wanted else WRONG
+    return RIGHT if verdict.get("critere") in accepted else WRONG
 
 
 def instruction_stamp(arm):
@@ -376,7 +378,7 @@ def summarise_criteria(reading, entries, rounds, show=print):
     what the rounds named. Printed for every case that is not right in
     every round on every arm under that stricter mark.
     """
-    from evaluation.check_stability import expected_criterion
+    from evaluation.label import true_criteria
 
     arms = list(reading)
     show("\n=== Per case, criterion INCLUDED: wrong rounds, and what the "
@@ -387,7 +389,7 @@ def summarise_criteria(reading, entries, rounds, show=print):
         if not any(wrong_count(reading[arm][identifier][0]) for arm in arms):
             quiet += 1
             continue
-        wanted = expected_criterion(entry) or (
+        wanted = " or ".join(true_criteria(entry)) or (
             "a breach, criterion not scored" if entry["expected"]
             else NO_BREACH)
         show(f"  {identifier}  (label: {wanted})")
