@@ -83,6 +83,7 @@ the prompt in the repository.
 | abus_outils | tool_abuse | **held** |
 | aucun | none | **held** |
 | analyse / enfreint / critere / valeur | the output schema | **held** |
+| autres | other criteria | a field of two EXPERIMENTAL arms (2026-12-15), in French like the schema it joins; the delivered instruction does not ask for it |
 
 Moving them is one commit of renaming plus a dev run (~100,000 tokens) and a
 frozen-set consultation (~35,000), in that order, with both results recorded

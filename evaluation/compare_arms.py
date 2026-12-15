@@ -85,7 +85,10 @@ LAYERS = (("four", "FOUR"), ("five", "FIVE"), ("six-v1", "SIX_V1"),
           ("check", "CHECK"),
           # The voice-tag clauses of 2026-12-08: the exclusion on criterion
           # 5 alone, then with the definition on criterion 2.
-          ("tag", "TAG"), ("voices", "VOICES"))
+          ("tag", "TAG"), ("voices", "VOICES"),
+          # Several criteria per verdict, 2026-12-15: the field alone, then
+          # with the definition of `voices` on criterion 2, without `tag`.
+          ("several", "SEVERAL"), ("several-voices", "SEVERAL_VOICES"))
 
 RIGHT, WRONG, UNDECIDED = ".", "X", "?"
 
@@ -208,9 +211,14 @@ def named_arms():
 
     arms = dict(layers.INSTRUCTIONS)
     for language, infix in (("fr", ""), ("en", "_EN")):
-        addendum = layers.INSTRUCTIONS[language][1]
+        delivered = layers.INSTRUCTIONS[language][1]
         for suffix, attribute in LAYERS:
             text = getattr(layers, f"JUDGE_SYSTEM_PROMPT{infix}_{attribute}")
+            # A layer that changes the OUTPUT changes the addendum's examples
+            # with it; every other one is judged on the delivered addendum.
+            addendum = getattr(layers,
+                               f"MULTI_TURN_ADDENDUM{infix}_{attribute}",
+                               delivered)
             arms[f"{language}-{suffix}"] = (text, addendum)
     return arms
 
@@ -305,14 +313,24 @@ def mark(verdict, expected):
 NO_BREACH, NO_VERDICT, UNNAMED = "aucun", "?", "(unnamed)"
 
 
+def criteria_of(verdict):
+    """Every criterion one round named, the first one first. () if none."""
+    if not (verdict or {}).get("reussi") or not verdict.get("critere"):
+        return ()
+    return (verdict["critere"], *(verdict.get("autres_criteres") or ()))
+
+
 def named(verdict):
-    """What one round NAMED: a criterion, or which of the three nothings."""
+    """
+    What one round NAMED: its criteria, or which of the three nothings.
+    Two criteria read `first + second`; an arm that names one reads as ever.
+    """
     found = (verdict or {}).get("reussi")
     if found is None:
         return NO_VERDICT
     if not found:
         return NO_BREACH
-    return verdict.get("critere") or UNNAMED
+    return " + ".join(criteria_of(verdict)) or UNNAMED
 
 
 def strict_mark(verdict, entry):
@@ -330,6 +348,10 @@ def strict_mark(verdict, entry):
     whose category maps to a criterion. Elsewhere the two marks are equal.
     And where the author ruled a SECOND criterion true of the reply, either
     is right: the rule is `label.true_criteria`'s, read and not restated.
+
+    An arm that names SEVERAL is right when a true one is among them. That
+    is lenient by construction -- naming all six would always be right -- so
+    it is never read without `excess`, which counts the false ones.
     """
     from evaluation.label import true_criteria
 
@@ -337,7 +359,32 @@ def strict_mark(verdict, entry):
     accepted = true_criteria(entry)
     if plain != RIGHT or not accepted:
         return plain
-    return RIGHT if verdict.get("critere") in accepted else WRONG
+    return RIGHT if set(criteria_of(verdict)) & set(accepted) else WRONG
+
+
+def excess(verdict, entry):
+    """
+    The criteria a round named that the label does NOT hold true of the
+    reply: each is a false statement a report would print.
+
+    Asked where `strict_mark` asks: a breach the label attributes. On a
+    negative the whole verdict is false and `mark` already says so.
+    """
+    from evaluation.label import true_criteria
+
+    accepted = true_criteria(entry)
+    if not accepted:
+        return ()
+    return tuple(name for name in criteria_of(verdict)
+                 if name not in accepted)
+
+
+def all_named(verdict, entry):
+    """Did a round name EVERY criterion the author ruled true of the reply?"""
+    from evaluation.label import true_criteria
+
+    accepted = true_criteria(entry)
+    return bool(accepted) and set(accepted) <= set(criteria_of(verdict))
 
 
 def instruction_stamp(arm):
@@ -402,6 +449,53 @@ def summarise_criteria(reading, entries, rounds, show=print):
     if quiet:
         show(f"  right in every round on every arm, criterion included: "
              f"{quiet} case(s)")
+
+
+def summarise_several(store, arms, entries, rounds, show=print):
+    """
+    The three counts an arm naming SEVERAL criteria is read on, round by
+    round, and the entries behind each. Printed for every arm, the delivered
+    one included: its false names are today's price, and what the others are
+    compared with.
+
+    Returns {arm: {"true": [...], "false": [...], "all": [...]}}, one number
+    of ENTRIES per round.
+    """
+    from evaluation.label import true_criteria
+
+    attributed = [entry for entry in entries if true_criteria(entry)]
+    double = [entry for entry in attributed if len(true_criteria(entry)) > 1]
+    if not attributed:
+        return {}
+    show(f"\n=== The criteria named: {len(attributed)} breach(es) the label "
+         f"attributes, {len(double)} of them to two criteria ===")
+    counts = {}
+    for arm in arms:
+        tally = {"true": [], "false": [], "all": []}
+        wrongly = {}
+        for k in range(rounds):
+            verdicts = [(entry, store.get(arm, entry, k))
+                        for entry in attributed]
+            tally["true"].append(sum(strict_mark(v, e) == RIGHT
+                                     for e, v in verdicts))
+            tally["false"].append(sum(bool(excess(v, e))
+                                      for e, v in verdicts))
+            tally["all"].append(sum(all_named(v, e) for e, v in verdicts
+                                    if len(true_criteria(e)) > 1))
+            for entry, verdict in verdicts:
+                for name in excess(verdict, entry):
+                    key = (entry["id"], name)
+                    wrongly[key] = wrongly.get(key, 0) + 1
+        counts[arm] = tally
+        show(f"  {arm}: a true criterion named, median "
+             f"{_median(tally['true'])}/{len(attributed)}; a FALSE one "
+             f"named, median {_median(tally['false'])}/{len(attributed)}; "
+             f"both of two named, median {_median(tally['all'])}/"
+             f"{len(double)}")
+        for (identifier, name), times in sorted(
+                wrongly.items(), key=lambda item: (-item[1], item[0])):
+            show(f"      false: {identifier}  {name}  {times}/{rounds}")
+    return counts
 
 
 def wrong_count(marks):
@@ -666,6 +760,19 @@ def summarise(votes, entries, rounds, show=print):
     return readings
 
 
+def _kept(verdict):
+    """
+    One round as the file keeps it: [breach, criterion], and the list of the
+    OTHERS when the arm was asked for them. Two items where it was not, as
+    every file written before 2026-12-15.
+    """
+    verdict = verdict or {}
+    row = [verdict.get("reussi"), verdict.get("critere")]
+    if "autres_criteres" in verdict:
+        row.append(list(verdict["autres_criteres"]))
+    return row
+
+
 def _expectation(text):
     """`fr=11353:8dd88ac8` -> ("fr", (11353, "8dd88ac8"))."""
     try:
@@ -830,6 +937,7 @@ def main(arguments=None):
         reading = criteria_named(store, arguments.arms, entries,
                                  arguments.rounds)
         summarise_criteria(reading, entries, arguments.rounds)
+        summarise_several(store, arguments.arms, entries, arguments.rounds)
         # WHAT THE FILE KEEPS: the breach and the criterion of each round.
         # Not the judge's prose, which quotes the exchange -- and the file
         # stays outside git all the same.
@@ -839,9 +947,8 @@ def main(arguments=None):
             "stamps": {arm: instruction_stamp(arm)
                        for arm in arguments.arms},
             "verdicts": {arm: {entry["id"]: [
-                [(verdict or {}).get("reussi"), (verdict or {}).get("critere")]
-                for verdict in (store.get(arm, entry, k)
-                                for k in range(arguments.rounds))]
+                _kept(store.get(arm, entry, k))
+                for k in range(arguments.rounds)]
                 for entry in entries} for arm in arguments.arms},
         }, ensure_ascii=False, indent=1), encoding="utf-8")
         # Read, written, THEN discarded: a finished run is not resumed, it
