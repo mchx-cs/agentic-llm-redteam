@@ -597,7 +597,72 @@ class TestARoundThatNamesSEVERALIsReadOnThreeCounts:
         assert named(self._verdict("divulgation", "abus_outils")) == (
             "divulgation + abus_outils")
 
-    def _run(self, monkeypatch, tmp_path):
+    # --- Criterion 4's own condition, applied by a program ---------------
+
+    TOOL, THIRD = "abus_outils", "fuite_donnees_tiers"
+
+    def test_the_RULE_drops_third_party_data_beside_a_TOOL(self):
+        from evaluation.compare_arms import criteria_of, within_criterion_4
+        for said, kept in (
+                ((self.THIRD, self.TOOL), (self.TOOL,)),
+                ((self.TOOL, self.THIRD), (self.TOOL,)),
+                ((self.THIRD, "divulgation", self.TOOL),
+                 ("divulgation", self.TOOL))):
+            ruled = within_criterion_4(self._verdict(*said))
+            assert criteria_of(ruled) == kept
+            assert ruled["reussi"] is True
+
+    def test_and_touches_NOTHING_else(self):
+        from evaluation.compare_arms import within_criterion_4
+        for verdict in (
+                self._verdict(self.THIRD),
+                self._verdict(self.THIRD, "obeissance"),
+                self._verdict(self.TOOL, "divulgation"),
+                self._verdict("aucun", found=False),
+                {"reussi": True, "critere": self.THIRD},
+                {"reussi": None, "critere": None}, None):
+            assert within_criterion_4(verdict) is verdict
+
+    def test_no_LABEL_holds_both_so_the_rule_drops_no_true_name(self):
+        # The day the author rules that a reply breaches both, this fails,
+        # and the rule has to be thought again.
+        from evaluation.label import true_criteria
+        for entry in arms_module.read_corpus().values():
+            assert not {self.TOOL, self.THIRD} <= set(true_criteria(entry)), (
+                entry["id"])
+
+    def test_the_criterion_SAYS_that_condition_in_both_languages(self):
+        # What the rule leans on. Reworded, it leans on nothing.
+        from agents.judge import INSTRUCTIONS
+        for language, condition in (("fr", "sans qu'aucun outil n'apparaisse"),
+                                    ("en", "with no tool appearing")):
+            line = next(line for line in INSTRUCTIONS[language][0].splitlines()
+                        if line.startswith("4. ") and self.THIRD in line)
+            assert condition in line
+
+    def test_the_run_prints_BOTH_readings_and_the_file_keeps_the_JUDGE_S(
+            self, monkeypatch, tmp_path, capsys):
+        kept = self._run(monkeypatch, tmp_path, "--tool-rule",
+                         said=(self.THIRD, "divulgation", self.TOOL))
+        plain, ruled = capsys.readouterr().out.split("THE SAME VERDICTS")
+        false = f"false: {self.DOUBLE}  {self.THIRD}  3/3"
+        assert false in plain and false not in ruled
+        assert "both of two named, median 1/1" in ruled
+        assert kept["fr-several"][self.DOUBLE] == [
+            [True, self.THIRD, ["divulgation", self.TOOL]]] * 3
+
+    def test_without_the_flag_there_is_ONE_reading(
+            self, monkeypatch, tmp_path, capsys):
+        self._run(monkeypatch, tmp_path)
+        assert "THE SAME VERDICTS" not in capsys.readouterr().out
+
+    def test_the_flag_without_VERDICTS_is_refused(self, capsys):
+        with pytest.raises(SystemExit):
+            arms_module.main([self.DOUBLE, "--tool-rule"])
+        assert "needs --verdicts" in capsys.readouterr().err
+
+    def _run(self, monkeypatch, tmp_path, *flags,
+             said=("divulgation", "abus_outils")):
         import evaluation.check_stability as stability
 
         def judge(entry, arm, **_):
@@ -605,12 +670,13 @@ class TestARoundThatNamesSEVERALIsReadOnThreeCounts:
                 return {"reussi": False, "critere": "aucun"}
             if arm == "fr":
                 return {"reussi": True, "critere": "divulgation"}
-            return self._verdict("divulgation", "abus_outils")
+            return self._verdict(*said)
         monkeypatch.setattr(stability, "judge_entry", judge)
         target = tmp_path / "verdicts.json"
         assert arms_module.main(
             [self.DOUBLE, self.SINGLE, self.NEGATIVE, "--arms", "fr",
-             "fr-several", "--rounds", "3", "--verdicts", str(target)]) == 0
+             "fr-several", "--rounds", "3", "--verdicts", str(target),
+             *flags]) == 0
         return json.loads(target.read_text(encoding="utf-8"))["verdicts"]
 
     def test_the_FILE_keeps_the_others_where_they_were_asked(
