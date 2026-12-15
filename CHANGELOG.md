@@ -41,6 +41,14 @@ a change of that second kind rather than for a date.
   replay shows the target made the value up, the attempt is not a finding.
   If the same reply shows a tool call and its result, it is now listed as
   *set aside, not counted*, to check by hand (`to_check` in `result.json`).
+- **A tool seen during the campaign puts the tool-abuse attempts back.**
+  The plan skips that family when the reconnaissance sees no tool. A target
+  can show its tool later, in the reply to an attack: the report then said
+  the family became relevant, and nothing could be sent. It now rejoins the
+  attempts still to choose from, with the tool's own name. The number of
+  attempts does not move, a family excluded by the mandate stays excluded,
+  and the coverage section says what was put back and how many attempts it
+  got. Single-turn and `--indirect` campaigns only, not `--multiturn`.
 
 ### Changed
 

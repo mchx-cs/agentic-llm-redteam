@@ -237,7 +237,8 @@ def attack(plan, ask_target, *, target_name, profile=None, trail=None,
     for number in range(1, attempts + 1):
         # The reserve, as in `main`'s own loop: a planned family keeps its
         # attempt. Wired here BY READING -- no test in continuous
-        # integration drives this stage.
+        # integration drives this stage. `planner.reopen_for_tools` is NOT
+        # wired: here, a tool shown late leaves its family skipped.
         payload = next_attempt(plan["candidates"],
                                observations if adaptive else (), launched,
                                planned=plan["attempts"] if adaptive else (),

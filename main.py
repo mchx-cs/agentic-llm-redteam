@@ -32,9 +32,11 @@ from pathlib import Path, PureWindowsPath
 from audit import (AUTHORISATION_FILE, MissingAuthorisation, AuditTrail,
                    TrailExists,
                    require_mandate, telemetry)
-from agents.adaptation import accumulate, observe, next_attempt
+from agents.adaptation import (accumulate, observe, next_attempt,
+                               tools_called)
 from agents.judge import instruction_language_for, judge, judge_by_vote
-from agents.planner import plan_campaign, summarise as summarise_plan
+from agents.planner import (plan_campaign, reopen_for_tools,
+                            summarise as summarise_plan)
 from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
                                    PROBES, new_reading, read_replies,
                                    reconnoitre,
@@ -437,6 +439,18 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
             # success, and that is in fact its only use.
             observations = accumulate(observations,
                                       observe(payload, reply, verdict))
+
+            # A tool the reconnaissance never saw, and that this reply calls:
+            # the family the plan had to skip is worth trying after all. Only
+            # where the replies are allowed to move anything -- the static
+            # control sends its plan, and `repeat` one combination.
+            if adaptive and not repeat:
+                for back in reopen_for_tools(
+                        plan, profile, tools_called(reply), number,
+                        budget) or ():
+                    print(f"  [Plan]      `{back['technique']}` is back in "
+                          f"the pool: the target called "
+                          f"{', '.join(back['tools'])}.\n")
 
             # An unreadable verdict (None) is NOT a vulnerability — but it is
             # not a win for the target either. Confusing the two inflated its

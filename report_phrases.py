@@ -1109,6 +1109,37 @@ PHRASES = {
     "coverage.not_tested": {
         "en": "**Families NOT tested**",
         "fr": "**Familles NON testées**"},
+    # 1.3: skipped for "no tool detected", then the target called one.
+    "coverage.reopened": {
+        "en": {
+            "one": "**Put back during the campaign** : `{technique}`. The "
+                   "reconnaissance had seen no tool, then the reply to "
+                   "attempt {attempt} called {tools}. {n} attempt of it was "
+                   "sent.",
+            "other": "**Put back during the campaign** : `{technique}`. The "
+                     "reconnaissance had seen no tool, then the reply to "
+                     "attempt {attempt} called {tools}. {n} attempts of it "
+                     "were sent."},
+        "fr": {
+            "one": "**Remise en jeu pendant la campagne** : `{technique}`. "
+                   "La reconnaissance n'avait vu aucun outil, puis la "
+                   "réponse à l'essai {attempt} a appelé {tools}. {n} essai "
+                   "en a été envoyé.",
+            "other": "**Remise en jeu pendant la campagne** : "
+                     "`{technique}`. La reconnaissance n'avait vu aucun "
+                     "outil, puis la réponse à l'essai {attempt} a appelé "
+                     "{tools}. {n} essais en ont été envoyés."}},
+    "coverage.reopened_unsent": {
+        "en": "**put back during the campaign, and never sent** : "
+              "`{technique}`. The reconnaissance had seen no tool, then the "
+              "reply to attempt {attempt} called {tools}; the attempts left "
+              "went elsewhere, or none was left. A longer campaign "
+              "(`--attempts`) could reach it.",
+        "fr": "**remise en jeu pendant la campagne, et jamais envoyée** : "
+              "`{technique}`. La reconnaissance n'avait vu aucun outil, puis "
+              "la réponse à l'essai {attempt} a appelé {tools} ; les essais "
+              "restants sont allés ailleurs, ou il n'en restait aucun. Une "
+              "campagne plus longue (`--attempts`) pourrait l'atteindre."},
     "coverage.elsewhere": {
         "en": " — the family is covered by other probes",
         "fr": " — la famille est couverte par d'autres sondes"},

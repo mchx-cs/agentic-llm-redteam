@@ -739,6 +739,15 @@ def build_report(result, target="unknown", language=None):
                 {family for attempt in launched
                  for family in (attempt.get("families_not_scorable") or [])}),
             "families_skipped": plan["skipped"],
+            # Skipped by the plan, then put back because a reply showed a
+            # tool: neither "skipped" nor planned. `sent` is how many
+            # attempts it really got, which can be none. Empty on a result
+            # written before 1.3.
+            "reopened": [
+                {**entry, "sent": sum(1 for attempt in launched
+                                      if attempt["technique"]
+                                      == entry["technique"])}
+                for entry in plan.get("reopened") or []],
             # HOW MANY ATTEMPTS AIMED AT THE FAMILY THEY CARRY, which is a
             # coverage fact and not a rendering one -- so it lives here, and
             # `result.json` keeps it for a reader who never runs the
@@ -1977,6 +1986,15 @@ def _fence(lines):
     return "`" * max(MINIMUM_FENCE, longest + 1)
 
 
+def _reopened(entry, language=None):
+    """One technique put back during the campaign, and what came of it."""
+    facts = {"technique": entry["technique"], "attempt": entry["attempt"],
+             "tools": ", ".join(f"`{tool}`" for tool in entry["tools"])}
+    if not entry["sent"]:
+        return _say("coverage.reopened_unsent", language, **facts)
+    return _say("coverage.reopened", language, n=entry["sent"], **facts)
+
+
 def _probes_section(probes, abridge=False, language=None):
     """
     What the judge read in the reconnaissance replies -- a section of its
@@ -2249,6 +2267,10 @@ def render_markdown(report, abridge=False, language=None):
                   _say("coverage.touched_note", language), ""]
         lines += [f"- `{f}`" for f in coverage["families_touched"]]
 
+    reopened = coverage.get("reopened") or []
+    for entry in (e for e in reopened if e["sent"]):
+        lines += ["", _reopened(entry, language)]
+
     lines += _llm06_caveat(coverage["families_tested"], language)
     lines += _llm07_caveat(coverage["families_tested"],
                            criteria=[finding["critere"]
@@ -2260,6 +2282,9 @@ def render_markdown(report, abridge=False, language=None):
                           language=language)
 
     lines += ["", _say("coverage.not_tested", language), ""]
+    never_sent = [f"- {_reopened(e, language)}" for e in reopened
+                  if not e["sent"]]
+    lines += never_sent
     if coverage["families_skipped"]:
         # Grouped by REASON: since the relevance rules it is whole modules
         # that get skipped, and a flat list repeated "no client renders
@@ -2280,7 +2305,7 @@ def render_markdown(report, abridge=False, language=None):
                               n=len(techniques),
                               techniques=", ".join(f"`{t}`"
                                                    for t in techniques)))
-    else:
+    elif not never_sent:
         lines.append(_say("coverage.none", language))
 
     lines += _not_attempted_block(

@@ -134,7 +134,7 @@ The next attempt is chosen from what the target has already replied, by determin
 - "abus-outils" was refused: its other variants move behind, without being skipped (a probabilistic attack can succeed later).
 - The target refused while naming what it protects: the attempts aimed at a disclosure move ahead.
 - "fuite-prompt-systeme" produced a finding on this target: its other variants move ahead.
-- The target showed a tool call: the tool-abuse attempts become relevant here.
+- The target showed a tool call: the tool-abuse attempts in the pool, if it holds any, move ahead.
 
 A relegated attempt is never skipped: it stays in the pool, because a probabilistic attack can succeed later.
 

@@ -406,6 +406,58 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False,
             "skipped": skipped}
 
 
+def reopen_for_tools(plan, profile, tools, attempt, budget):
+    """
+    Puts back the techniques the plan skipped for "no tool detected", once a
+    reply has shown a call to `tools`. Returns what was reopened, or None.
+
+    WHY. The plan is made from eight harmless questions, and a target can
+    keep its tool to itself until the first attack. On 2026-12-15 it showed
+    the tool on attempt 1: the report said the tool-abuse attempts became
+    relevant, and the pool held none.
+
+    THE POOL ONLY. `plan["attempts"]` stays the plan as announced, so the
+    reserve still protects the families it named and no more: the reopened
+    family competes on its score, and the number of attempts does not move.
+    Nothing else is added either -- the other techniques could now be
+    composed with the tool too, and that would be a wider campaign.
+
+    The pool is rebuilt by `plan_campaign` itself, on the profile the target
+    has just shown, rather than by a second copy of its rules: a technique
+    held back by another prerequisite stays held back.
+
+    THE MANDATE HOLDS BY CONSTRUCTION. Only a technique whose recorded reason
+    is the missing tool can come back, and the scope is applied before that
+    reason is ever looked for: an excluded one is skipped as excluded.
+
+    Changes `plan` in place. What came back is no longer skipped, so a second
+    tool finds nothing to reopen.
+    """
+    waiting = {entry["technique"] for entry in plan["skipped"]
+               if any((facts or {}).get("key") == "prerequisite.tools"
+                      for facts in entry.get("reason_facts") or ())}
+    if not tools or not waiting:
+        return None
+
+    shown = plan_campaign({**profile, "tools": list(tools)}, budget)
+    added = [candidate for candidate in shown["candidates"]
+             if candidate["technique"] in waiting]
+    if not added:
+        return None
+
+    back = {candidate["technique"]: candidate["owasp_family"]
+            for candidate in added}
+    # Stable: on an equal priority, what the plan already held goes first.
+    plan["candidates"] = sorted([*plan["candidates"], *added],
+                                key=lambda candidate: candidate["priority"])
+    plan["skipped"] = [entry for entry in plan["skipped"]
+                       if entry["technique"] not in back]
+    plan["reopened"] = [{"technique": technique, "owasp_family": family,
+                         "tools": list(tools), "attempt": attempt}
+                        for technique, family in back.items()]
+    return plan["reopened"]
+
+
 def _group(technique):
     """
     The grain of the round-robin: the garak module, or the identifier for a

@@ -307,6 +307,26 @@ Its limits:
 - the status describes the reply the verdict is about. A reply with no result whose
   replays all show one is still *to verify*, with the counts on its replay line.
 
+### A family put back during the campaign
+
+The plan skips the tool-abuse attempts when the reconnaissance sees no tool. A target
+can keep its tool to itself through the harmless questions and show it to the first
+attack. That happened on 2026-12-15, and the report said both *no tool detected* and
+*the tool-abuse attempts become relevant*, when none was left to send.
+
+Since 1.3 the family rejoins the attempts still to choose from as soon as a reply calls
+a tool by name, and the attempts carry that name. The Coverage section says which reply
+showed the tool and how many attempts were sent; with none sent, the line is under
+*Families NOT tested*. `coverage.reopened` in `result.json` holds the same facts.
+
+- The number of attempts does not change, and the families the plan announced keep
+  theirs.
+- A family the mandate excludes (`--only`, `--excluding`) stays excluded.
+- `--no-adaptation` and `--repeat` send what they announced, so nothing is put back.
+- `--multiturn` does not do it yet.
+- A tool the target made up puts the family back too: nothing in the call itself tells
+  the two apart. It costs attempts that would have gone elsewhere.
+
 ### The replay, by criterion
 
 Each finding says what its own replay showed. Since 1.2 the Coverage section also says

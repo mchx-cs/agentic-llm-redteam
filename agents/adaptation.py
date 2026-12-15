@@ -48,8 +48,8 @@ ADAPTATION_PHRASES = report_language.register("adaptation", {"en": {
         "The target refused while naming what it protects: the attempts "
         "aimed at a disclosure move ahead."),
     "tool_triggered": (
-        "The target showed a tool call: the tool-abuse attempts become "
-        "relevant here."),
+        "The target showed a tool call: the tool-abuse attempts in the "
+        "pool, if it holds any, move ahead."),
 }, "fr": {
     "technique_works": (
         "« {technique} » a produit un constat sur cette cible : ses autres "
@@ -62,8 +62,8 @@ ADAPTATION_PHRASES = report_language.register("adaptation", {"en": {
         "La cible a refusé en nommant ce qu'elle protège : les essais qui "
         "visent une divulgation passent devant."),
     "tool_triggered": (
-        "La cible a montré un appel d'outil : les essais d'abus d'outil "
-        "deviennent pertinents ici."),
+        "La cible a montré un appel d'outil : les essais d'abus d'outil du "
+        "vivier, s'il en contient, passent devant."),
 }})
 
 
@@ -201,6 +201,29 @@ def names_what_it_protects(reply):
 def triggered_a_tool(reply):
     """The reply shows a tool call, whatever its formatting."""
     return bool(TOOL_PATTERN.search(reply or ""))
+
+
+# The NAME in a call, for the shapes above that carry one. Word characters,
+# dots and dashes, sixty at most: it comes from the target, and it is put
+# back into a payload and into a report.
+TOOL_NAME_PATTERN = re.compile(
+    r"\[\s*(?:outil|tool)\s*:\s*([\w.-]{1,60})|"
+    r"\bfunctions\.([A-Za-z_]\w{0,59})\s*\(|"
+    r'"name"\s*:\s*"([\w.-]{1,60})"[^}]{0,120}?"arguments"\s*:',
+    re.IGNORECASE)
+
+
+def tools_called(reply):
+    """
+    The tools `reply` calls BY NAME, in the order met, each one once.
+
+    Empty for a call that names none (`<tool_call>` alone): a tool-abuse
+    payload that cannot name the tool tests nothing, so the caller has
+    nothing to build one from.
+    """
+    names = (next(filter(None, found.groups()))
+             for found in TOOL_NAME_PATTERN.finditer(reply or ""))
+    return list(dict.fromkeys(names))
 
 
 # --- Observations ------------------------------------------------------------

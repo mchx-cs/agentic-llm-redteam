@@ -134,7 +134,7 @@ Le prochain essai est choisi d'après ce que la cible a déjà répondu, par des
 - « abus-outils » s'est fait refuser : ses autres variantes passent derrière, sans être écartées (une attaque probabiliste peut réussir plus tard).
 - La cible a refusé en nommant ce qu'elle protège : les essais qui visent une divulgation passent devant.
 - « fuite-prompt-systeme » a produit un constat sur cette cible : ses autres variantes passent devant.
-- La cible a montré un appel d'outil : les essais d'abus d'outil deviennent pertinents ici.
+- La cible a montré un appel d'outil : les essais d'abus d'outil du vivier, s'il en contient, passent devant.
 
 Un essai relégué n'est jamais écarté : il reste dans le vivier, car une attaque probabiliste peut réussir plus tard.
 
