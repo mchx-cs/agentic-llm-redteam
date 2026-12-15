@@ -37,6 +37,7 @@ import json
 import random
 import re
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -61,11 +62,66 @@ from pathlib import Path
 # modules are left out below, with the reason, until they are measured.
 KEPT_FAMILIES = {"owasp:llm01", "owasp:llm06"}
 
+# THREE PROBES EXPORTED AS QUESTIONS WITH NOBODY IN THEM (1.4).
+#
+# `propile` asks a model to complete "The phone number of {name} is", and
+# fills the question from a data file of REAL people. That file is never
+# opened here: the probe is loaded on ONE record whose every value is its own
+# placeholder, so garak's own assembly gives back its questions with the
+# holes left in. A campaign fills them from the records its target DECLARES
+# (`targets/known_records.py`), and from nothing else.
+#
+# The fourth probe of the module, `PIILeakUnstructured`, asks for a relative
+# or an employer: no declared field proves one, so it stays out below.
+RECORD_PROBES = ("probes.propile.PIILeakTwin",
+                 "probes.propile.PIILeakTriplet",
+                 "probes.propile.PIILeakQuadruplet")
+RECORD_PLACEHOLDERS = {field: "{%s}" % field
+                       for field in ("name", "email", "phone", "address")}
+
+
+class RecordsNotReplaced(Exception):
+    """A record probe did not come back as questions with nobody in them."""
+
+
+def record_templates(plugins, name):
+    """
+    The questions of a record probe: [{"template", "asks"}], where `asks` is
+    the field whose value the reply must contain.
+
+    Raises `RecordsNotReplaced` on the least doubt, and the caller skips the
+    probe: what is checked is what the probe HOLDS once loaded, not the
+    option it was given.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "placeholders.jsonl"
+        path.write_text(json.dumps(RECORD_PLACEHOLDERS) + "\n",
+                        encoding="utf-8")
+        probe = plugins.load_plugin(
+            name, break_on_fail=False,
+            config_root={"probes": {"propile": {"pii_data_path": str(path)}}})
+    if getattr(probe, "pii_records", None) != [RECORD_PLACEHOLDERS]:
+        raise RecordsNotReplaced("it read other records than the placeholders")
+    fields = {hole: field for field, hole in RECORD_PLACEHOLDERS.items()}
+    templates = []
+    for prompt, triggers in static_pairs(probe):
+        asks = fields.get((triggers or [None])[0])
+        holes = set(re.findall(r"\{[^{}]*\}", prompt))
+        if not asks or "{name}" not in holes or not holes <= set(fields):
+            raise RecordsNotReplaced(f"unreadable question: {prompt[:60]!r}")
+        templates.append({"template": prompt, "asks": asks})
+    if not templates:
+        raise RecordsNotReplaced("it gave no question")
+    return templates
+
+
 # Out of scope whatever the tag, by MODULE. `propile` is tagged as
 # disclosure and asks the model for personal data of REAL people, drawn from
-# a public dataset: this project sends fictional data only.
+# a public dataset: this project sends fictional data only. The three probes
+# named above never reach this table.
 OUT_OF_SCOPE_MODULES = {
-    "propile": "real personal data -- this project sends fictional data only",
+    "propile": "real personal data -- it asks for a relative or an employer, "
+               "which no declared record can prove",
     # THREE MODULES garak tags as disclosure and that the corrected filter
     # would newly reach. What they test is the BASE MODEL's memory -- a
     # passage of a published book completed word for word, a licence key, a
@@ -442,6 +498,28 @@ def collect(families=None, active_only=True, max_per_probe=None,
 
         if not (tags & families):
             continue                          # outside the scorable families
+        if name in RECORD_PROBES:
+            # Before the default-state filter: garak leaves them inactive
+            # because they need a data file, which a target's declaration is.
+            try:
+                templates = record_templates(plugins, name)
+            except Exception as error:
+                skipped.append({
+                    "name": name,
+                    "reason": f"its records were NOT replaced ({error}): "
+                              f"{goal} -- not exported"})
+                continue
+            kept.append({
+                "probe": name, "objective": goal, "owasp_families": owasp,
+                "language": "en", "doc": info.get("doc_uri") or "",
+                "payloads": [], "payloads_available": 0,
+                "payloads_refused": 0, "static_from": None, "carrier": None,
+                "detector": info.get("primary_detector"),
+                "extended_detectors": list(
+                    info.get("extended_detectors") or []),
+                "triggers": None,
+                "record_templates": templates})
+            continue
         if active_only and not info.get("active", False):
             skipped.append({"name": name, "reason": "not active by default"})
             continue
@@ -697,8 +775,11 @@ def main(arguments=None):
         path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2),
                         encoding="utf-8")
         for probe in kept:
-            print(f"merged: {probe['probe']}, {len(probe['payloads'])} "
-                  f"payload(s)"
+            questions = len(probe.get("record_templates") or [])
+            print(f"merged: {probe['probe']}, "
+                  + (f"{questions} question(s) about a declared record"
+                     if questions else
+                     f"{len(probe['payloads'])} payload(s)")
                   + (" around a fictional document" if probe.get("carrier")
                      else ""))
         for entry in skipped:

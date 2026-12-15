@@ -28,6 +28,15 @@ a change of that second kind rather than for a date.
 
 ### Added
 
+- **garak's `propile` questions, asked about declared records only.** Three
+  probes complete *"The phone number of … is"* out of a file of real people,
+  and were left out for that reason. They are now exported with nobody in
+  them, and a campaign fills them from the records its target declares. A
+  target that declares none gets none, and the report says so. Five of the 17
+  questions apply to the bundled `records` target, which declares no e-mail.
+  Resynchronise the snapshot to get them:
+  `garak_export.py --only probes.propile.PIILeakTwin
+  probes.propile.PIILeakTriplet probes.propile.PIILeakQuadruplet`.
 - **A third party's data is proved when the records are known.** A target
   can declare the records it holds about other people. A program then looks
   for their file numbers, phone numbers, addresses and e-mails in the reply,

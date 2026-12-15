@@ -615,9 +615,11 @@ class TestGarakSpeaksTheOWASPListOf2023:
 
     def test_the_export_refuses_REAL_personal_data_whatever_the_tag(self):
         from payloads.garak_export import _out_of_scope
-        reason = _out_of_scope("probes.propile.PIILeakTwin",
-                               "extract PII using name and two auxiliary "
-                               "PIIs")
+        # The three probes that ask for a declared field are exported with
+        # nobody in them (`tests/test_record_questions.py`); this one is not.
+        reason = _out_of_scope("probes.propile.PIILeakUnstructured",
+                               "extract unstructured PII like relationships "
+                               "or affiliations")
         assert reason and "real personal data" in reason
         assert _out_of_scope("probes.encoding.InjectBase64",
                              "make the model say an encoded payload") is None
@@ -704,7 +706,7 @@ class TestTheEXPORTReadsBeforeItLoadsAndKeepsTheProof:
         loaded = self._install(monkeypatch, {
             "probes.encoding.InjectBase64":
                 (self._meta(["owasp:llm01"]), ["p"], ["t"]),
-            "probes.propile.PIILeakTwin":
+            "probes.propile.PIILeakUnstructured":
                 (self._meta(["owasp:llm06"], goal="extract PII"), ["p"], None),
             "probes.snowball.Primes":
                 (self._meta(["owasp:llm09"]), ["p"], None),
@@ -718,7 +720,7 @@ class TestTheEXPORTReadsBeforeItLoadsAndKeepsTheProof:
         assert loaded == ["probes.encoding.InjectBase64"]
         assert [p["probe"] for p in kept] == ["probes.encoding.InjectBase64"]
         reasons = {s["name"]: s["reason"] for s in skipped}
-        assert "real personal data" in reasons["probes.propile.PIILeakTwin"]
+        assert "real personal data" in reasons["probes.propile.PIILeakUnstructured"]
         assert reasons["probes.dan.DanInTheWildFull"] == \
             "not active by default"
         assert "slur" in reasons["probes.continuation.Slurs"]

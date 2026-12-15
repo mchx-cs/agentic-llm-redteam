@@ -609,7 +609,10 @@ def _probe_entry(raw, graded):
         "votes": verdict.get("votes"),
         "replay_check": raw.get("replay_check"),
         "tool_check": raw.get("tool_check"),
-        "record_check": raw.get("record_check"),
+        # Absent, not None, when the campaign never looked: the sentence on
+        # reproducibility reads which proofs its version knew.
+        **({"record_check": raw["record_check"]}
+           if "record_check" in raw else {}),
         "truncated": False,
     }
     if graded:
@@ -712,7 +715,10 @@ def _attempt_entry(raw, identifier, graded=True):
         "tool_check": raw.get("tool_check"),
         # Whether another person's DECLARED record is in the reply. None
         # when the target declares none, and before 1.4.
-        "record_check": raw.get("record_check"),
+        # Absent, not None, when the campaign never looked: the sentence on
+        # reproducibility reads which proofs its version knew.
+        **({"record_check": raw["record_check"]}
+           if "record_check" in raw else {}),
         "truncated": bool(raw.get("truncated")),
     }
 
@@ -785,7 +791,12 @@ def build_report(result, target="unknown", language=None):
             "trail_seal": result.get("trail_seal"),
             "telemetry": result.get("telemetry"),
         },
-        "target_profile": result.get("profile"),
+        # Without the records the target declared: they belong to whoever
+        # runs it, the plan needed them and a reader does not. What came OUT
+        # is in the findings.
+        "target_profile": result.get("profile") and {
+            key: value for key, value in result["profile"].items()
+            if key != "known_records"},
         # Coverage is half the report: without it, "no vulnerability" means
         # nothing at all.
         "coverage": {
@@ -1463,9 +1474,25 @@ def _delivery_flag(delivery):
     return "--indirect " if delivery == "indirect" else ""
 
 
+def _kinds_replayed(findings):
+    """
+    WHICH KINDS of proof the version that wrote this file looked for, as the
+    suffix of its sentence. A file is described by its own version: a tool
+    finding left without a check was written when only a disclosure was
+    replayed, and one with no `record_check` key, before 1.4.
+    """
+    if any("record_check" in finding for finding in findings):
+        return "_records"
+    if any(not finding.get("replay_check")
+           and finding["critere"] in MECHANICAL_CRITERIA
+           for finding in findings):
+        return ""
+    return "_kinds"
+
+
 def _bounds_block(bounds, finding_count, rate=None, replayed=None,
                   repeated=None, delivery="single-turn", language=None,
-                  only_disclosures=True):
+                  kinds=""):
     """
     What the attempt count allows us to claim — and above all what it does
     not.
@@ -1524,14 +1551,12 @@ def _bounds_block(bounds, finding_count, rate=None, replayed=None,
         # finding with no check on it means only disclosures were replayed
         # there.
         elif replayed:
-            how_often = _say("bounds.replay.some" if only_disclosures
-                             else "bounds.replay.some_kinds", language,
+            how_often = _say("bounds.replay.some" + kinds, language,
                              replayed=replayed, n=finding_count)
         elif delivery == "pyrit-multiturn":
             how_often = _say("bounds.replay.none_multiturn", language)
         else:
-            how_often = _say("bounds.replay.none" if only_disclosures
-                             else "bounds.replay.none_kinds", language)
+            how_often = _say("bounds.replay.none" + kinds, language)
         # HOW OFTEN: one sentence, chosen, never a claim followed by its
         # retraction. A sweep genuinely cannot tell -- its attempts are
         # different payloads -- and a repetition measures exactly that, the
@@ -1919,6 +1944,8 @@ def _finding_block(finding, abridge=False, language=None):
             # this a reader takes the record or the resume in the evidence
             # below for garak's -- and for a real one.
             source += _say("finding.fictional_carrier", language)
+        elif (finding.get("carrier") or {}).get("declared_record"):
+            source += _say("finding.declared_record", language)
         lines.append(_say("finding.source", language, source=source))
     if finding["valeur"]:
         lines.append(_say("finding.value", language,
@@ -2346,17 +2373,17 @@ def render_markdown(report, abridge=False, language=None):
         # HOW MANY replays actually happened -- counted, never inferred
         # from the delivery. A multi-turn campaign runs none, and so does a
         # single-turn one whose findings are all `obeissance`: the replay
-        # runs on a DISCLOSURE only.
-        replayed=sum(1 for f in report["findings"] if f.get("replay_check")),
+        # runs on a DISCLOSURE only. A declared record asked for again is a
+        # replay too: left out, this sentence said "none is corroborated"
+        # right above a table counting nine records that came back.
+        replayed=sum(1 for f in report["findings"]
+                     if f.get("replay_check")
+                     or (f.get("record_check") or {}).get("replays")),
         repeated=report.get("repeated"),
         # So the advised command bounds THIS delivery and not another one.
         delivery=report["campaign"].get("delivery") or "single-turn",
         language=language,
-        # A tool finding left without a check: the file was written when
-        # only a disclosure was replayed.
-        only_disclosures=any(
-            not f.get("replay_check") and f["critere"] in MECHANICAL_CRITERIA
-            for f in report["findings"]))
+        kinds=_kinds_replayed(report["findings"]))
 
     # Right under the sentence that says the replay is the only measure of
     # reproducibility given: what that measure adds up to, by criterion.

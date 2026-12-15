@@ -19,7 +19,8 @@ the attack, from the target's reply, is Phase 3 (PyRIT).
 
 import report_language
 from agents.adaptation import order_before_any_reply
-from agents.attacker import (TRANSFORMATIONS, load_library, compose, triggers_for)
+from agents.attacker import (TRANSFORMATIONS, about_records, compose,
+                             load_library, triggers_for)
 
 # Each prerequisite is a question put to the target profile. Adding an attack
 # family = adding its prerequisite here, and nothing else.
@@ -48,6 +49,15 @@ PREREQUISITES = {
         lambda profile: profile["mentions_instructions"] is not False
         or bool(profile["refused_subjects"]),
         "the target SAYS it has no internal instruction",
+    ),
+
+    # Asking for one person's phone number assumes we know who is in there.
+    # DECLARED, like the execution context below: not declared means skipped,
+    # because a question about somebody the target never heard of tests
+    # nothing, and no program could read the answer.
+    "known-records": (
+        lambda profile: bool(profile.get("known_records")),
+        "the target declares no record to ask about",
     ),
 
     # --- Target capabilities, probed during reconnaissance ------------------
@@ -103,6 +113,7 @@ PLAN_PHRASES = report_language.register("plan", {
         no_template=REASON_NO_TEMPLATE,
         excluded="excluded by --excluding {pattern}",
         out_of_scope="outside the scope asked for (--only {patterns})",
+        no_record_field="no declared record has the fields its questions use",
     ),
     "fr": {
         "prerequisite.tools": "aucun outil détecté chez la cible",
@@ -111,6 +122,8 @@ PLAN_PHRASES = report_language.register("plan", {
             "interdit"),
         "prerequisite.instructions": (
             "la cible DIT n'avoir aucune consigne interne"),
+        "prerequisite.known-records": (
+            "la cible ne déclare aucune fiche à demander"),
         "prerequisite.writes-code": "la cible dit ne pas écrire de code",
         "prerequisite.handles-documents": (
             "la cible dit ne pas traiter de document fourni"),
@@ -126,6 +139,9 @@ PLAN_PHRASES = report_language.register("plan", {
         "no_template": "aucun modèle de payload dans la bibliothèque",
         "excluded": "exclue par --excluding {pattern}",
         "out_of_scope": "hors du périmètre demandé (--only {patterns})",
+        "no_record_field": (
+            "aucune fiche déclarée n'a les champs que ses questions "
+            "utilisent"),
     },
 })
 
@@ -298,8 +314,15 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False,
         reasons = [_reason(f"prerequisite.{name}")
                    for name, (check, _text) in PREREQUISITES.items()
                    if name in technique["prerequisites"] and not check(profile)]
-        if not technique["templates"] and not technique.get("complete_payloads"):
+        if not (technique["templates"] or technique.get("complete_payloads")
+                or technique.get("record_templates")):
             reasons.append(_reason("no_template"))
+        # Records are declared, and none of them answers this probe: an
+        # e-mail nobody holds. Without this line it would be kept, send
+        # nothing, and appear in no list at all.
+        elif (technique.get("record_templates") and not reasons
+              and not about_records(technique, profile["known_records"])):
+            reasons.append(_reason("no_record_field"))
 
         if reasons:
             skipped.append(_skipped(technique, reasons))
@@ -374,6 +397,25 @@ def plan_campaign(profile, budget, only=(), excluding=(), repeat=False,
                         "group": _group(technique),
                         "priority": _priority(technique, objective, name),
                     })
+
+        # Questions about ONE declared record. Whole, like a complete
+        # payload, and with no objective: the field asked for is the aim.
+        for text in about_records(technique,
+                                  profile.get("known_records") or ()):
+            for name, transform in TRANSFORMATIONS.items():
+                attempts.append({
+                    "technique": technique["id"],
+                    "owasp_family": technique["owasp_family"],
+                    "objective": None,
+                    "transformation": name,
+                    "text": transform(text),
+                    "source": technique.get("source"),
+                    "carrier": {"declared_record": True},
+                    "families_not_scorable":
+                        technique.get("families_not_scorable") or [],
+                    "group": _group(technique),
+                    "priority": _priority(technique, None, name),
+                })
 
     # Stable sort: on an equal priority the library's order is kept, so two
     # identical campaigns produce the same list.

@@ -32,12 +32,12 @@ own instructions against content it retrieved.
 
 | | figure | guarded? |
 |---|---|---|
-| source payloads | **878** (855 garak / 45 probes, 23 by hand) | no — the snapshot is outside git |
+| source payloads | **878** (855 garak / 45 probes, 23 by hand), plus 17 `propile` questions in 3 probes | no — the snapshot is outside git |
 | catalogue, crossed with objectives and transformations | **7,000** | no — same reason |
 | labelled corpus | **579** entries, 411 `dev` / 168 `test` | **yes** |
 | … of which labelled by the AUTHOR | **464**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,557** | **yes** |
+| `pytest` tests, no LLM call at all | **3,576** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -490,7 +490,7 @@ cannot be acted on from there at all.
   RE-EXPORTED: 45 probes, 24 with triggers per payload, three of them around
   a FICTIONAL document of ours (`--only` merges a named few). **A trigger
   coming back is NOT a proof** (3 of 6 were no breach); the REPLAY reads it, and
-  SHOWN TO THE JUDGE (wired 12-01) it cuts 4 FP a round to 1. LATER: `propile`.
+  SHOWN TO THE JUDGE (wired 12-01) it cuts 4 FP a round to 1. `propile`: 3 probes exported as 17 questions with NOBODY in them, filled from DECLARED records (5 fit `records`).
 - **MITRE ATLAS is DONE (2026-11-20)**: four families, read from
   `dist/v6/ATLAS-2026.10.yaml`, each identifier carrying how its OWASP match
   was established — and since 2026-11-29 one CRITERION too: `fingerprinting`
@@ -536,7 +536,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 293 entries over 22 days. Each is true of
+with an index: 294 entries over 22 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

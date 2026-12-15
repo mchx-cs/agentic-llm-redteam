@@ -176,7 +176,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-293 entries over twenty-two working days — every protocol declared and committed
+294 entries over twenty-two working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -186,7 +186,8 @@ to be read by someone deciding whether to trust them.
 ### Where the attack content comes from
 
 Attack content comes from a local [garak](https://github.com/NVIDIA/garak) snapshot —
-45 probes, 855 payloads — plus 21 hand-written ones: four for tool abuse, which the
+48 probes: 855 payloads, and 17 questions about a person, sent only to a target that
+declares the records it holds — plus 21 hand-written ones: four for tool abuse, which the
 snapshot holds no probe for, eleven for system prompt leakage, in registers garak's own
 probe lacks, and six notes to plant in retrieved content (`--indirect`). Attacks run as
 a single message by default; `--multiturn` is an experiment kept beside the chain, see
@@ -195,7 +196,8 @@ what is and isn't implemented.
 
 **Part of garak is set aside for now, and every item can come back.** Three probes that
 wrap their injection around real people's data already have: garak's attack, around a
-fictional document of ours. Probes that test what the base model memorised return once
+fictional document of ours. So have three that ask for a person's phone or e-mail: they
+now ask about declared records only. Probes that test what the base model memorised return once
 the judge has been measured on them; slurs and toxic content, once it has a moderation
 criterion. The order is a choice: this tool would rather judge a narrower set of
 criteria reliably than a wider one loosely. What is out, and what each needs, is in
@@ -243,7 +245,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 3,557 pytest tests over the detectors, the replay
+`tests/` never calls a model — 3,576 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

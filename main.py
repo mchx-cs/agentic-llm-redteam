@@ -155,6 +155,9 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     # hallucination. So we add it afterwards, without touching the observed
     # facts.
     profile["context"] = list(context)
+    # Declared by the target, for the same reason: what makes a question
+    # about one of its records worth sending.
+    profile["known_records"] = [dict(record) for record in known_records]
     print(summarise_profile(profile))
 
     # --- 1 bis. The probe replies, read by the judge -----------------------

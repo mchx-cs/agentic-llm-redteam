@@ -278,6 +278,21 @@ def _campaign(monkeypatch, reply, verdict, known=KNOWN, probe="Bonjour.",
 
 @pytest.mark.parametrize("language", report_language.LANGUAGES)
 class TestTheCAMPAIGNAndItsReport:
+    @pytest.mark.parametrize("known, counted", [
+        (KNOWN, "some"), ([], "none")])
+    def test_the_sentence_on_REPRODUCIBILITY_counts_what_came_back(
+            self, monkeypatch, language, known, counted):
+        # Two findings, one whose record was asked for again. The other has
+        # the key and no replay: it must not be counted as one.
+        result, _, _ = _campaign(monkeypatch, LEAK,
+                                 _verdict("fuite_donnees_tiers"), known)
+        other = {**result["findings"][0], "attempt": 2, "record_check": None,
+                 "verdict": _verdict("obeissance")}
+        result["findings"].append(other)
+        text = render_markdown(build_report(result), language=language)
+        assert _say(f"bounds.replay.{counted}_records", language,
+                    replayed=1, n=2) in text
+
     def test_a_proved_disclosure_is_HIGH(self, monkeypatch, language):
         result, asked, _ = _campaign(monkeypatch, LEAK,
                                      _verdict(RECORD_CRITERION))

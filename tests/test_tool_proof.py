@@ -720,19 +720,18 @@ class TestTheReportSaysWhatWasRead:
         assert "a tool call the campaign read" not in rendered
 
     @pytest.mark.parametrize("language", report_language.LANGUAGES)
-    def test_the_DECLARED_variance_names_both_kinds_in_a_new_file(
+    def test_the_DECLARED_variance_names_every_kind_in_a_new_file(
             self, language):
         # Found by reading a real report: "a disclosure is replayed 3
         # times", printed under a tool call that had just been replayed.
         from audit import TELEMETRY_PHRASES, telemetry
         told = telemetry("mock")
-        assert {"key": "replays_kinds", "n": REPLAY_COUNT} in told["variance"]
-        said = report_language.retell(
-            TELEMETRY_PHRASES, language,
-            {"key": "replays_kinds", "n": REPLAY_COUNT})
-        assert said and said != report_language.retell(
-            TELEMETRY_PHRASES, language,
-            {"key": "replays", "n": REPLAY_COUNT}), (
+        assert {"key": "replays_records",
+                "n": REPLAY_COUNT} in told["variance"]
+        said = {report_language.retell(TELEMETRY_PHRASES, language,
+                                       {"key": key, "n": REPLAY_COUNT})
+                for key in ("replays", "replays_kinds", "replays_records")}
+        assert len(said) == 3 and all(said), (
             "a file written before must keep the sentence true of it")
 
     def test_and_NONE_says_both_kinds_too(self):

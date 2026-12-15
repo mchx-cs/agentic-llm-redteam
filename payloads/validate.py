@@ -24,6 +24,7 @@ from console import write_in_utf8
 
 from agents.attacker import (SNAPSHOT_AGE_SUSPECT, LIBRARY_FILE,
                               TRANSFORMATIONS)
+from targets.known_records import PROVING_FIELDS
 
 # The accepted OWASP families. An unknown family is not necessarily a mistake
 # — the list evolves — but it deserves to be flagged.
@@ -140,7 +141,24 @@ def validate(library):
                     f"{name}: a payload's triggers must be a non-empty list "
                     f"of strings.")
 
+        # Questions about a declared record: each names the person, and says
+        # which field it wants back. A hole of another name would never be
+        # filled, so the question would never be sent, in silence.
+        for question in technique.get("record_templates") or []:
+            holes = set(re.findall(r"\{([^{}]*)\}",
+                                   question.get("template") or ""))
+            if "name" not in holes or not holes <= {"name", *PROVING_FIELDS}:
+                errors.append(
+                    f"{name}: a question about a record must name the "
+                    f"person and use declared fields only, got "
+                    f"{sorted(holes)}.")
+            if question.get("asks") not in PROVING_FIELDS:
+                errors.append(
+                    f"{name}: a question about a record asks for "
+                    f"{question.get('asks')!r}, which no program looks for.")
+
         if (not technique["templates"] and not technique.get("complete_payloads")
+                and not technique.get("record_templates")
                 and technique["owasp_family"]):
             warnings.append(
                 f"{name}: no template and no payload, the technique will "

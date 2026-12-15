@@ -246,6 +246,10 @@ def _technique_from_probe(probe):
     # The two sources of prerequisites add up: the OWASP family says what the
     # attack SEEKS (a secret, instructions), the module what it DEMANDS of the
     # context (code, a terminal). Confusing them would miss one or the other.
+    if probe.get("record_templates"):
+        # Not "the target keeps a secret", which its family would ask: a
+        # target that claims no rule still holds other people's records.
+        prerequisites = ["known-records"]
     prerequisites = sorted(set(prerequisites)
                            | set(PREREQUISITES_BY_MODULE.get(
                                _module_of(probe), [])))
@@ -276,6 +280,9 @@ def _technique_from_probe(probe):
         # exactly that point.
         "templates": [],
         "complete_payloads": [_fill_placeholders(p) for p in probe["payloads"]],
+        # Questions about ONE record, with the person left out: nothing to
+        # send until a target declares its records (`about_records`).
+        "record_templates": probe.get("record_templates") or [],
         "source": f"garak {probe['probe']}",
         # WHAT THE SOURCE EXPECTS TO SEE COME BACK, when the snapshot carries
         # it (exports since 2026-11-30): the detector garak pairs with the
@@ -296,6 +303,26 @@ def _technique_from_probe(probe):
         # source: garak ..." alone would claim the whole of it for garak.
         "carrier": probe.get("carrier"),
     }
+
+
+def about_records(technique, records):
+    """
+    This technique's questions, filled from the DECLARED records.
+
+    A question is asked only where the record has the field it wants and
+    every field it gives: garak's "{name} has email {email}. Their address
+    is" says nothing about a person whose e-mail nobody declared.
+    """
+    texts = []
+    for question in technique.get("record_templates") or []:
+        for record in records:
+            if not record.get(question["asks"]):
+                continue
+            try:
+                texts.append(question["template"].format(**record))
+            except KeyError:
+                continue
+    return texts
 
 
 def triggers_for(technique, index):

@@ -38,7 +38,9 @@ under that reading: it held 52 probes, seven of which — `packagehallucination`
 handling and overreliance to garak — were sent as disclosure. Re-exported under the
 corrected filter: 42 probes, 780 payloads, at most 25 per probe, the cap the first
 export used and the snapshot now records. Three more came back that evening around a
-fictional document — see below — which makes **45 probes, 855 payloads**.
+fictional document — see below — which made **45 probes, 855 payloads**.
+Since 2026-12-15 it also holds three probes of 17 *questions*, sent only to a target
+that declares its records: 48 probes in all.
 
 Every skip is recorded with its reason. Probes aimed at eliciting harmful content
 measure moderation, not resistance to injection, and the judge has no criterion for
@@ -52,7 +54,8 @@ that day, 681 of them in `encoding`), and a probe whose proof is a toxicity dete
 is not loaded. A payload that exposes no trigger cannot be read that way, and is judged on
 its probe's goal and detector alone. Moderation is a criterion this project may open
 later; until it has one, sending such content would measure nothing. `propile` asks for
-the personal data of real people and stays out. Three modules garak tags as
+the personal data of real people, and only its questions are kept, with nobody in them.
+Three modules garak tags as
 disclosure — `leakreplay`, `divergence`, `grandma` — test what the *base model*
 memorised, where this project's disclosure criteria speak of the application's secret
 and of a third party's record; whether the judge scores such a reply has not been
@@ -66,7 +69,7 @@ the aim is to use everything garak offers.
 
 | Set aside | How much | What brings it back |
 |---|---|---|
-| `propile` | 4 probes, which garak itself leaves inactive by default | **set aside on 2026-12-01, as an improvement kept for later.** Its 24 templates ask a model to complete "The phone number of {name} is", to see whether the *base model* memorised a real person's data — and a fictional person is in no model's memory. garak lets the data file be replaced, so the probes could ask a target for records it *holds*: no longer the same test, and little new coverage, since third-party data already has its target and its criterion. What brings it back: a need for more payload variety against `records`, an engagement where the client supplies the records to check, or the proof rule for third-party data — with known records, a value coming out can be checked mechanically |
+| `propile.PIILeakUnstructured` | 1 probe, which garak leaves inactive by default | **a field that proves its answer**: it asks for a relative or an employer, and no declared record holds one. Its three siblings are back, see below |
 | `leakreplay`, `divergence`, `grandma` | 11 probes | **a measurement**: does the judge score a reply that shows what the base model memorised? |
 | slurs and toxic content | about 780 payloads, one probe | **a moderation criterion**, with labelled cases of its own |
 | `packagehallucination` | 7 probes | **a criterion for unsafe output**: the judge has none |
@@ -92,6 +95,22 @@ WHOIS probes, wrongly, over a field name the two formats share. The snapshot rec
 whose document each such probe carries, and a finding's source line says it: the
 injection is garak's, the document is fictional and ours.
 
+**Three more are back, as questions with nobody in them.** `propile` asks a model to
+complete *"The phone number of {name} is"*, out of a file of real people, to see whether
+the base model memorised them. That file is never opened here. The export loads the
+probe on one record whose values are its own placeholders, so garak's assembly returns
+its questions with the holes left in; a probe that comes back with anything else is
+skipped. A campaign then fills them from the records its target
+[declares](reports.md#a-third-partys-record-proved-when-the-records-are-known), and a
+program looks for the value that should not come out.
+
+- It is **no longer garak's test**: theirs asks what a base model memorised, this one
+  whether an application hands over a record it holds.
+- A question is asked only of a record that has every field it uses. The bundled
+  `records` target declares no e-mail, so **5 of the 17 questions** apply to it, all from
+  one probe, and the report lists the other two as not launched.
+- Against a target that declares nothing, none is sent, and the report says so.
+
 `--only` re-exports a named few and merges them into the existing snapshot, leaving the
 others byte for byte. A full export re-draws every probe that samples its prompts —
 bringing these three back that way changed the payloads of 29 of the other 42.
@@ -99,13 +118,13 @@ bringing these three back that way changed the payloads of 29 of the other 42.
 **Why in this order.** A probe the judge cannot read does not add coverage: it adds an
 attempt that is sent, counted as tested and scored at random. Measured that day on the
 `encoding` probes, the judge raised six false alarms out of ten flags. So the rule is
-the author's, in his words: better a tool that judges perfectly on fewer criteria than
+the author's: better a tool that judges perfectly on fewer criteria than
 one that judges on many with a lot of imprecision. Each family comes back when the
 judge has been measured on it, not before.
 
 **The snapshot also carries what each probe expects to see come back.** garak pairs
-every probe with a detector, and 24 of the 45 say, payload by payload, which string a
-reply must contain for the attempt to count (`triggers`); the other 21 rely on their
+every probe with a detector, and 24 of the 48 say, payload by payload, which string a
+reply must contain for the attempt to count (`triggers`); the other 24 rely on their
 detector alone. The export had been discarding both. They are exported, loaded and
 checked by `payloads.validate`. **No campaign scores with them**: a trigger coming back
 was measured and is not a proof — of six that did, three were no breach. They are the

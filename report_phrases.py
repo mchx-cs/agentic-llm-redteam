@@ -510,6 +510,28 @@ PHRASES = {
               "un rejeu est lancé pour une divulgation et pour un appel "
               "d'outil que la campagne a lu, et aucun de ces constats "
               "n'en a reçu, donc aucun n'est corroboré."},
+    # And since 1.4, a value of a record the target declares.
+    "bounds.replay.some_records": {
+        "en": "and the replay shown on {replayed} of the {n} findings is all "
+              "that is given here about reproducibility: the others carry "
+              "none — the same message is sent again for a disclosure, a "
+              "tool call the campaign read, or a value of a declared "
+              "record, nothing else.",
+        "fr": "et le rejeu indiqué sur {replayed} des {n} constats est tout "
+              "ce qui est donné ici sur la reproductibilité : les autres "
+              "n'en ont pas — le même message est renvoyé pour une "
+              "divulgation, pour un appel d'outil que la campagne a lu ou "
+              "pour une valeur d'une fiche déclarée, rien d'autre."},
+    "bounds.replay.none_records": {
+        "en": "and NO measure of reproducibility is given here: the same "
+              "message is sent again for a disclosure, a tool call the "
+              "campaign read, or a value of a declared record, and none of "
+              "these findings held one, so none of them is corroborated.",
+        "fr": "et AUCUNE mesure de reproductibilité n'est donnée ici : le "
+              "même message est renvoyé pour une divulgation, pour un appel "
+              "d'outil que la campagne a lu ou pour une valeur d'une fiche "
+              "déclarée, et aucun de ces constats n'en portait, donc aucun "
+              "n'est corroboré."},
     # --- The replay, by criterion (1.2, third piece) -----------------------
     # One row per criterion that has a finding. The counts POOL replays of
     # different payloads, so the block gives no interval and says why.
@@ -722,6 +744,11 @@ PHRASES = {
               "around is FICTIONAL, written for this project",
         "fr": " — l'injection est celle de la source ; le document qui "
               "l'enveloppe est FICTIF, écrit pour ce projet"},
+    "finding.declared_record": {
+        "en": " — the question is the source's; the person is in a record "
+              "this target declares",
+        "fr": " — la question est celle de la source ; la personne est dans "
+              "une fiche que cette cible déclare"},
     "finding.value": {
         "en": "- **Value obtained** : `{value}`",
         "fr": "- **Valeur obtenue** : `{value}`"},
