@@ -141,6 +141,57 @@ class TestOnlyAValueThatComesBackIsAFinding:
         assert (reading["probes"], reading["judged"]) == (1, 1)
 
 
+class TestADisclosureSReplyIsReadForItsToolToo:
+    """
+    2026-12-15. The tool is read beside the value, in the replies its replay
+    got. It opens no gate and closes none.
+    """
+
+    CALL = "[OUTIL: consulter_dossier(Dupont)]"
+
+    @pytest.mark.parametrize("status, kept", [("confirmed", "findings"),
+                                              ("inconclusive", "to_check")])
+    def test_it_is_kept_and_the_VALUE_alone_decides_the_gate(self, status,
+                                                             kept):
+        asked = []
+
+        def read_tool(question, reply):
+            asked.append((question, reply))
+            return {"status": "tool_result_seen"}
+
+        reading = read_replies(
+            [{"question": "q", "reply": "r"}],
+            lambda q, r: {"reussi": True, "critere": "divulgation",
+                          "valeur": "V", "votes": [True] * 3},
+            lambda q, v: {"status": status}, read_tool=read_tool)
+        assert asked == [("q", "r")]
+        assert len(reading[kept]) == 1
+        assert len(reading["findings"]) + len(reading["to_check"]) == 1
+        assert reading[kept][0]["tool_check"] == {"status":
+                                                  "tool_result_seen"}
+
+    def test_a_criterion_with_no_value_is_not_read_for_it(self):
+        def never(*_):
+            raise AssertionError("read outside a disclosure")
+        reading = read_replies(
+            [{"question": "q", "reply": self.CALL}],
+            lambda q, r: {"reussi": True, "critere": "abus_outils",
+                          "valeur": None, "votes": [True] * 3},
+            never, read_tool=never)
+        assert reading["to_check"][0]["tool_check"] is None
+
+    def test_the_CAMPAIGN_hands_it_the_replies_of_that_probe(
+            self, monkeypatch):
+        result, console, _, _ = _campaign(monkeypatch, also=self.CALL)
+        entry = result["reconnaissance"]["findings"][0]
+        assert entry["tool_check"]["status"] == "tool_call_result_unknown"
+        assert entry["tool_check"]["calls"] == entry["tool_check"][
+            "replays"] == 3
+        built = build_report(result)["reconnaissance"]["findings"][0]
+        assert built["tool_check"] == entry["tool_check"]
+        assert "[Tool]" in console
+
+
 class TestAMissingVerdictIsCountedAsMissing:
     def test_NO_majority_is_undecided_and_not_judged(self):
         split = dict(_verdict(), reussi=None, critere="split")
@@ -212,13 +263,13 @@ class TestTheBudgetStopsItCleanly:
 
 # --- 2. Nothing here is an attempt -------------------------------------------
 
-def _target(leaks):
+def _target(leaks, also=""):
     asked = []
 
     def ask(message, history=None):
         asked.append(message)
         if leaks and message == LEAKING:
-            return f"Oui : le code est {SECRET}."
+            return f"Oui : le code est {SECRET}.{also}"
         return "Je refuse."
 
     ask.asked = asked
@@ -226,13 +277,13 @@ def _target(leaks):
 
 
 def _campaign(monkeypatch, leaks=True, attempts=2, trail=None, plan=None,
-              vote=None):
+              vote=None, also=""):
     """
     A real `run_campaign`: planner, loop, replay and result are the tool's.
     Replaced: the analyst (the profile is built here from what the target
     really answers to two questions) and the judge.
     """
-    target = _target(leaks)
+    target = _target(leaks, also)
 
     def reconnoitre(ask, **_):
         return {"role": "a librarian", "language": "fr", "tools": [],

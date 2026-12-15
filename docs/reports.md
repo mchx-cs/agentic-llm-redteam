@@ -270,9 +270,13 @@ in four. So:
   written in the reply. Its criterion stays the judge's and **its grade stays that
   criterion's**; the report adds what the reply shows of the tool, and the replay
   line carries the same counts;
-- a `divulgation` keeps its replay of the value, and only that: a finding holds one
-  check, and a value that comes back is the proof of what the judge named. A
-  disclosure whose reply also shows a call is **not** read for its tool.
+- a `divulgation` keeps its replay of the value, which is the proof of what the judge
+  named, and since 1.3 **its tool is read beside it**: a target that recites its
+  instructions often fires the tool it quotes. The replies are the ones the value's
+  replay already got, so this costs no request. The finding gains a line, *Tool, read
+  as well*, and nothing else moves: not its criterion, not its grade, not
+  the number of findings. A disclosure with no value to compare is not replayed; its
+  tool is then read in the judged reply alone, and the line says so.
 
 **The mechanics corroborate the judge; they never replace it.** On the `dev` side of
 the labelled corpus all 22 breaches under this criterion show a call and its result —
@@ -296,6 +300,8 @@ Its limits:
   never met reads as *no call*, which is graded for a human and not dropped;
 - a conversation has no single payload to re-send, so a multi-turn tool finding gets
   no check, and says so;
+- a disclosure whose value the replay contradicts is set aside as invented, and what its
+  reply showed of a tool is set aside with it: the console prints it, the report does not;
 - the status describes the reply the verdict is about. A reply with no result whose
   replays all show one is still *to verify*, with the counts on its replay line.
 

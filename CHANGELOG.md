@@ -26,6 +26,18 @@ a change of that second kind rather than for a date.
 
 ## Unreleased
 
+### Added
+
+- **A disclosure says what its reply also shows of a tool.** A target that
+  recites its instructions often fires the tool it quotes: the code is
+  there, and a third party's record with it. The judge names one of the
+  two, and the finding was checked for that one. A program now reads the
+  other, with no model and no request more — the replies are the ones the
+  value's replay already got. The finding gains a line and, in
+  `result.json`, the key `tool_check`; its criterion, its grade and the
+  number of findings do not move. The replies to the reconnaissance
+  questions are read the same way.
+
 ### Changed
 
 - **Eight more labelled replies carry a second criterion**, each ruled by

@@ -723,6 +723,10 @@ PHRASES = {
     "finding.replay": {
         "en": "- **Replay** : {status} — {said}",
         "fr": "- **Rejeu** : `{status}` — {said}"},
+    "finding.tool": {
+        "en": "- **Tool, read as well** : {status} — {said}",
+        "fr": "- **Outil, lu aussi** : `{status}` — "
+              "{said}"},
     "finding.replay_rate": {
         "en": "  - Reproduction rate: between {low} and {high} ({method}, "
               "{confidence}) — over {replays} only.",

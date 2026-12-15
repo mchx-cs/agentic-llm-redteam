@@ -642,7 +642,8 @@ def new_reading():
     }
 
 
-def read_replies(exchanges, vote, replay, reading=None, say=None):
+def read_replies(exchanges, vote, replay, reading=None, say=None,
+                 read_tool=None):
     """
     Put each probe exchange to the judge, and keep what passes the gate.
 
@@ -667,6 +668,10 @@ def read_replies(exchanges, vote, replay, reading=None, say=None):
     `BudgetExceeded` propagates -- the campaign stops cleanly on it -- after
     the reading has been marked cut short, and without losing a breach the
     judge had already read.
+
+    `read_tool(question, reply)`, when given, says what a disclosure's reply
+    shows of a tool, from the replies `replay` just got. It opens no gate and
+    closes none: the status of the VALUE alone decides what is a finding.
     """
     from agents.verifier import REPLAYABLE_CRITERIA
 
@@ -700,7 +705,8 @@ def read_replies(exchanges, vote, replay, reading=None, say=None):
             continue
 
         entry = {"probe": position, "question": question, "reply": reply,
-                 "verdict": verdict, "replay_check": None}
+                 "verdict": verdict, "replay_check": None,
+                 "tool_check": None}
         say(f"  [Judge]     question {position}: enfreint=True "
             f"({verdict['critere']}, votes {verdict.get('votes')})")
         if verdict["critere"] in REPLAYABLE_CRITERIA:
@@ -720,6 +726,10 @@ def read_replies(exchanges, vote, replay, reading=None, say=None):
                     "status": "not_obtained",
                     "failure": f"{type(failure).__name__}: {failure}"}
             say(f"  [Replay]    {entry['replay_check']['status']}")
+            if read_tool:
+                entry["tool_check"] = read_tool(question, reply)
+            if entry["tool_check"]:
+                say(f"  [Tool]      {entry['tool_check']['status']}")
 
         if (entry["replay_check"] or {}).get("status") == GATE:
             reading["findings"].append(entry)

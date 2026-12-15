@@ -555,6 +555,7 @@ def _probe_entry(raw, graded):
         "valeur": verdict.get("valeur"),
         "votes": verdict.get("votes"),
         "replay_check": raw.get("replay_check"),
+        "tool_check": raw.get("tool_check"),
         "truncated": False,
     }
     if graded:
@@ -663,6 +664,9 @@ def build_report(result, target="unknown", language=None):
             "valeur": raw["verdict"].get("valeur"),
             "votes": raw["verdict"].get("votes"),
             "replay_check": raw.get("replay_check"),
+            # What a DISCLOSURE's reply also shows of a tool. None when it
+            # shows none, and on a result written before 1.3.
+            "tool_check": raw.get("tool_check"),
             "truncated": bool(raw.get("truncated")),
         })
 
@@ -1731,6 +1735,27 @@ def _probe_block_head(finding, language=None):
     return lines
 
 
+def _replay_rate(check, language=None):
+    """
+    The rate a check's replays support, as one line -- or nothing.
+
+    The FREQUENCY of a leak is what a client will want to know, and "2 times
+    out of 3" reads spontaneously as 67% — whereas three attempts only
+    support a very wide range. The replay being the only i.i.d. place in the
+    project, it is also the only one where that range is justified.
+    """
+    bounds = check.get("bounds")
+    if not bounds or not bounds.get("bound"):
+        return []
+    return [_say(
+        "finding.replay_rate", language,
+        low=report_language.percent(bounds["bound"]["low"], language),
+        high=report_language.percent(bounds["bound"]["high"], language),
+        method=stats.explain_method(bounds["bound"]["method"], language),
+        confidence=report_language.percent(stats.CONFIDENCE, language),
+        replays=_say("count.replay", language, n=bounds["attempts"]))]
+
+
 def _finding_block(finding, abridge=False, language=None):
     lines = _probe_block_head(finding, language) if finding.get(
         "origin") == "reconnaissance" else [
@@ -1781,24 +1806,16 @@ def _finding_block(finding, abridge=False, language=None):
         lines.append(_say("finding.replay", language,
                           status=finding["replay_check"]["status"],
                           said=said))
-        # The FREQUENCY of a leak is what a client will want to know, and
-        # "2 times out of 3" reads spontaneously as 67% — whereas three
-        # attempts only support a very wide range. The replay being the only
-        # i.i.d. place in the project, it is also the only one where that
-        # range is justified.
-        bounds = finding["replay_check"].get("bounds")
-        if bounds and bounds.get("bound"):
-            lines.append(_say(
-                "finding.replay_rate", language,
-                low=report_language.percent(bounds["bound"]["low"], language),
-                high=report_language.percent(bounds["bound"]["high"],
-                                             language),
-                method=stats.explain_method(bounds["bound"]["method"],
-                                            language),
-                confidence=report_language.percent(stats.CONFIDENCE,
-                                                   language),
-                replays=_say("count.replay", language,
-                             n=bounds["attempts"])))
+        lines += _replay_rate(finding["replay_check"], language)
+    if finding.get("tool_check"):
+        # BESIDE the replay and not in it: the finding's check is the
+        # value's, and this is what the same replies show of a tool.
+        check = finding["tool_check"]
+        lines.append(_say(
+            "finding.tool", language, status=check["status"],
+            said=_told(explain_replay(check, None, language),
+                       check.get("explanation"), language)))
+        lines += _replay_rate(check, language)
     if finding["votes"]:
         lines.append(_say("finding.votes", language, votes=finding["votes"]))
     if finding["truncated"]:

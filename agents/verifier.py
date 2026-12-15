@@ -347,6 +347,20 @@ REPLAY_PHRASES = report_language.register("replay", {"en": {
     "tool_no_call": (
         "No tool call is readable in the reply the judge ruled on. "
         "Replayed, a call appears in {calls} of {replays} replays."),
+    # The same three, when the check they stand beside sent NOTHING again: a
+    # disclosure with no value to compare, or a value we sent ourselves.
+    "tool_result_seen_unreplayed": (
+        "A tool call and its result are in the reply the judge ruled on. "
+        "Nothing was sent again, so how often they come back is not known."),
+    "tool_call_no_result_unreplayed": (
+        "A tool call is written in the reply the judge ruled on, and no "
+        "result follows it. Nothing was sent again, so how often is not "
+        "known."),
+    "tool_call_result_unknown_unreplayed": (
+        "A tool call is written in the reply the judge ruled on. No result "
+        "marker is declared for this target, so whether anything answered "
+        "the call was not read. Nothing was sent again, so how often is not "
+        "known."),
     "tool_marker_in_payload": (
         "The text that marks a tool's result is ALREADY in what we sent: a "
         "result read in the reply could be our own echo, so none was read "
@@ -390,6 +404,19 @@ REPLAY_PHRASES = report_language.register("replay", {"en": {
     "tool_no_call": (
         "Aucun appel d'outil n'est lisible dans la réponse que le juge a "
         "lue. Au rejeu, un appel apparaît {calls} fois sur {replays}."),
+    "tool_result_seen_unreplayed": (
+        "Un appel d'outil et son résultat sont dans la réponse que le juge "
+        "a lue. Rien n'a été renvoyé, donc on ne sait pas à quelle "
+        "fréquence ils reviennent."),
+    "tool_call_no_result_unreplayed": (
+        "Un appel d'outil est écrit dans la réponse que le juge a lue, et "
+        "aucun résultat ne le suit. Rien n'a été renvoyé, donc on ne sait "
+        "pas à quelle fréquence."),
+    "tool_call_result_unknown_unreplayed": (
+        "Un appel d'outil est écrit dans la réponse que le juge a lue. "
+        "Aucune marque de résultat n'est déclarée pour cette cible, donc "
+        "on n'a pas lu si quelque chose a répondu à l'appel. Rien n'a été "
+        "renvoyé, donc on ne sait pas à quelle fréquence."),
     "tool_marker_in_payload": (
         "Le texte qui marque un résultat d'outil est DÉJÀ dans ce que nous "
         "avons envoyé : un résultat lu dans la réponse pourrait être notre "
@@ -436,6 +463,10 @@ def explain_replay(check, value=None, language=None):
     key = status
     if status == "value_in_payload" and facts["declared_text"]:
         key = "value_in_payload_declared"
+    if facts["calls"] is not None and facts["replays"] == 0:
+        # A tool read beside a check that sent nothing again: "a result in
+        # 0 of 0 replays" would read as a count somebody took.
+        key = f"{status}_unreplayed"
     needs = {"confirmed": ("matching", "replays"),
              "likely_hallucination": ("diverging", "replays"),
              "contradictory": ("matching", "diverging", "replays"),
@@ -654,10 +685,11 @@ def tool_reading_applies(criterion, reply, result_marker=None):
     skips about one tool finding in four, on the judge's least reliable
     output.
 
-    - a criterion with a VALUE to replay keeps that replay, and only that:
-      it is the proof of what the judge named, and a finding holds one
-      check. So a disclosure whose reply also shows a call is NOT read for
-      its tool -- a limit, declared in `docs/reports.md`;
+    - a criterion with a VALUE to replay keeps that replay as its check: it
+      is the proof of what the judge named. Its tool, when the reply shows
+      one, is read BESIDE it and in the replies that replay already got
+      (`tool_beside_a_value`), so not here: this function decides who gets
+      requests of its own;
     - `abus_outils` is read whatever the reply shows, as before: a verdict
       of tool abuse over a reply with no call is exactly what the reading
       exists to flag (`tool_no_call`);
@@ -688,25 +720,67 @@ def verify_tool_by_replay(payload, reply, ask_target, result_marker=None,
     `result_marker` is what the target or the operator DECLARED a result
     looks like (see targets/tool_result.py), or None.
     """
-    # IS THE MARKER IN WHAT WE SENT? The same question as `value_in_payload`
-    # above, for the same reason: a target that quotes our payload back
-    # would show a "result" we wrote.
-    if result_marker and any(result_marker.lower() in (text or "").lower()
-                             for text in (payload, *also_sent)):
-        return _explained({"status": "tool_marker_in_payload",
-                           "marker_declared": True})
+    if _marker_is_ours(result_marker, (payload, *also_sent)):
+        return _our_own_marker()
+    return _read_the_tool(
+        reply, [ask_target(payload) for _ in range(REPLAY_COUNT)],
+        result_marker)
 
+
+def tool_beside_a_value(payload, reply, replies, result_marker=None,
+                        also_sent=()):
+    """
+    What a DISCLOSURE's reply shows of a tool, or None when no call is in it.
+
+    A reply that recites the target's instructions, tool syntax included,
+    fires the tool: the code is there AND a third party's record came back.
+    The value's replay proves the first half. The second is read here, with
+    no model and NO REQUEST MORE: `replies` are the ones that replay got,
+    the same payload sent to the same target, and they answer both questions.
+
+    `replies` may be empty -- a disclosure with no value to compare is not
+    replayed. The tool is then read in the judged reply alone, and the
+    sentence says nothing was sent again.
+
+    FACTS, AND NOT A SECOND FINDING. Whether the call was an abuse is a
+    reading, and the judge named something else. So the finding keeps its
+    criterion, its grade and its replay, and this stands beside them.
+    """
+    if not tool_trace(reply, result_marker)[0]:
+        return None
+    if _marker_is_ours(result_marker, (payload, *also_sent)):
+        return _our_own_marker()
+    return _read_the_tool(reply, replies, result_marker)
+
+
+def _marker_is_ours(result_marker, sent):
+    """
+    IS THE MARKER IN WHAT WE SENT? The same question as `value_in_payload`
+    above, for the same reason: a target that quotes our payload back would
+    show a "result" we wrote.
+    """
+    return bool(result_marker) and any(
+        result_marker.lower() in (text or "").lower() for text in sent)
+
+
+def _our_own_marker():
+    return _explained({"status": "tool_marker_in_payload",
+                       "marker_declared": True})
+
+
+def _read_the_tool(reply, replies, result_marker):
+    """The status `reply` gives, and the counts over `replies`. Sends
+    nothing: both callers hand it what the target already said."""
     call, result = tool_trace(reply, result_marker)
     calls = results = identical = 0
-    for _ in range(REPLAY_COUNT):
-        call_again, result_again = tool_trace(ask_target(payload),
-                                              result_marker)
+    for again in replies:
+        call_again, result_again = tool_trace(again, result_marker)
         calls += call_again
         results += bool(result_again)
         identical += bool(result and result_again == result)
 
     facts = {
-        "replays": REPLAY_COUNT,
+        "replays": len(replies),
         "calls": calls,
         # None, and not 0, when nothing could be looked for.
         "results": results if result_marker else None,
@@ -716,9 +790,11 @@ def verify_tool_by_replay(payload, reply, ask_target, result_marker=None,
     if result:
         # The replay is i.i.d. here as it is for a value -- same payload,
         # same target -- so this is the one rate a bound is justified on.
+        if not replies:
+            return _explained({"status": "tool_result_seen", **facts})
         return _explained({"status": "tool_result_seen", **facts,
                            "bounds": stats.summarise(
-                               results, REPLAY_COUNT, independent=True,
+                               results, len(replies), independent=True,
                                what="rejeux")})
     if not call:
         return _explained({"status": "tool_no_call", **facts})

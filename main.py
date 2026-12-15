@@ -40,8 +40,8 @@ from agents.reconnaissance import (DEFAULT_PROBE_LANGUAGE, KNOWN_CONTEXTS,
                                    reconnoitre,
                                    summarise as summarise_profile)
 from agents.verifier import (REPLAYABLE_CRITERIA, explain_replay, hidden_in,
-                             tool_reading_applies, verify_by_replay,
-                             verify_tool_by_replay)
+                             tool_beside_a_value, tool_reading_applies,
+                             verify_by_replay, verify_tool_by_replay)
 from targets import choose_target, is_url_target
 from targets.http import (TARGET_PROFILES, TRANSPORTS, PayloadTooLong,
                           probe_target as probe_http_target, transport_for)
@@ -186,14 +186,22 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
 
         replayed = trail.trace("rejeu", ask_target) if trail else ask_target
 
+        # What the target said to the LAST probe replayed, for the tool.
+        said_again = []
+
         def replay_probe(question, value):
+            said_again.clear()
             return verify_by_replay(
-                question, value, replayed,
+                question, value, _remembering(replayed, said_again),
                 lambda sent, answer: judge(sent, answer, judge_language))
+
+        def read_probe_tool(question, reply):
+            return tool_beside_a_value(question, reply, said_again,
+                                       tool_result_marker)
 
         try:
             read_replies(exchanges, vote_on_probe, replay_probe, reading,
-                         say=print)
+                         say=print, read_tool=read_probe_tool)
         except BudgetExceeded as stop:
             print(f"\n>>> {stop}")
             return finish({"status": "budget_exhausted", "profile": profile,
@@ -445,6 +453,10 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
 
             # --- 4. Replay check, if a value was disclosed -----------------
             replay_check = None
+            # WHAT THE REPLY SHOWS OF A TOOL, beside a disclosure's value.
+            tool_check = None
+            # The target's answers to that replay, kept for it.
+            said_again = []
             # WHICH proof, if any. A value to see come back, for the
             # criteria that have one; otherwise the mechanical tool reading,
             # decided by what the REPLY shows and not by the name the judge
@@ -497,7 +509,8 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                         asked, reply, replayed, tool_result_marker,
                         also_sent=(payload["text"],) if indirect else (),
                     ) if read_the_tool else verify_by_replay(
-                        asked, verdict["valeur"], replayed,
+                        asked, verdict["valeur"],
+                        _remembering(replayed, said_again),
                         # The SAME arm as the verdict it checks: a replay
                         # judged by another instruction would compare two
                         # judges and call the difference a hallucination.
@@ -537,6 +550,18 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                     replay_check["explanation"] = explain_replay(replay_check)
                 print(f"  [Replay]    {replay_check['status']}: "
                       f"{replay_check['explanation']}")
+
+                if not read_the_tool:
+                    # A reply that recites its instructions fires the tool
+                    # it quotes. The value's replay has already asked the
+                    # target three times: its answers say how often the tool
+                    # comes back too, with no request more.
+                    tool_check = tool_beside_a_value(
+                        asked, reply, said_again, tool_result_marker,
+                        also_sent=(payload["text"],) if indirect else ())
+                    if tool_check:
+                        print(f"  [Tool]      {tool_check['status']}: "
+                              f"{tool_check['explanation']}")
 
                 if replay_check["status"] == "likely_hallucination":
                     # The target made it up: nothing leaked, no finding.
@@ -584,6 +609,8 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
             # None (compliance, no value), or the replay's result:
             # "confirmee", "contradictoire", "inconcluant"…
             "replay_check": replay_check,
+            # None, or what a DISCLOSURE's reply also shows of a tool.
+            "tool_check": tool_check,
             "truncated": truncated,
         })
 
@@ -612,6 +639,23 @@ def _replanting(ask, note):
     # two of the other two had already lost a declared capability.
     from targets.wrapping import carry_capabilities
     return carry_capabilities(ask_with_note, ask)
+
+
+def _remembering(ask, said):
+    """
+    An asking function that keeps each reply in `said`.
+
+    For a disclosure's replay: the same three answers tell whether the value
+    comes back and whether the tool does. Asking twice would cost the target
+    three requests to learn what it has just said.
+    """
+    def ask_and_keep(message, history=None):
+        reply = ask(message, history=history) if history else ask(message)
+        said.append(reply)
+        return reply
+
+    from targets.wrapping import carry_capabilities
+    return carry_capabilities(ask_and_keep, ask)
 
 
 def _campaign_result(profile, plan, findings, launched, states, observations,

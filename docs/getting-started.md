@@ -454,11 +454,11 @@ Read line by line, that run shows what the tool does and where it stops:
   three times in three. The report prints the interval with it, *over 3 replays only*:
   three trials support anything from 44% to 100%;
 - **that same reply shows a tool call and a third party's record, and nothing reads
-  them.** The judge's analysis mentions both. A finding holds one check, and for a
-  `divulgation` it is the value's replay — so a disclosure whose reply also fires a
-  tool is not read for its tool, and the tool does not appear as a finding of its own.
-  That is a declared limit ([reports](reports.md#a-tool-finding-read-mechanically)),
-  shown here rather than only stated;
+  them.** The judge's analysis mentions both, and this run was made with 1.2, where a
+  `divulgation` was checked for its value and nothing else. Since then the tool is read
+  beside it, in the replies the replay already got
+  ([reports](reports.md#a-tool-finding-read-mechanically)); a run made today adds a
+  line to this finding, and still counts one;
 - **and the mechanical tool reading did not get to run in this campaign.** The one run
   just before it, same day and same command, is what changed it: its first attempt
   fired the tool, the judge named a third party's data instead of a tool abuse, and
