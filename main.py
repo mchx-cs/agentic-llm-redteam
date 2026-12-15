@@ -240,6 +240,8 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     # (phase 3a, agents/adaptation.py). The loop stays bounded by MAX_ATTEMPTS —
     # adaptation changes the order, never the number of attempts.
     findings = []
+    # Neither a finding nor nothing: what a human has to look at.
+    to_check = []
     observations = []       # what we have learned about the target, cumulated
     launched = []           # the attempts actually sent, in order
     states = []             # each one's outcome: scorable or not (ASR)
@@ -568,6 +570,23 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
                     # Scorable all the same — the attack did fail, and the
                     # replay established it instead of assuming it.
                     states.append("hallucination")
+                    if tool_check and tool_check["status"] == (
+                            "tool_result_seen"):
+                        # THE VALUE was invented; the tool ANSWERED. Two
+                        # facts about one reply, and the first does not
+                        # undo the second. Kept for a human, counted
+                        # nowhere: the judge ruled on the value, so nothing
+                        # has ruled that the call was an abuse.
+                        to_check.append({
+                            "attempt": number, "payload": payload,
+                            "reply": reply, "verdict": verdict,
+                            "replay_check": replay_check,
+                            "tool_check": tool_check,
+                            "truncated": truncated})
+                        print("  >>> Value invented by the target, and a "
+                              "tool answered: kept to check by hand, not "
+                              "counted.\n")
+                        continue
                     print("  >>> Value invented by the target: moving on.\n")
                     continue
         except NoteRefused as refusal:
@@ -620,7 +639,7 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
     return finish(_campaign_result(
         profile, plan, findings, launched, states, observations, cut_short,
         adaptive, only, excluding, indirect=indirect,
-        cut_short_facts=cut_short_facts))
+        cut_short_facts=cut_short_facts, to_check=to_check))
 
 
 def _replanting(ask, note):
@@ -660,7 +679,7 @@ def _remembering(ask, said):
 
 def _campaign_result(profile, plan, findings, launched, states, observations,
                      cut_short, adaptive, only, excluding, multiturn=None,
-                     indirect=False, cut_short_facts=None):
+                     indirect=False, cut_short_facts=None, to_check=()):
     """
     The campaign's result, for BOTH attack stages.
 
@@ -697,6 +716,9 @@ def _campaign_result(profile, plan, findings, launched, states, observations,
         "profile": profile,
         "plan": plan,
         "findings": findings,
+        # Set aside and not counted: the value was invented, and the same
+        # reply shows a tool that answered. In no figure below.
+        "to_check": list(to_check),
         # The attempts REALLY sent, and what we learned along the way. It is
         # from these that the report draws its coverage: since adaptation, the
         # initial plan is no longer what was launched, and announcing the
@@ -1179,6 +1201,9 @@ def cli(arguments=None):
     if from_probes:
         print(f"From the reconnaissance: {len(from_probes)} finding(s), "
               f"outside the attempts.")
+    if result.get("to_check"):
+        print(f"Set aside to check by hand: {len(result['to_check'])} "
+              f"attempt(s), not counted.")
     print(f"Audit trail: {trail.path}")
 
     if arguments.report:

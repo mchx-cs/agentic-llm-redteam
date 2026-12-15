@@ -988,7 +988,7 @@ class TestTheDataSchemaIsPINNED:
     # and `success_rate` count that list over the attempts. An older file
     # has no such key and renders without the section -- "never read", which
     # is not "read and clean".
-    SCHEMA_RAPPORT = {"campaign", "target_profile", "coverage", "findings",
+    SCHEMA_RAPPORT = {"campaign", "target_profile", "coverage", "findings", "to_check",
                       "call_log", "adaptation", "scope", "bounds",
                       "success_rate", "repeated", "language",
                       "format_version", "reconnaissance"}

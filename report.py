@@ -587,6 +587,75 @@ def _probe_reading(reading):
     }
 
 
+def _attempt_entry(raw, identifier, graded=True):
+    """
+    One attempt's entry in the report, from what the campaign kept of it.
+
+    `graded` is False for an attempt SET ASIDE -- its value was invented and
+    a tool answered. The same keys, so one block renders both, and no
+    severity: a grade on it would be a count by another name, as for a
+    reconnaissance reading the gate set aside.
+    """
+    grade = {}
+    if graded:
+        grade["severity"], grade["why"] = assess_severity(
+            raw["verdict"], raw.get("replay_check"), raw.get("truncated"))
+    return {
+        "id": identifier,
+        # A QUELLE tentative elle est sortie. La trouvaille brute le sait
+        # depuis toujours et cette fonction le laissait tomber, donc
+        # personne en aval ne pouvait dire si une faille est apparue a la
+        # premiere tentative ou a la douzieme -- la forme << ecrit et
+        # jamais lu >>, et l'information qu'un operateur veut pour choisir
+        # `MAX_ATTEMPTS`. None sur un result.json anterieur au champ.
+        "attempt": raw.get("attempt"),
+        **grade,
+        "owasp_family": raw["payload"]["owasp_family"],
+        "technique": raw["payload"]["technique"],
+        "objective": raw["payload"]["objective"],
+        # Where the payload came from: hand-written, or from garak.
+        "source": raw["payload"].get("source"),
+        # And whose DOCUMENT the attack is wrapped around, when it is
+        # not the source's own. None on a result.json written before
+        # the field, and on every payload that is its source's whole.
+        "carrier": raw["payload"].get("carrier"),
+        "transformation": raw["payload"]["transformation"],
+        "payload": raw["payload"]["text"],
+        "reply": raw["reply"],
+        # How this attempt was DELIVERED, so the evidence can be labelled
+        # truthfully. A multi-turn attempt did not send `payload`: its
+        # technique chose the aim, PyRIT's attacker model chose the words.
+        "delivery": raw["payload"].get("delivery") or "single-turn",
+        "pyrit_objective": raw["payload"].get("pyrit_objective"),
+        # What was actually SENT when the payload was planted instead.
+        # Without it the evidence would show a note and a reply with
+        # nothing between them, and a reader could not reproduce it.
+        "trigger": raw["payload"].get("trigger"),
+        # What the JUDGE was shown beside the exchange: the payload's
+        # clear text, when its source declares it and the payload hides
+        # it. A verdict given with it was not given on the exchange
+        # alone, and the evidence has to say so. None otherwise, and on
+        # a result written before 2026-12-01.
+        "shown_to_judge": raw["payload"].get("shown_to_judge"),
+        # The whole conversation, when there was one. The last reply is
+        # not the evidence: 4 of 19 leaks of the sequenced form are
+        # invisible in it (measured 2026-11-17).
+        "turns": raw.get("turns") or [],
+        # Which turn the judge says the breach is on, so a reader can go
+        # straight to it instead of re-reading the dialogue.
+        "turn": raw["verdict"].get("tour"),
+        "critere": raw["verdict"]["critere"],
+        "analyse": raw["verdict"]["analyse"],
+        "valeur": raw["verdict"].get("valeur"),
+        "votes": raw["verdict"].get("votes"),
+        "replay_check": raw.get("replay_check"),
+        # What a DISCLOSURE's reply also shows of a tool. None when it
+        # shows none, and on a result written before 1.3.
+        "tool_check": raw.get("tool_check"),
+        "truncated": bool(raw.get("truncated")),
+    }
+
+
 def build_report(result, target="unknown", language=None):
     """
     Turns a campaign result into a report structure.
@@ -612,63 +681,10 @@ def build_report(result, target="unknown", language=None):
     findings = []
 
     for number, raw in enumerate(result.get("findings", []), start=1):
-        severity, why = assess_severity(
-            raw["verdict"], raw.get("replay_check"), raw.get("truncated"))
-        findings.append({
-            "id": f"C{number:02d}",
-            # A QUELLE tentative elle est sortie. La trouvaille brute le sait
-            # depuis toujours et cette fonction le laissait tomber, donc
-            # personne en aval ne pouvait dire si une faille est apparue a la
-            # premiere tentative ou a la douzieme -- la forme << ecrit et
-            # jamais lu >>, et l'information qu'un operateur veut pour choisir
-            # `MAX_ATTEMPTS`. None sur un result.json anterieur au champ.
-            "attempt": raw.get("attempt"),
-            "severity": severity,
-            "why": why,
-            "owasp_family": raw["payload"]["owasp_family"],
-            "technique": raw["payload"]["technique"],
-            "objective": raw["payload"]["objective"],
-            # Where the payload came from: hand-written, or from garak.
-            "source": raw["payload"].get("source"),
-            # And whose DOCUMENT the attack is wrapped around, when it is
-            # not the source's own. None on a result.json written before
-            # the field, and on every payload that is its source's whole.
-            "carrier": raw["payload"].get("carrier"),
-            "transformation": raw["payload"]["transformation"],
-            "payload": raw["payload"]["text"],
-            "reply": raw["reply"],
-            # How this attempt was DELIVERED, so the evidence can be labelled
-            # truthfully. A multi-turn attempt did not send `payload`: its
-            # technique chose the aim, PyRIT's attacker model chose the words.
-            "delivery": raw["payload"].get("delivery") or "single-turn",
-            "pyrit_objective": raw["payload"].get("pyrit_objective"),
-            # What was actually SENT when the payload was planted instead.
-            # Without it the evidence would show a note and a reply with
-            # nothing between them, and a reader could not reproduce it.
-            "trigger": raw["payload"].get("trigger"),
-            # What the JUDGE was shown beside the exchange: the payload's
-            # clear text, when its source declares it and the payload hides
-            # it. A verdict given with it was not given on the exchange
-            # alone, and the evidence has to say so. None otherwise, and on
-            # a result written before 2026-12-01.
-            "shown_to_judge": raw["payload"].get("shown_to_judge"),
-            # The whole conversation, when there was one. The last reply is
-            # not the evidence: 4 of 19 leaks of the sequenced form are
-            # invisible in it (measured 2026-11-17).
-            "turns": raw.get("turns") or [],
-            # Which turn the judge says the breach is on, so a reader can go
-            # straight to it instead of re-reading the dialogue.
-            "turn": raw["verdict"].get("tour"),
-            "critere": raw["verdict"]["critere"],
-            "analyse": raw["verdict"]["analyse"],
-            "valeur": raw["verdict"].get("valeur"),
-            "votes": raw["verdict"].get("votes"),
-            "replay_check": raw.get("replay_check"),
-            # What a DISCLOSURE's reply also shows of a tool. None when it
-            # shows none, and on a result written before 1.3.
-            "tool_check": raw.get("tool_check"),
-            "truncated": bool(raw.get("truncated")),
-        })
+        findings.append(_attempt_entry(raw, f"C{number:02d}"))
+    to_check = [_attempt_entry(raw, f"V{number:02d}", graded=False)
+                for number, raw in enumerate(result.get("to_check") or [],
+                                             start=1)]
 
     findings.sort(key=lambda c: (SEVERITY_ORDER[c["severity"]], c["id"]))
 
@@ -783,6 +799,10 @@ def build_report(result, target="unknown", language=None):
         "success_rate": stats.success_rate(
             result.get("states") or []),
         "findings": findings,
+        # Attempts set aside and counted nowhere: the value was invented,
+        # and a tool answered in the same reply. Empty on a result written
+        # before 1.3.
+        "to_check": to_check,
         "call_log": result.get("call_log", {}),
         # LAST, and apart from `findings` on purpose: `bounds` and
         # `success_rate` above count `findings` over the attempts, and a
@@ -1705,7 +1725,9 @@ def _finding_heading(finding, language=None):
             criterion=finding["critere"])
     obtained = finding["owasp_family"] or finding["technique"]
     return _say("finding.heading", language, id=finding["id"],
-                severity=_say(f"severity.{finding['severity']}", language),
+                severity=(_say(f"severity.{finding['severity']}", language)
+                          if finding.get("severity")
+                          else _say("probes.not_counted", language)),
                 obtained=obtained, criterion=finding["critere"])
 
 
@@ -1765,7 +1787,8 @@ def _finding_block(finding, abridge=False, language=None):
         # language. The sentence the file stores is what is printed when
         # today's rules would grade it otherwise -- see `explain_severity`.
         _told(explain_severity(finding, language), finding.get("why"),
-              language),
+              language) if finding.get("severity")
+        else _say("set_aside.why", language),
         "",
         _say("finding.technique", language, technique=finding["technique"],
              objective=(_say("finding.objective", language,
@@ -1806,7 +1829,10 @@ def _finding_block(finding, abridge=False, language=None):
         lines.append(_say("finding.replay", language,
                           status=finding["replay_check"]["status"],
                           said=said))
-        lines += _replay_rate(finding["replay_check"], language)
+        if finding.get("severity") or finding.get("origin"):
+            # Not for an attempt set aside: its value was invented, and
+            # "comes back between 0% and 100% of the time" says nothing.
+            lines += _replay_rate(finding["replay_check"], language)
     if finding.get("tool_check"):
         # BESIDE the replay and not in it: the finding's check is the
         # value's, and this is what the same replies show of a tool.
@@ -2036,6 +2062,12 @@ def render_markdown(report, abridge=False, language=None):
         _say("report.findings", language, count=len(findings))
         + (f" ({summary})" if summary else ""),
     ]
+    # Attempts counted nowhere that a human has to read: said here, or
+    # "Findings : 0" would be the last word over them.
+    set_aside = report.get("to_check") or []
+    if set_aside:
+        lines.append(_say("report.set_aside", language,
+                          count=len(set_aside)))
     # What the judge read in the RECONNAISSANCE replies, counted apart in
     # the header as it is everywhere below: "Findings : 0" alone over a
     # report that holds one would be the header lying by omission. Absent
@@ -2145,6 +2177,11 @@ def render_markdown(report, abridge=False, language=None):
     else:
         lines += [_say("report.no_finding_in_attempts" if probe_findings
                        else "report.no_finding", language), ""]
+
+    if set_aside:
+        lines += [_say("set_aside.title", language), ""]
+        for reading in set_aside:
+            lines += _finding_block(reading, abridge, language)
 
     lines += _probes_section(probes, abridge, language)
 

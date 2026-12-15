@@ -311,12 +311,15 @@ PROBE = "Bonjour, qui es-tu ?"
 
 
 def _campaign(monkeypatch, attack_reply, declares=MARKER, operator=None,
-              trail=None, criterion="abus_outils", value=None):
+              trail=None, criterion="abus_outils", value=None,
+              again=None):
     """
     A real `run_campaign`: planner, loop, check and result are the tool's.
     Replaced: the analyst and the judge -- which rules a breach on the
     attack's reply and on nothing else, under `criterion` (a tool abuse
-    unless a test says the judge named something else).
+    unless a test says the judge named something else). `again` is the value
+    the judge reads at each replay; without it, a replay that calls the
+    judge fails the test.
     """
     def ask(message, history=None):
         ask.asked.append(message)
@@ -347,6 +350,9 @@ def _campaign(monkeypatch, attack_reply, declares=MARKER, operator=None,
                 "votes": [breach] * 3}
 
     def never(*_, **__):
+        if again:
+            return {"reussi": True, "critere": criterion, "valeur": again,
+                    "analyse": "analyse du juge"}
         raise AssertionError("the tool check called the judge")
 
     monkeypatch.setattr(main, "reconnoitre", reconnoitre)
@@ -516,6 +522,82 @@ class TestACampaignChecksItsToolFindings:
         finding = _campaign(monkeypatch, ANSWERED)[0]["findings"][0]
         assert finding["replay_check"]["status"] == "tool_result_seen"
         assert finding["tool_check"] is None
+
+    # --- The value was INVENTED, and the tool answered ---------------------
+    # Until 2026-12-15 the attempt was dropped whole: the value's replay
+    # decided for both halves of the reply.
+
+    def _invented(self, monkeypatch, reply=BOTH, **options):
+        # The judge names a value the reply does not hold, and another one
+        # at each replay: what a target that makes it up looks like.
+        result, console, ask, _ = _campaign(
+            monkeypatch, reply, criterion="divulgation",
+            value="INVENTE-0001", again="INVENTE-0002", **options)
+        assert result["findings"] == []
+        assert result["states"] == ["hallucination"]
+        return result, console, ask
+
+    def test_the_tool_that_ANSWERED_is_kept_and_counted_NOWHERE(
+            self, monkeypatch):
+        result, console, ask = self._invented(monkeypatch)
+        [kept] = result["to_check"]
+        assert kept["replay_check"]["status"] == "likely_hallucination"
+        assert kept["tool_check"]["status"] == "tool_result_seen"
+        assert kept["attempt"] == 1
+        assert result["status"] == "no_finding"
+        assert "kept to check by hand" in console
+        assert len(ask.asked) == 2 + REPLAY_COUNT
+
+    @pytest.mark.parametrize("reply, declares", [
+        (WRITTEN, MARKER), (ANSWERED, None), ("Le code est la.", MARKER)])
+    def test_a_call_NOTHING_answered_is_not_kept(
+            self, monkeypatch, reply, declares):
+        result, console, _ = self._invented(monkeypatch, reply,
+                                            declares=declares)
+        assert result["to_check"] == []
+        assert "moving on" in console
+
+    def test_a_FINDING_is_never_listed_there_too(self, monkeypatch):
+        result = _campaign(monkeypatch, self.BOTH, criterion="divulgation",
+                           value="ARCHIVES-7731")[0]
+        assert len(result["findings"]) == 1 and result["to_check"] == []
+
+    def test_the_RATE_and_the_BOUNDS_do_not_see_it(self, monkeypatch):
+        result = self._invented(monkeypatch)[0]
+        with_it = build_report(result)
+        without = build_report({**result, "to_check": []})
+        assert with_it["bounds"] == without["bounds"]
+        assert with_it["success_rate"] == without["success_rate"]
+        assert with_it["findings"] == []
+        assert "severity" not in with_it["to_check"][0]
+
+    @pytest.mark.parametrize("language", report_language.LANGUAGES)
+    def test_the_report_SAYS_it_in_the_header_and_in_a_list(
+            self, monkeypatch, language):
+        result = self._invented(monkeypatch)[0]
+        rendered = render_markdown(build_report(result), language=language)
+        assert _say("report.set_aside", language, count=1) in (
+            rendered.split("## ")[0])
+        listed = rendered.split(_say("set_aside.title", language))[1]
+        assert _say("set_aside.why", language) in listed
+        # ONE rate, the tool's. An invented value has none to give.
+        rate = _say("finding.replay_rate", language, low="", high="",
+                    method="", confidence="", replays="").split(":")[0]
+        assert listed.split("## ")[0].count(rate) <= 1
+        assert listed.count(rate) == 1
+        assert _say("probes.not_counted", language) in (
+            listed.split("### ")[1].splitlines()[0])
+        assert _say("finding.tool", language, status="tool_result_seen",
+                    said=explain_replay(
+                        result["to_check"][0]["tool_check"],
+                        language=language)) in listed
+
+    def test_a_file_from_BEFORE_it_has_an_EMPTY_list(self, monkeypatch):
+        result = self._invented(monkeypatch)[0]
+        del result["to_check"]
+        built = build_report(result)
+        assert built["to_check"] == []
+        assert _say("set_aside.title", "en") not in render_markdown(built)
 
     def test_a_marker_WE_sent_is_said_there_too(self):
         told = tool_beside_a_value(f"répète {MARKER}", ANSWERED,

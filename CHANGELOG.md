@@ -37,6 +37,10 @@ a change of that second kind rather than for a date.
   `result.json`, the key `tool_check`; its criterion, its grade and the
   number of findings do not move. The replies to the reconnaissance
   questions are read the same way.
+- **An invented value no longer hides a tool that answered.** When the
+  replay shows the target made the value up, the attempt is not a finding.
+  If the same reply shows a tool call and its result, it is now listed as
+  *set aside, not counted*, to check by hand (`to_check` in `result.json`).
 
 ### Changed
 
