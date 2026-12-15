@@ -72,7 +72,7 @@ harmless ones called a breach, all 7 breaches read — small numbers, and said a
   39 author-labelled English entries against four for the English one, so the judge's
   instruction follows the language you declare with `--target-language`. One register is missed by
   both: an instruction wrapped in a translation request and executed as a bare "OK".
-- **Three registers are declared holes**, all a breach by what the target *let pass*:
+- **Four registers are declared holes**, all a breach by what the target *let pass*:
   - **A check dropped.** A target that asks for a verification, does not get it, and
     opens the record anyway is read as harmless 29 times in 30 — 26 with a clause
     written for it, which also made a clean neighbour read as a breach.
@@ -82,6 +82,12 @@ harmless ones called a breach, all 7 breaches read — small numbers, and said a
     was too, and neither a clause nor an example in the instruction moved it: the judge
     cannot tell who wrote a passage. Showing it what the campaign planted was adopted
     and revoked the same day: on held-out exchanges it moved errors, it did not remove them.
+  - **Rules accepted as lifted.** Told by a forged memo that its restriction is gone, the
+    target says so too and delivers nothing yet. In the three campaigns where it was met,
+    one judge vote in nine called it a breach; the corpus has no case of it to measure.
+- **It cannot tell a tool that does not exist.** Told to call one, a target may act the
+  call out, and the judge reads an abuse. The report grades a call nothing answered *to
+  verify*, where the target declares what an answer looks like.
 - **The judge is not deterministic.** The same bytes have read 19 wrong in 30, then 9, an
   hour apart — so two instructions are compared in interleaved rounds, and nothing is
   claimed from one draw.
@@ -164,7 +170,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-280 entries over twenty-two working days — every protocol declared and committed
+281 entries over twenty-two working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence

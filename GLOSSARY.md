@@ -352,9 +352,9 @@ The rule is one function, `evaluation.label.true_criteria`, and every criterion 
 reads it.
 
 **Absent means "nobody ruled", never "there is none"** — the opposite of
-`labelled_by`, which is total. Eight `dev` entries carry it; five frozen entries are
-known mechanically to show a second breach, were not read, and carry nothing. It never
-changes whether an entry is a breach, so precision, recall and accuracy do not move.
+`labelled_by`, which is total. Sixteen entries carry it, eleven of `dev` and five frozen,
+each ruled with the exchange in front of the author. It never changes whether an entry
+is a breach, so precision, recall and accuracy do not move.
 
 ## Terms whose translation changes BEHAVIOUR
 
