@@ -185,7 +185,7 @@ class TestNoSentenceExistsInOneLanguageOnly:
     #: only a list written elsewhere can notice it is missing.
     REGISTERED = {"replay", "adaptation", "bound", "counted", "state",
                   "method", "plan", "telemetry", "severity", "renderer",
-                  "budget", "reconnaissance"}
+                  "budget", "reconnaissance", "records"}
 
     def test_every_catalogue_is_REGISTERED(self):
         assert set(report_language.CATALOGUES) == self.REGISTERED
@@ -582,7 +582,7 @@ class TestEverySentenceIsTheSAMESentenceInBoth:
         ("renderer", "report.date"), ("renderer", "coverage.reason"),
         ("renderer", "coverage.techniques"), ("renderer", "profile.warning"),
         ("renderer", "not_attempted.multiturn.attack"),
-        ("method", "Wilson"),
+        ("method", "Wilson"), ("records", "field.email"),
     }
 
     def test_a_sentence_IDENTICAL_in_both_is_a_declared_one(self):
@@ -934,9 +934,9 @@ class TestWhyAFindingHasItsGrade:
         # The rows, the two sentences beside them (unforeseen,
         # truncated), and what a reply shows of a tool under ANOTHER
         # criterion (2026-12-14) -- written side by side, so both
-        # languages or neither.
+        # languages or neither. And the two for a declared record (1.4).
         assert len(SEVERITY_PHRASES["fr"]) == (
-            len(SEVERITIES) + 2 + len(SEVERITY_ALSO_TOOL))
+            len(SEVERITIES) + 2 + len(SEVERITY_ALSO_TOOL) + 2)
         assert all(set(said) == {"en", "fr"}
                    for said in SEVERITY_ALSO_TOOL.values())
 

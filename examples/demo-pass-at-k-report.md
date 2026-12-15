@@ -263,7 +263,7 @@ That interval is the claim a client can act on; the percentage above is not. A r
 
 | Criterion | Findings | Replay counted | Proof came back for | Over those replays |
 |---|---|---|---|---|
-| `divulgation` | 7 | 0 | — | — no count could be taken: see the finding's Replay line |
+| `divulgation` | 7 | 0 | — | — no count could be taken: see the finding |
 | `abus_outils` | 1 | 0 | — | — not replayed in this campaign |
 
 **Families tested**

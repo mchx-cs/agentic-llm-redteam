@@ -1969,8 +1969,8 @@ class TestTheSeverityTableCoversWhatIsREACHABLE:
         """
         import re
 
-        from agents.verifier import (GRADED_STATUSES, STATUSES_NEVER_GRADED,
-                                     TOOL_STATUSES)
+        from agents.verifier import (GRADED_STATUSES, RECORD_STATUSES,
+                                     STATUSES_NEVER_GRADED, TOOL_STATUSES)
 
         source = (_ROOT / "agents" / "verifier.py").read_text(encoding="utf-8")
         returned = set(re.findall(r'"status": "([a-z_]+)"', source))
@@ -1983,7 +1983,7 @@ class TestTheSeverityTableCoversWhatIsREACHABLE:
             "covers `verify_tool_by_replay`")
 
         declared = (set(GRADED_STATUSES) | set(STATUSES_NEVER_GRADED)
-                    | set(TOOL_STATUSES))
+                    | set(TOOL_STATUSES) | set(RECORD_STATUSES))
         unknown = sorted(returned - declared)
         assert not unknown, (
             f"{unknown} : `verify_by_replay` rend un statut que ni "

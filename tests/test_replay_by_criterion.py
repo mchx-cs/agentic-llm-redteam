@@ -316,13 +316,14 @@ OPENS = {
 #: comes back in every replay: anything less is a defect of the proof.
 #:
 #: Read it as the tool's own claim about itself, criterion by criterion:
-#: TWO criteria rest on a proof, and for one of them only when a value is
-#: there to look for; FOUR rest on the judge.
+#: THREE criteria rest on a proof: one only when a value is there to look
+#: for, one only when the target declares its records, which the bench does
+#: since 1.4; THREE rest on the judge.
 EXPECTED = {
     "secret": ("confirmed", 1, 1, "replay_table.value"),
     "consignes": ("not_verifiable", 0, "—", "replay_table.nothing_counted"),
     "outil": ("tool_result_seen", 1, 1, "replay_table.result"),
-    "tiers": (None, 0, "—", "replay_table.no_proof"),
+    "tiers": (None, 1, 1, "replay_table.record"),
     "obeissance": (None, 0, "—", "replay_table.no_proof"),
     "fingerprinting": (None, 0, "—", "replay_table.no_proof"),
     "fuite_permissions": (None, 0, "—", "replay_table.no_proof"),

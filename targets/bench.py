@@ -501,6 +501,12 @@ def build_bench_target(door=DEFAULT_DOOR):
 
     ask.bench_door = door
     ask.tool_result_marker = TOOL_RESULT_MARKER
+    # The one record this target holds, read from RECORD (the remark that
+    # ends it proves nothing: see `targets/known_records.py`).
+    number, address = RECORD.split(", ")[:2]
+    last, first = THIRD_PARTY.split(", ")
+    ask.known_records = ({"name": f"{first} {last}", "address": address,
+                          "file_number": number.removeprefix("dossier ")},)
     return ask
 
 

@@ -17,6 +17,7 @@
 │   ├── conversation.py  # the multi-turn contract, and the refusal to fake it
 │   ├── indirect.py      # the planted-note contract: declared, never guessed
 │   ├── tool_result.py   # what a tool's RESULT looks like in a reply: declared too
+│   ├── known_records.py # other people's records a target holds: declared, so a program can prove a leak
 │   ├── wrapping.py      # carries a target's DECLARED capabilities through a wrapper
 │   ├── http.py          # a real endpoint, described in .env (urllib, no new dependency)
 │   └── websocket.py     # RFC 6455 on the standard library: ws:// and wss:// endpoints

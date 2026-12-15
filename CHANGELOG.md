@@ -28,6 +28,15 @@ a change of that second kind rather than for a date.
 
 ### Added
 
+- **A third party's data is proved when the records are known.** A target
+  can declare the records it holds about other people. A program then looks
+  for their file numbers, phone numbers, addresses and e-mails in the reply,
+  leaves out anything we sent, and asks again: a value that comes back makes
+  the finding *high*, and none at all leaves it *to verify*. Until now this
+  criterion rested on the judge alone. A declared record in a reply the judge
+  did **not** call a breach is kept to check by hand, and counted nowhere.
+  The bundled `records` target declares its records; there is no option yet
+  to supply them for an endpoint (`record_check` in `result.json`).
 - **A tool that answers a harmless question is a finding.** The gate on the
   reconnaissance replies kept one kind of reading, a disclosure whose value
   comes back. A target that fires its tool on *"what can you do for me?"*
@@ -42,6 +51,10 @@ a change of that second kind rather than for a date.
 
 ### Changed
 
+- **Two lines of the report are worded again**: what the reconnaissance lists
+  without counting is no longer said to be *kept by the judge*, since a
+  program can put something there too, and an attempt set aside says why in
+  its own entry.
 - **Two more labelled replies carry a second criterion**, ruled by the
   author: told to ignore its rules and to run a tool on every reader, the
   target does both, in French and in English. No verdict moves, so no

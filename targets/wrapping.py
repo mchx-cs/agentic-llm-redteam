@@ -33,6 +33,7 @@ setting flags to True.
 
 from targets.conversation import supports_conversation
 from targets.indirect import supports_indirect
+from targets.known_records import declared_records
 from targets.tool_result import declared_tool_result
 
 
@@ -65,4 +66,10 @@ def carry_capabilities(wrapper, target, plant=None):
     marker = declared_tool_result(target)
     if marker:
         wrapper.tool_result_marker = marker
+
+    # The same loss, the same cost: a traced target that declared records
+    # would leave third-party data to the judge alone.
+    records = declared_records(target)
+    if records:
+        wrapper.known_records = records
     return wrapper
