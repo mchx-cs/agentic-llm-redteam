@@ -24,12 +24,14 @@ repository, decided on 2026-12-09:
 Short versions are expected between two minor ones, and a minor one waits for
 a change of that second kind rather than for a date.
 
-## Unreleased
+## 1.2.0 — 2026-12-15
 
 A campaign now puts the replies to its reconnaissance questions to the
 judge, behind a gate that a measurement imposed, and reads a tool finding
 mechanically: was the call answered. Each measurement came first and is
-below.
+below. The format of `result.json` stays 1, with one key more, and the
+judge's instruction is byte for byte that of 1.0, so the published figures
+stand.
 
 ### Added
 
