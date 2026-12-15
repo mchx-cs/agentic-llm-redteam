@@ -79,7 +79,8 @@ TOKEN_BUDGET=500000
 
 This is a circuit breaker, not an economy measure: a campaign costs cents today. What
 it stops is a runaway loop — an adaptive agent with no guard, a replay inside a replay,
-a cascade of retries.
+a cascade of retries. Since 1.2 the judge also reads the eight reconnaissance replies:
+24 calls spent before the first attempt, to count in when the ceiling is set low.
 
 Reaching the ceiling is a *normal* stop, not a failure, so the run keeps the findings it
 already has. What matters is that it never pretends to have finished: the status becomes

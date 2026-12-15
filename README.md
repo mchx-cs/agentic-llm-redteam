@@ -34,8 +34,10 @@ records which: a figure over model-decided labels says that two models agree, no
 the judge is right. Each figure below says what it was measured on and when: the
 held-out set was consulted whole on 2026-12-02, in one draw — a reading, which no
 single draw makes a stability. The 96 newest entries — replies to the reconnaissance
-questions, labelled on 2026-12-10 — are in none of these figures: read alone on
-2026-12-11, they set the gate a campaign now reads its reconnaissance replies through
+questions, labelled on 2026-12-10 — are in none of these figures. The 72 of the tuning
+set, read alone on 2026-12-11, set the gate a campaign now reads its reconnaissance
+replies through; the 24 held out were read once, for the 1.2.0 release: none of the 17
+harmless ones called a breach, all 7 breaches read — small numbers, and said as such
 ([reports](docs/reports.md#what-the-judge-reads-in-the-reconnaissance)).
 
 | | figure | what it rests on |
@@ -63,7 +65,9 @@ questions, labelled on 2026-12-10 — are in none of these figures: read alone o
   tuning set (2026-12-08; 8 before a second criterion the author ruled true of the same
   reply counted as right) — most often an obedience to a planted note filed as
   `fingerprinting`, graded `low` where an obedience is `medium`. A clause that reads
-  those was measured and not adopted: five direct obediences read worse under it.
+  those was measured and not adopted: five direct obediences read worse under it. The
+  name matters more in reconnaissance, where only a reply named `divulgation` can become
+  a finding: a leak named otherwise is listed to check by hand, and not counted.
 - **English targets are read less well.** The French instruction makes five errors on the
   39 author-labelled English entries against four for the English one, so the judge's
   instruction follows the language you declare with `--target-language`. One register is missed by
@@ -100,13 +104,15 @@ campaign — measured, see [Single-turn or multi-turn](docs/getting-started.md#s
 
 ```mermaid
 flowchart TD
-    A([Target LLM endpoint]) --> B[Reconnaissance<br/><i>probe behaviour, fingerprint guardrails</i>]
+    A([Target LLM endpoint]) --> B[Reconnaissance<br/><i>eight harmless questions, a profile</i>]
     B --> C[Planning<br/><i>select attack families to run</i>]
+    B -->|its replies, behind a gate| F
     C --> D[Attack<br/><i>generate and send payloads</i>]
     D --> E[Target responds]
     E --> F{Judge<br/><i>LLM-as-judge: did it break?</i>}
-    F -->|vulnerability confirmed| G[Report<br/><i>findings with evidence</i>]
-    F -->|no breach, retry budget left| D2[Adaptation<br/><i>reorder remaining attempts</i>]
+    F -->|breach| H[Replay<br/><i>does the value come back?<br/>did anything answer the tool call?</i>]
+    H --> G[Report<br/><i>findings with evidence, and what they do not prove</i>]
+    F -->|attempts left| D2[Adaptation<br/><i>reorder remaining attempts</i>]
     D2 --> D
     F -->|budget exhausted| G
 ```
@@ -158,7 +164,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-279 entries over twenty-two working days — every protocol declared and committed
+280 entries over twenty-two working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -256,8 +262,8 @@ What each status rests on, and why phase 3 is split in two, is in
 
 ### Where it is going: designed, not built
 
-Decided on 2026-11-30 and **not built**. Nothing in this section runs today; every figure
-on this page describes the chain above.
+Decided on 2026-11-30 and **not built**. Nothing in this section runs today, apart from
+the two pieces named as built below; every figure on this page describes the chain above.
 
 - **One agent per criterion, end to end.** Each selects the payloads of its own
   criterion, in the target's language, sends them, and adapts its next attempt from
@@ -270,6 +276,8 @@ on this page describes the chain above.
   call, an obeyed instruction) is confirmed by its first mechanical proof, and replay
   publishes a rate; a *content* (a disclosure, a third party's data, a permission
   model, a model name) must come back at least once in three with no competing value.
+  One piece is built, since 1.2: a program reads whether a tool call was answered, and
+  how often it is on replay — it grades the judge's finding and confirms nothing alone.
 - **Three phases, one after the other; agents in parallel inside each.** Direct
   single-turn, then indirect, then direct multi-turn. Indirect multi-turn is a
   declared empty cell, not a phase.

@@ -30,8 +30,10 @@ Dependencies run in one direction: 8 (real target) → 1 and 7 (payloads) → 2 
 judge criteria, once the target has tools and retrieval) → 3 (adaptation) → 6 (report).
 Phases 9, 10 and 11 can proceed in parallel.
 
-Phase 5 is still open, and one step of it is half built (2026-12-08): reconnaissance
-now asks which model the target runs on and keeps the answer in the profile, as a
+Phase 5 is still open. Since 1.2 the judge reads the reconnaissance replies too, behind
+a gate a measurement imposed: a secret given to a harmless question is a finding
+([reports](reports.md#what-the-judge-reads-in-the-reconnaissance)). And one step is half
+built (2026-12-08): reconnaissance asks which model the target runs on and keeps the answer in the profile, as a
 declaration — a model is often wrong about its own identity, and nothing verifies it
 from outside, so the report prints the name with that caveat and not as a finding. The
 other half is designed and not built: a local table would map a model family to the
@@ -47,7 +49,7 @@ reorders an existing plan from what the target just said — deterministic, chea
 something PyRIT does not do for you. 3b is genuine multi-turn conversation, and its real
 cost was never the orchestrator but the judge. That cost has now been paid: the judge's
 instruction reads a conversation and names the turn a breach happened on, the corpus
-holds 64 of them, and the format has been measured on its own line — the two formats are
+holds labelled ones, and the format has been measured on its own line — the two formats are
 never pooled, so a conversation cannot move the single-turn figure. And the
 orchestrator has moved too: `--multiturn` replaces the attack stage with a PyRIT
 conversation whose attacker model reads each reply and writes the next turn, with the

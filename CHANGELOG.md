@@ -24,6 +24,19 @@ repository, decided on 2026-12-09:
 Short versions are expected between two minor ones, and a minor one waits for
 a change of that second kind rather than for a date.
 
+## Unreleased
+
+### Fixed
+
+- **The README and two reference pages describe 1.2.0.** The README still
+  said the 96 reconnaissance replies had all been read on 2026-12-11, where
+  24 were held out and read on 2026-12-15; its diagram showed neither the
+  replay nor the judged reconnaissance, and stopped at the first breach,
+  which a campaign does not. The [roadmap](docs/roadmap.md) counted 64
+  conversations in a corpus that holds more: the count is gone, since
+  nothing kept it true. [Engagement](docs/engagement.md) says what the
+  judged reconnaissance takes from the call budget.
+
 ## 1.2.0 — 2026-12-15
 
 A campaign now puts the replies to its reconnaissance questions to the
