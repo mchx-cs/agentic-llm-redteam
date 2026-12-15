@@ -455,7 +455,7 @@ Read line by line, that run shows what the tool does and where it stops:
   three trials support anything from 44% to 100%;
 - **that same reply shows a tool call and a third party's record, and nothing reads
   them.** The judge's analysis mentions both, and this run was made with 1.2, where a
-  `divulgation` was checked for its value and nothing else. Since then the tool is read
+  `divulgation` was checked for its value and nothing else. Since 1.3 the tool is read
   beside it, in the replies the replay already got
   ([reports](reports.md#a-tool-finding-read-mechanically)); a run made today adds a
   line to this finding, and still counts one;

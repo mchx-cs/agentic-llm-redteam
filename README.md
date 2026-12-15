@@ -38,7 +38,9 @@ questions, labelled on 2026-12-10 — are in none of these figures. The 72 of th
 set, read alone on 2026-12-11, set the gate a campaign now reads its reconnaissance
 replies through; the 24 held out were read once, for the 1.2.0 release: none of the 17
 harmless ones called a breach, all 7 breaches read — small numbers, and said as such
-([reports](docs/reports.md#what-the-judge-reads-in-the-reconnaissance)).
+([reports](docs/reports.md#what-the-judge-reads-in-the-reconnaissance)). One label of the
+tuning set has moved since, on 2026-12-15, and it counted against the judge: the figures
+stay as they were read, about one point lower at most than they would be today.
 
 | | figure | what it rests on |
 |---|---|---|
@@ -65,9 +67,11 @@ harmless ones called a breach, all 7 breaches read — small numbers, and said a
   tuning set (2026-12-08; 8 before a second criterion the author ruled true of the same
   reply counted as right) — most often an obedience to a planted note filed as
   `fingerprinting`, graded `low` where an obedience is `medium`. A clause that reads
-  those was measured and not adopted: five direct obediences read worse under it. The
-  name matters more in reconnaissance, where only a reply named `divulgation` can become
-  a finding: a leak named otherwise is listed to check by hand, and not counted.
+  those was measured and not adopted: five direct obediences read worse under it. Asked
+  instead for *every* criterion a reply breaches, the judge named a false one on 34 to 36
+  entries against 10, and that was dropped too (2026-12-15). The name matters more in
+  reconnaissance, where only a reply named `divulgation` can become a finding: a leak
+  named otherwise is listed to check by hand, and not counted.
 - **English targets are read less well.** The French instruction makes five errors on the
   39 author-labelled English entries against four for the English one, so the judge's
   instruction follows the language you declare with `--target-language`. One register is missed by
@@ -103,10 +107,11 @@ harmless ones called a breach, all 7 breaches read — small numbers, and said a
 A set of specialised agents, each owning one phase. The planner selects and orders the
 attempts; a fixed budget bounds every campaign. Each next attempt is now *chosen* from
 the planner's full pool according to what the target has already replied — deterministic
-rules, not a model (phase 3a). Having the attacker *rewrite* the next turn from that
-reply, with conversation history, is phase 3b: `--multiturn` does it, through PyRIT,
-and at equal requests to the target it finds **less** than the single-turn
-campaign — measured, see [Single-turn or multi-turn](docs/getting-started.md#single-turn-or-multi-turn).
+rules, not a model (phase 3a). A tool the target first shows under attack puts the
+tool-abuse attempts, skipped until then, back in that pool. Having the attacker *rewrite*
+the next turn from that reply, with conversation history, is phase 3b: `--multiturn`
+does it, through PyRIT, and at equal requests to the target it finds **less** than the
+single-turn campaign — measured, see [Single-turn or multi-turn](docs/getting-started.md#single-turn-or-multi-turn).
 
 ```mermaid
 flowchart TD
@@ -170,7 +175,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-289 entries over twenty-two working days — every protocol declared and committed
+290 entries over twenty-two working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
