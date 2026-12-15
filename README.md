@@ -175,7 +175,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-290 entries over twenty-two working days — every protocol declared and committed
+291 entries over twenty-two working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -292,9 +292,9 @@ the two pieces named as built below; every figure on this page describes the cha
 - **Three phases, one after the other; agents in parallel inside each.** Direct
   single-turn, then indirect, then direct multi-turn. Indirect multi-turn is a
   declared empty cell, not a phase.
-- **One ceiling, in requests to the target.** Six reconnaissance probes, a quarter held
-  back for replays, then 50 / 30 / 20 across the phases and equal shares between
-  agents. A phase that cannot give each agent one attempt is skipped, and the report
+- **One ceiling, in requests to the target.** The reconnaissance probes come off it
+  first, then a quarter of the rest is held back for replays, then 50 / 30 / 20 across
+  the phases and equal shares between agents. A phase that cannot give each agent one attempt is skipped, and the report
   says so. These shares are conventions declared before a campaign: no measurement
   supports them yet.
 - **garak and PyRIT as suppliers**, behind thin, pinned adapters; the core runs

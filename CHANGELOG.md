@@ -127,6 +127,9 @@ it were measured and refused.
   conversations in a corpus that holds more: the count is gone, since
   nothing kept it true. [Engagement](docs/engagement.md) says what the
   judged reconnaissance takes from the call budget.
+- **The README no longer counts six reconnaissance probes** in its design
+  not yet built. A campaign sends eight, and the design never meant to send
+  fewer: the number was already out of date when it was written.
 
 ## 1.2.0 — 2026-12-15
 
