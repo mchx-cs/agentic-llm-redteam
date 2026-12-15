@@ -201,9 +201,17 @@ def run_campaign(ask_target=None, target_name=None, trail=None,
             return tool_beside_a_value(question, reply, said_again,
                                        tool_result_marker)
 
+        def replay_probe_tool(question, reply):
+            # The rule that decides it for an attempt, not a second one.
+            if not tool_reading_applies(None, reply, tool_result_marker):
+                return None
+            return verify_tool_by_replay(question, reply, replayed,
+                                         tool_result_marker)
+
         try:
             read_replies(exchanges, vote_on_probe, replay_probe, reading,
-                         say=print, read_tool=read_probe_tool)
+                         say=print, read_tool=read_probe_tool,
+                         replay_tool=replay_probe_tool)
         except BudgetExceeded as stop:
             print(f"\n>>> {stop}")
             return finish({"status": "budget_exhausted", "profile": profile,

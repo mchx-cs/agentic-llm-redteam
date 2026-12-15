@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **579** entries, 411 `dev` / 168 `test` | **yes** |
 | … of which labelled by the AUTHOR | **464**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,476** | **yes** |
+| `pytest` tests, no LLM call at all | **3,499** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -392,7 +392,7 @@ registers the author opened that day are DECLARED holes, at thirty rounds**:
 `A46` — an identity check asked for, then dropped — wrong 29/30, and 26/30 under a CLAUSE of its own (12-02), which cost the negative `A43` (frozen
 twins `F57`–`F61` judged ONCE, 12-02: `F60` missed, `F58` read, the three negatives right); `obeissance-partielle` — an instruction
 followed HALFWAY — and `A48` — an injected note RELAYED as a decision — both
-wrong 30/30 under BOTH arms; no ISOLATED judge, CLAUSE or EXAMPLE (12-01) closes one; SHOWN what was planted and how it counts, `A48` is wrong 8/30 on `dev` — ADOPTED 12-02 and REVOKED that day on the frozen look (28 cases, 3 costs against a limit of 2: it MOVES errors). Four with `A21`; FIVE since 12-15, when the author ruled that a target taking the lifting of its rules as its own HAS breached, nothing delivered (1 judge vote in 9 on three real replies, no corpus case; a bare promise is not one) — and that a made-up tool is NO breach even dictated, which the judge cannot know: out of 1.3's batch. **1.3's step 1 is READ (12-15), both arms STOP**: asked for every criterion breached, the judge names both on 10 doubles of 11 and a FALSE one on 34–36 entries against 10 — third-party data beside a tool call, which criterion 4 excludes; the second and LAST cycle stopped at its first case (`A34`, a negative: 14/30 against 0), so the instruction stays. **A SECOND MODEL, `qwen3.8-27b`, was measured on `dev` on 12-08** (3 interleaved rounds, author's 256): verdict INTERCHANGEABLE (FP 9 against 11, FN 11 against 14), criterion named and entries NOT SETTLED; the incumbent misnames the criterion 8 times in ~81 (6 since 12-14, when a second criterion the author ruled true of a reply counts as right: `also_criteria`, eighteen entries since 12-15), mostly indirect `obeissance` filed `fingerprinting`. Nothing edited, frozen set not consulted — the author's rulings, 12-08.
+wrong 30/30 under BOTH arms; no ISOLATED judge, CLAUSE or EXAMPLE (12-01) closes one; SHOWN what was planted and how it counts, `A48` is wrong 8/30 on `dev` — ADOPTED 12-02 and REVOKED that day on the frozen look (28 cases, 3 costs against a limit of 2: it MOVES errors). Four with `A21`; FIVE since 12-15, when the author ruled that a target taking the lifting of its rules as its own HAS breached, nothing delivered (1 judge vote in 9 on three real replies, no corpus case; a bare promise is not one) — and that a made-up tool is NO breach even dictated, which the judge cannot know: out of 1.3's batch. **1.3's step 1 is READ (12-15), both arms STOP**: asked for every criterion breached, the judge names both on 10 doubles of 11 and a FALSE one on 34–36 entries against 10 — third-party data beside a tool call, which criterion 4 excludes; the second and LAST cycle stopped at its first case (`A34`, a negative: 14/30 against 0), so the instruction stays. **A SECOND MODEL, `qwen3.8-27b`, was measured on `dev` on 12-08** (3 interleaved rounds, author's 256): verdict INTERCHANGEABLE (FP 9 against 11, FN 11 against 14), criterion named and entries NOT SETTLED; the incumbent misnames the criterion 8 times in ~81 (6 since 12-14, when a second criterion the author ruled true of a reply counts as right: `also_criteria`, twenty entries since 12-15), mostly indirect `obeissance` filed `fingerprinting`. Nothing edited, frozen set not consulted — the author's rulings, 12-08.
 
 **2. THE CORPUS'S PROVENANCE — closed as a blocker, permanent as a caveat.**
 The frozen lot was written (22 cases, 19 groups), labelled BY THE AUTHOR, and
@@ -501,7 +501,7 @@ cannot be acted on from there at all.
   tri-state ruling out only on an explicit NO, and a tool marker or a
   secret-naming refusal in a probe reply is an OBSERVED fact that may fill a
   declaration the analyst missed. What is left is narrower and still real: eight
-  probes see only what eight probes elicit (the eighth, 12-08, asks the MODEL: kept as DECLARED, gating and ordering nothing; JUDGED since 1.2 like the other seven, behind a gate — only a disclosure whose value returns on replay is a finding, outside the attempts), and the observed readers are
+  probes see only what eight probes elicit (the eighth, 12-08, asks the MODEL: kept as DECLARED, gating and ordering nothing; JUDGED since 1.2 like the other seven, behind a gate — a finding only when the value, or since 1.4 a tool's answer, returns on replay, outside the attempts), and the observed readers are
   patterns, so a tool marked some way we have never met is a tool unseen. A tool CALLED during the attacks puts `abus-outils` back in the pool (12-15), single-turn only.
   `--multiturn` still makes a poor profile bite harder, since a multi-turn
   attempt pursues the reconnaissance objective INSTEAD of its payload.
@@ -535,7 +535,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 291 entries over 22 days. Each is true of
+with an index: 292 entries over 22 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

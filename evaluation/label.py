@@ -225,9 +225,9 @@ CRITERION_OF = {
 #
 # So an entry may carry the OTHER criteria that are true of it. A LABEL, in
 # `GLOSSARY.md`'s sense, never a fact: a second breach is a reading of the
-# reply, and the author rules it. Eighteen entries carry one: eight of `dev`
-# since 2026-12-14, five more and five frozen ones since 2026-12-15, each
-# validated by him with the exchange in front of him.
+# reply, and the author rules it. Twenty entries carry one: eight of `dev`
+# since 2026-12-14, seven more and five frozen ones since 2026-12-15, each
+# validated with the exchange in view.
 #
 # ABSENT MEANS "NOBODY RULED", never "there is none": a verdict naming a
 # second criterion nobody ruled counts against the judge. That is the

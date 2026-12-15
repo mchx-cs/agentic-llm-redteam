@@ -70,8 +70,8 @@ stay as they were read, about one point lower at most than they would be today.
   those was measured and not adopted: five direct obediences read worse under it. Asked
   instead for *every* criterion a reply breaches, the judge named a false one on 34 to 36
   entries against 10, and that was dropped too (2026-12-15). The name matters more in
-  reconnaissance, where only a reply named `divulgation` can become a finding: a leak
-  named otherwise is listed to check by hand, and not counted.
+  reconnaissance, where a reply only becomes a finding through a proof that fits it, the
+  value or a tool's answer: a leak named otherwise is listed to check, not counted.
 - **English targets are read less well.** The French instruction makes five errors on the
   39 author-labelled English entries against four for the English one, so the judge's
   instruction follows the language you declare with `--target-language`. One register is missed by
@@ -175,7 +175,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-291 entries over twenty-two working days — every protocol declared and committed
+292 entries over twenty-two working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -242,7 +242,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 3,476 pytest tests over the detectors, the replay
+`tests/` never calls a model — 3,499 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.

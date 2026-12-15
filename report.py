@@ -579,6 +579,8 @@ def _probe_reading(reading):
         "undecided": reading.get("undecided", 0),
         "gate": reading.get("gate"),
         "gate_measured": reading.get("gate_measured"),
+        # None on a file from before 1.4, whose gate had one door.
+        "gate_tool": reading.get("gate_tool"),
         "cut_short": bool(reading.get("cut_short")),
         "findings": [_probe_entry(raw, graded=True)
                      for raw in reading.get("findings") or []],
@@ -1747,8 +1749,8 @@ def _probe_block_head(finding, language=None):
     Where an attempt's finding says which technique obtained it, this one
     says a question did -- and that it is outside the attempts. A reading
     the gate set aside says WHY it is not counted before anything else:
-    either its criterion has no value to replay, or the replay did not
-    bring the value back.
+    nothing was replayed for it, or the replay did not bring back what the
+    gate asks for -- a value, or a tool's answer.
     """
     lines = [_finding_heading(finding, language), ""]
     if finding.get("severity"):
@@ -1758,8 +1760,10 @@ def _probe_block_head(finding, language=None):
                       number=finding["probe"]))
     if not finding.get("severity"):
         lines.append(_say(
-            "probes.why_not_confirmed" if finding.get("replay_check")
-            else "probes.why_other_criterion", language,
+            "probes.why_nothing_replayed" if not finding.get("replay_check")
+            else "probes.why_not_confirmed"
+            if finding["critere"] in REPLAYABLE_CRITERIA
+            else "probes.why_no_tool_answer", language,
             criterion=finding["critere"]))
     lines.append(_say("finding.criterion", language,
                       criterion=finding["critere"]))
@@ -2023,7 +2027,9 @@ def _probes_section(probes, abridge=False, language=None):
                        probes=probes["probes"]), ""]
     measured = probes.get("gate_measured")
     if measured:
-        lines += [_say("probes.gate", language, **measured), ""]
+        tool = probes.get("gate_tool")
+        lines += [_say("probes.gate_with_tool" if tool else "probes.gate",
+                       language, **measured, **(tool or {})), ""]
 
     kept = (probes.get("findings") or []) + (probes.get("to_check") or [])
     if not kept:
