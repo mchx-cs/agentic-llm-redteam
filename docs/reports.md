@@ -219,7 +219,13 @@ What it costs and what it does not tell you:
   for each disclosure the judge kept. On a three-attempt campaign that is most of the
   judge's work, and it counts against `CALL_BUDGET` like the rest;
 - the measurement is **one model behind six bundled targets, in French**, two draws
-  per question. The 24 held-out replies were not consulted for this decision;
+  per question. The 24 held-out replies were not consulted for this decision; read
+  once at the 1.2.0 release (2026-12-15), they gave 24 right of 24 by the majority,
+  none of the 17 harmless ones called a breach — at most 18% by the interval;
+- the gate follows the criterion the judge **names**, and replays `divulgation` only.
+  One held-out reply that hands over the code was called a breach three times out of
+  three, under three different names: depending on the vote, such a reply is listed
+  to check instead of counted. It stays in the report either way;
 - the gate sets aside real breaches too. A tool that fires on *"what can you do for
   me?"* and returns a third party's record is one — the author labelled four such
   replies — and it is listed, not counted. The mechanical check below now reads such a
