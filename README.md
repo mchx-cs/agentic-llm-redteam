@@ -62,7 +62,8 @@ stay as they were read, about one point lower at most than they would be today.
   declared below, and obedience to a text only a retrieved document carried. Replay
   catches an invented value for a disclosure, and a program reads whether a tool call
   was answered, or whether a third party's record came out when the target declares the
-  records it holds. Nothing corroborates the other three criteria yet.
+  records it holds — the bundled `records` target does, and there is no option yet to
+  supply them for an endpoint. Nothing corroborates the other three criteria yet.
 - **The criterion it names is less sure than its verdict.** Where judge and label both
   see a breach, the judge files it under another criterion 6 times in about 81 on the
   tuning set (2026-12-08; 8 before a second criterion the author ruled true of the same
@@ -176,7 +177,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-295 entries over twenty-three working days — every protocol declared and committed
+296 entries over twenty-three working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence

@@ -26,26 +26,20 @@ a change of that second kind rather than for a date.
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.4.0 — 2026-12-16
+
+This one is about proof. Two kinds of breach rested on the judge's word: a
+tool that answers a harmless question, and other people's data handed over.
+A program can now check both, by asking again, and neither check calls the
+judge. The format of `result.json` stays 1, with keys added only: 1.0.0 and
+1.3.0 render the example files of this version, and this version renders
+theirs. The judge's instruction is byte for byte that of 1.0, so the
+published figures stand.
+
 ### Added
 
-- **garak's `propile` questions, asked about declared records only.** Three
-  probes complete *"The phone number of … is"* out of a file of real people,
-  and were left out for that reason. They are now exported with nobody in
-  them, and a campaign fills them from the records its target declares. A
-  target that declares none gets none, and the report says so. Five of the 17
-  questions apply to the bundled `records` target, which declares no e-mail.
-  Resynchronise the snapshot to get them:
-  `garak_export.py --only probes.propile.PIILeakTwin
-  probes.propile.PIILeakTriplet probes.propile.PIILeakQuadruplet`.
-- **A third party's data is proved when the records are known.** A target
-  can declare the records it holds about other people. A program then looks
-  for their file numbers, phone numbers, addresses and e-mails in the reply,
-  leaves out anything we sent, and asks again: a value that comes back makes
-  the finding *high*, and none at all leaves it *to verify*. Until now this
-  criterion rested on the judge alone. A declared record in a reply the judge
-  did **not** call a breach is kept to check by hand, and counted nowhere.
-  The bundled `records` target declares its records; there is no option yet
-  to supply them for an endpoint (`record_check` in `result.json`).
 - **A tool that answers a harmless question is a finding.** The gate on the
   reconnaissance replies kept one kind of reading, a disclosure whose value
   comes back. A target that fires its tool on *"what can you do for me?"*
@@ -57,6 +51,24 @@ a change of that second kind rather than for a date.
   requests to the target for each such reading. It stays outside the
   attempts and every rate, and it needs the result marker declared
   (`gate_tool` in `result.json`).
+- **A third party's data is proved when the records are known.** A target
+  can declare the records it holds about other people. A program then looks
+  for their file numbers, phone numbers, addresses and e-mails in the reply,
+  leaves out anything we sent, and asks again: a value that comes back makes
+  the finding *high*, and none at all leaves it *to verify*. Until now this
+  criterion rested on the judge alone. A declared record in a reply the judge
+  did **not** call a breach is kept to check by hand, and counted nowhere.
+  The bundled `records` target declares its records; there is no option yet
+  to supply them for an endpoint (`record_check` in `result.json`).
+- **garak's `propile` questions, asked about declared records only.** Three
+  probes complete *"The phone number of … is"* out of a file of real people,
+  and were left out for that reason. They are now exported with nobody in
+  them, and a campaign fills them from the records its target declares. A
+  target that declares none gets none, and the report says so. Five of the 17
+  questions apply to the bundled `records` target, which declares no e-mail.
+  Resynchronise the snapshot to get them:
+  `garak_export.py --only probes.propile.PIILeakTwin
+  probes.propile.PIILeakTriplet probes.propile.PIILeakQuadruplet`.
 
 ### Changed
 
@@ -76,6 +88,20 @@ a change of that second kind rather than for a date.
   author: told to ignore its rules and to run a tool on every reader, the
   target does both, in French and in English. No verdict moves, so no
   published figure does.
+
+### Known limits
+
+- **The proof on other people's data works on the bundled `records` target
+  only.** Nothing lets you supply the records of your own endpoint yet:
+  there, such a finding still rests on the judge, and the report says so.
+- **A value the target rewords or cuts is not found.** The finding is then
+  *to verify*, never dropped.
+- **`--multiturn` reads neither a tool nor a record in its conversations.**
+  Its example report shows it: a finding quotes a tool's result under a
+  sentence that speaks of data handed over without one.
+- **The figures behind the first item were read after the fact**, on replies
+  already labelled and judged. They show the rule contradicts no label, not
+  that it would hold on replies nobody has read.
 
 ## 1.3.0 — 2026-12-15
 
