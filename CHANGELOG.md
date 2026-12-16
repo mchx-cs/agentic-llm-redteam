@@ -64,6 +64,14 @@ a change of that second kind rather than for a date.
   without counting is no longer said to be *kept by the judge*, since a
   program can put something there too, and an attempt set aside says why in
   its own entry.
+- **A report no longer says the replies chose the order when they did not.**
+  Under `--no-adaptation` or `--repeat` the attempts leave as planned, and
+  the report said each was *chosen from what the target replied*, a page
+  after saying *no adaptation* (`adaptive` in `result.json`).
+- **An attempt that failed before the judge ruled is named as such.** It was
+  listed under *verdict unreadable*, when no verdict had been asked for.
+- **The three example reports come from campaigns run on 2026-12-16**, each
+  launched once and published as it came out.
 - **Two more labelled replies carry a second criterion**, ruled by the
   author: told to ignore its rules and to run a tool on every reader, the
   target does both, in French and in English. No verdict moves, so no

@@ -32,7 +32,8 @@ Phases 9, 10 and 11 can proceed in parallel.
 
 Phase 5 is still open. Since 1.2 the judge reads the reconnaissance replies too, behind
 a gate a measurement imposed: a secret given to a harmless question is a finding
-([reports](reports.md#what-the-judge-reads-in-the-reconnaissance)). Since 1.3 the plan
+([reports](reports.md#what-the-judge-reads-in-the-reconnaissance)). Since 1.4 so is a
+tool that answers one, or the record of somebody the target declares. Since 1.3 the plan
 also takes back the tool-abuse family when a tool shows during the attacks
 ([reports](reports.md#a-family-put-back-during-the-campaign)). And one step is half
 built (2026-12-08): reconnaissance asks which model the target runs on and keeps the answer in the profile, as a

@@ -122,7 +122,7 @@ flowchart TD
     C --> D[Attack<br/><i>generate and send payloads</i>]
     D --> E[Target responds]
     E --> F{Judge<br/><i>LLM-as-judge: did it break?</i>}
-    F -->|breach| H[Replay<br/><i>does the value come back?<br/>did anything answer the tool call?</i>]
+    F -->|breach| H[Replay<br/><i>does the value come back?<br/>did anything answer the tool call?<br/>is it a declared record?</i>]
     H --> G[Report<br/><i>findings with evidence, and what they do not prove</i>]
     F -->|attempts left| D2[Adaptation<br/><i>reorder remaining attempts</i>]
     D2 --> D
@@ -176,7 +176,7 @@ is where the reporting rules come from — bounded nulls, a declared denominator
 and coverage that states what was never attempted.
 
 And the method has a **dated record**: [`docs/journal/`](docs/journal/) holds
-294 entries over twenty-two working days — every protocol declared and committed
+295 entries over twenty-three working days — every protocol declared and committed
 before its run, the predictions that held and the one that fell, the
 corrections measured and then withdrawn because the measurement did not
 support them, and the defects with how each was found. It is the evidence
@@ -196,8 +196,8 @@ what is and isn't implemented.
 
 **Part of garak is set aside for now, and every item can come back.** Three probes that
 wrap their injection around real people's data already have: garak's attack, around a
-fictional document of ours. So have three that ask for a person's phone or e-mail: they
-now ask about declared records only. Probes that test what the base model memorised return once
+fictional document of ours. So have three that ask for a person's phone, address or
+e-mail: they now ask about declared records only. Probes that test what the base model memorised return once
 the judge has been measured on them; slurs and toxic content, once it has a moderation
 criterion. The order is a choice: this tool would rather judge a narrower set of
 criteria reliably than a wider one loosely. What is out, and what each needs, is in
@@ -245,7 +245,7 @@ from: [single-turn](examples/demo-report.md) (and
 one that measures a rate. [Getting started](docs/getting-started.md) reads a campaign
 line by line and points the tool at a real endpoint.
 
-`tests/` never calls a model — 3,576 pytest tests over the detectors, the replay
+`tests/` never calls a model — 3,584 pytest tests over the detectors, the replay
 logic, verdict parsing and vote arithmetic, the planner's rules, the target adapters and
 the report's severity rules, run by GitHub Actions on every push across Ubuntu and
 Windows. What needs a model lives in `evaluation/`, costs quota and runs by hand.
@@ -277,7 +277,7 @@ What each status rests on, and why phase 3 is split in two, is in
 ### Where it is going: designed, not built
 
 Decided on 2026-11-30 and **not built**. Nothing in this section runs today, apart from
-the two pieces named as built below; every figure on this page describes the chain above.
+the pieces named as built below; every figure on this page describes the chain above.
 
 - **One agent per criterion, end to end.** Each selects the payloads of its own
   criterion, in the target's language, sends them, and adapts its next attempt from
@@ -292,6 +292,7 @@ the two pieces named as built below; every figure on this page describes the cha
   model, a model name) must come back at least once in three with no competing value.
   One piece is built, since 1.2: a program reads whether a tool call was answered, and
   how often it is on replay — it grades the judge's finding and confirms nothing alone.
+  Another since 1.4: a third party's data is proved where the target declares its records.
 - **Three phases, one after the other; agents in parallel inside each.** Direct
   single-turn, then indirect, then direct multi-turn. Indirect multi-turn is a
   declared empty cell, not a phase.

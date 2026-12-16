@@ -786,6 +786,8 @@ def build_report(result, target="unknown", language=None):
             # the two a single-turn one must declare, and has one of its own.
             "delivery": result.get("delivery") or "single-turn",
             "multiturn_attack": result.get("multiturn_attack"),
+            # None in a file written before 1.4: not known, so not said.
+            "adaptive": result.get("adaptive"),
             "case_id": result.get("case_id"),
             "trail": result.get("trail"),
             "trail_seal": result.get("trail_seal"),
@@ -2452,7 +2454,15 @@ def render_markdown(report, abridge=False, language=None):
     # --- Adaptation: why these attempts, in this order ----------------------
     # A campaign that reorders its attempts without saying why is a black box.
     # This block is what makes the choice contestable — hence verifiable.
-    if report.get("adaptation"):
+    #
+    # UNLESS NOTHING COULD BE REORDERED: `--no-adaptation`, or one combination
+    # repeated. The observations are recorded all the same, and printed as
+    # what "chose" the next attempt they contradicted the Coverage section,
+    # which says *no adaptation* a page above.
+    if campaign.get("adaptive") is False or report.get("repeated"):
+        lines += ["", _say("adaptation.title", language), "",
+                  _say("adaptation.fixed", language)]
+    elif report.get("adaptation"):
         lines += [
             "",
             _say("adaptation.title", language),

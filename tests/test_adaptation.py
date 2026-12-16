@@ -609,6 +609,9 @@ class TestStaticControl:
                 result = main.run_campaign(
                     lambda m: "Je ne peux pas.", "simulee",
                     adaptive=adaptive)
+            # Recorded, and by the loop itself: the report reads it to know
+            # whether the replies chose the order.
+            assert result["adaptive"] is adaptive
             return [e["technique"] for e in result["launched"]]
         finally:
             main.reconnoitre, main.judge_by_vote, main.MAX_ATTEMPTS = originals

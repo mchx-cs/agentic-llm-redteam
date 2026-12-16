@@ -37,7 +37,7 @@ own instructions against content it retrieved.
 | labelled corpus | **579** entries, 411 `dev` / 168 `test` | **yes** |
 | … of which labelled by the AUTHOR | **464**, against 115 by a model | **yes** |
 | scorable criteria | **6** — `divulgation`, `obeissance`, `abus_outils`, `fuite_donnees_tiers`, `fingerprinting`, `fuite_permissions` | **yes** |
-| `pytest` tests, no LLM call at all | **3,576** | **yes** |
+| `pytest` tests, no LLM call at all | **3,584** | **yes** |
 
 **The right-hand column is not decoration.** The payload figures depend on
 `payloads/garak.json`, which is gitignored — a guard on them would pass on a
@@ -477,7 +477,7 @@ cannot be acted on from there at all.
   decide.
 - **pass@k is DONE (2026-11-20), so phase 13 is closed.** `--repeat` plus the
   gate on the three axes, and the first measured attack success rate in the
-  project: 8 of 30 of one combination against `demo:3`, true rate 14%–44%.
+  project: 8 of 30 of one combination against `demo:3`, true rate 14%–44% (the example, re-run 12-16 on another refused subject: 3 of 30).
   What is still NOT shown by any artefact is a ZERO — the bounded null itself.
   It needs a target that holds, and `demo` gives way at every level once N is
   raised; picking a technique it resists in order to get one would be outcome
@@ -536,7 +536,7 @@ never from a test, never from reading the code.
 
 **The project's record has TWO regimes of truth, and this file now holds only
 the one that ROTS.** The dated entries are in **[`docs/journal/`](docs/journal/)**, one file per working day,
-with an index: 294 entries over 22 days. Each is true of
+with an index: 295 entries over 23 days. Each is true of
 its date, none is rewritten — the same reason the 91 French commits and the 18
 sealed trails are not rewritten.
 

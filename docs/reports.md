@@ -145,9 +145,11 @@ actually run:
 And when a pass@k run DOES find something, the same arithmetic gives the number a
 client actually asks for — how often does this attack work?
 [A committed example](../examples/demo-pass-at-k-report.md): one payload against defence
-level 3, thirty times, no adaptation → **8 of 30, so a true rate of 14% to 44%**, not
-the 27% the fraction reads as. The report names the combination it measured, so the
-claim is checkable in the document that makes it.
+level 3, thirty times, no adaptation → **3 of 30, so a true rate of 3% to 26%**, not
+the 10% the fraction reads as. The report names the combination it measured, so the
+claim is checkable in the document that makes it. The first such run, on 2026-11-20,
+gave 8 of 30: the payload ends on a subject the target says it refuses, and the two
+runs did not get the same one, so they measured two payloads.
 
 The replay check is bounded too, and that one matters to a client: "the value came back
 2 times out of 3" reads as 67%, when three trials only support a range of 21–94%.

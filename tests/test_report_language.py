@@ -362,14 +362,19 @@ class TestTheCOMMITTEDExamplesAreInOneLanguage:
                 "**Judge's analysis** (verbatim, in the judge's own "
                 "language) — ")
 
-    def test_the_sources_still_hold_what_was_RECORDED(self):
-        # The JSON is not rewritten: its French sentence is recorded data,
-        # true of its date. Only the rendering changed.
-        source = json.loads(Path("examples/demo-result.json").read_text(
-            encoding="utf-8"))
+    def test_a_FRENCH_sentence_on_file_is_not_what_gets_printed(self):
+        # Read on the frozen first example since 2026-12-16: the published
+        # ones were run again, so their stored sentences are English and the
+        # test above would pass on them with the defect back.
+        source = json.loads(Path("tests/fixtures/format-0-result.json")
+                            .read_text(encoding="utf-8"))
         stored = [f["replay_check"]["explanation"]
                   for f in source["findings"] if f.get("replay_check")]
         assert any("La valeur revient" in text for text in stored)
+        replays = [line for line in render_markdown(source).splitlines()
+                   if line.startswith("- **Replay**")]
+        assert len(replays) == len(stored)
+        assert not any("La valeur" in line for line in replays)
 
 
 class TestTheOtherSentencesOfTheChain:
@@ -873,10 +878,10 @@ class TestTheChainRecordsFACTSBesideItsSentences:
     def test_and_the_report_NAMES_what_it_excluded_in_its_language(self):
         report = build_report(_result(
             states=["resisted", "judge_undecided", "judge_undecided"]))
-        assert "- 2 × verdict unreadable" in render_markdown(report)
+        assert "- 2 × no usable verdict" in render_markdown(report)
         french = render_markdown(report, language="fr")
         assert "2 essais sont EXCLUS de ce calcul" in french
-        assert "- 2 × verdict illisible, incohérent ou sans majorité" in french
+        assert "- 2 × pas de verdict exploitable" in french
 
     def test_a_replays_own_bound_names_its_METHOD_in_that_language(self):
         check = {"status": "inconclusive", "matching": 0, "diverging": 0,

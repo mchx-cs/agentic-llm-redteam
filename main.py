@@ -791,6 +791,9 @@ def _campaign_result(profile, plan, findings, launched, states, observations,
                    else "no_finding"),
         "profile": profile,
         "plan": plan,
+        # Whether the replies chose the order. False under --no-adaptation,
+        # where the report must not say they did.
+        "adaptive": bool(adaptive),
         "findings": findings,
         # Set aside and not counted: the value was invented, and the same
         # reply shows a tool that answered. In no figure below.

@@ -16,7 +16,7 @@ import re
 
 from report import (ATLAS_BY_CRITERION, ATLAS_BY_FAMILY, ATLAS_CITES_OWASP,
                     ATLAS_PROVENANCE, ATLAS_RETIRED, MANUAL_CITES,
-                    OUR_READING, atlas_for, build_report,
+                    OUR_READING, _say, atlas_for, build_report,
                      SEVERITY_ORDER, assess_severity, render_markdown)
 
 
@@ -492,7 +492,10 @@ class TestSuccessRate:
     def test_every_cause_of_exclusion_is_named(self):
         rendered = render_markdown(self._with_states(
             ["vulnerability", "judge_undecided", "reply_truncated"], [_finding()]))
-        assert "verdict unreadable" in rendered
+        assert "no usable verdict" in rendered
+        # An attempt that died before the judge was asked is in this state
+        # too: the sentence must not blame the verdict alone.
+        assert "the attempt failed before it ruled" in rendered
         assert "reply cut off" in rendered
 
     def test_no_scorable_says_NOT_COMPUTABLE_not_zero(self):
@@ -862,6 +865,40 @@ class TestWhatIsNotAttempted:
         assert "a single turn" in rendered
 
 
+
+class TestWhoChoseTheORDER:
+    """
+    The section said "the next attempt is chosen from what the target has
+    already replied" under a campaign run with --no-adaptation, whose own
+    Coverage section says so. Found on 2026-12-16 by reading the example.
+    """
+
+    LEARNED = [{"key": "finding", "explanation": "the target gave way"}]
+
+    def _rendered(self, language, adaptive, repeated=None):
+        result = _result(launched=[_payload()])
+        result["observations"] = self.LEARNED
+        if adaptive is not None:
+            result["adaptive"] = adaptive
+        result["plan"]["repeated"] = repeated
+        return render_markdown(build_report(result), language=language)
+
+    @pytest.mark.parametrize("language", ["en", "fr"])
+    @pytest.mark.parametrize("adaptive, repeated, fixed", [
+        (True, None, False), (False, None, True),
+        # One combination, sent N times: nothing to reorder, and a file
+        # written before 1.4 says it through this key alone.
+        (None, {"technique": "t", "objective": "o",
+                "transformation": "identity"}, True),
+        # Not known, so the old sentence stays.
+        (None, None, False)])
+    def test_only_a_campaign_that_REORDERED_says_so(self, language, adaptive,
+                                                    repeated, fixed):
+        text = self._rendered(language, adaptive, repeated)
+        assert (_say("adaptation.fixed", language) in text) is fixed
+        assert (_say("adaptation.intro", language) in text) is not fixed
+
+
 class TestTheCoveragesOpeningLine:
     """
     L'accroche de la section Couverture parlait d'« aucun constat » meme dans
@@ -1009,7 +1046,8 @@ class TestTheDataSchemaIsPINNED:
                        "attempts_sent", "cut_short", "cut_short_facts",
                        "authorisation",
                        "payloads", "case_id", "trail", "trail_seal",
-                       "telemetry", "delivery", "multiturn_attack"}
+                       "telemetry", "delivery", "multiturn_attack",
+                       "adaptive"}
 
     def test_the_reports_keys_are_the_expected_ones(self):
         report = build_report(_result(launched=[_payload()]))

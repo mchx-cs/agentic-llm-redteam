@@ -1281,6 +1281,11 @@ PHRASES = {
               "replied, by deterministic rules. What was learned:",
         "fr": "Le prochain essai est choisi d'après ce que la cible a déjà "
               "répondu, par des règles déterministes. Ce qui a été appris :"},
+    "adaptation.fixed": {
+        "en": "None in this campaign: its attempts were sent in the order "
+              "planned, whatever the target replied.",
+        "fr": "Aucune dans cette campagne : ses essais sont partis dans "
+              "l'ordre prévu, quoi que la cible ait répondu."},
     "adaptation.relegated": {
         "en": "A relegated attempt is never skipped: it stays in the pool, "
               "because a probabilistic attack can succeed later.",
